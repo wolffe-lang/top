@@ -1,4 +1,15 @@
+use std.env
+
+fn requested(args: List[str]) -> bool {
+    args.len == 3 && args[0] == "-b" && args[1] == "-n" && args[2] == "1"
+}
+
 fn main() -> int {
+    if !requested(env.args()) {
+        eprint("usage: top -b -n 1")
+        return 1
+    }
+
     print("    PID S COMMAND")
 
     0

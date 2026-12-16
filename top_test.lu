@@ -1,0 +1,8 @@
+//! member: false
+
+fn test_one_batch() {
+    assert(requested(["-b", "-n", "1"]))
+    assert(!requested([]))
+    assert(!requested(["-b", "-n"]))
+    assert(!requested(["-b", "-n", "0"]))
+}

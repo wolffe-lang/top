@@ -10,3 +10,5 @@ case "$output" in
 	'    PID S COMMAND'*) echo 'ok: heading' ;;
 	*) echo 'FAILED: heading' >&2; exit 1 ;;
 esac
+
+"$wolf" test .
