@@ -1,4 +1,5 @@
 use std.env
+use std.fs
 
 fn requested(args: List[str]) -> bool {
     args.len == 3 && args[0] == "-b" && args[1] == "-n" && args[2] == "1"
@@ -10,7 +11,23 @@ fn main() -> int {
         return 1
     }
 
+    let entries = fs.read_dir("/proc") else |_| {
+    	eprint("top: cannot list /proc")
+    	return 1
+    }
+
     print("    PID S COMMAND")
+
+    for pid in entries {
+    	if !is_pid(pid) {
+    		continue
+    	}
+
+    	let text = fs.read_text("/proc/{pid}/stat") else |_| { continue }
+    	let t = parse_task(pid, text) else |_| { continue }
+
+    	print("{pid:>7} {t.state} {t.name}")
+    }
 
     0
 }

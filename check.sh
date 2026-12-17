@@ -11,4 +11,9 @@ case "$output" in
 	*) echo 'FAILED: heading' >&2; exit 1 ;;
 esac
 
+case "$output" in
+	*' R top'*) echo 'ok: this process' ;;
+	*) echo 'FAILED: this process' >&2; exit 1 ;;
+esac
+
 "$wolf" test .
