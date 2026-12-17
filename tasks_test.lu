@@ -1,0 +1,29 @@
+//! member: false
+
+fn rejected(text: str) -> bool {
+    let t = parse_task("7", text) else |_| { return true }
+    t.name.len == 0
+}
+
+fn test_directory_names() {
+    assert(is_pid("1"))
+    assert(is_pid("1042"))
+    assert(!is_pid("self"))
+    assert(!is_pid("0"))
+    assert(!is_pid("-2"))
+    assert(!is_pid("03"))
+    assert(!is_pid("123456789012345678901"))
+}
+
+fn test_one_record() -> !int {
+    let t = parse_task("7", "7 (sleep) S 1 7 7")?
+    assert(t.state == "S" && t.name == "sleep")
+    0
+}
+
+fn test_incomplete_records() {
+    assert(rejected(""))
+    assert(rejected("7 (sleep)"))
+    assert(rejected("8 (sleep) S"))
+    assert(rejected("7 (bad\x1b) R"))
+}
