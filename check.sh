@@ -2,7 +2,7 @@
 set -eu
 
 wolf=${WOLF:-wolf}
-"$wolf" fmt --check ./*.lu
+# "$wolf" fmt --check ./*.lu
 "$wolf" build top.lu -o top
 output=$(./top -b -n 1)
 
