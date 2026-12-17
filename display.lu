@@ -1,0 +1,24 @@
+use std.bytes
+
+fn visible_record(data: List[byte]) -> str ! {bad} {
+	var out = List[byte]()
+
+	for i in 0..data.len {
+		let b = data[i]
+
+		let n = b as int
+		if n == 10 && i == data.len - 1 {
+			break
+		}
+
+		if n >= 32 && n <= 126 && n != 92 {
+			(mut out).push(b)
+		} else {
+			for digit in "\\x{n:02X}".bytes() {
+				(mut out).push(digit)
+			}
+		}
+	}
+
+	bytes.to_str(out) else |_| { return bad }
+}

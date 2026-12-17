@@ -23,7 +23,8 @@ fn main() -> int {
     		continue
     	}
 
-    	let text = fs.read_text("/proc/{pid}/stat") else |_| { continue }
+    	let data = fs.read_bytes("/proc/{pid}/stat") else |_| { continue }
+    	let text = visible_record(data) else |_| { continue }
     	let t = parse_task(pid, text) else |_| { continue }
 
     	print("{pid:>7} {t.state} {t.name}")

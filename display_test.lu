@@ -1,0 +1,11 @@
+//! member: false
+
+fn test_one_line() -> !int {
+    let text = visible_record("7 (a\nb\x1b) S 1\n".bytes())?
+    assert(text == "7 (a\\x0Ab\\x1B) S 1")
+    let slash = visible_record("\\x0A".bytes())?
+    assert(slash == "\\x5Cx0A")
+    let raw = visible_record([255 as byte, 0 as byte])?
+    assert(raw == "\\xFF\\x00")
+    0
+}
