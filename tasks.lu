@@ -10,25 +10,23 @@ fn is_pid(name: str) -> bool {
 }
 
 fn parse_task(pid: str, text: str) -> Task ! {bad} {
-    let parts = text.words()
-    if parts.len < 3 || parts[0] != pid {
+	let prefix = "{pid} ("
+	let end = text.rfind(") ") else |_| { return bad }
+	
+	if !text.starts_with(prefix) || end < prefix.len {
         return bad
     }
 
-    let word = parts[1]
-    if word.len < 3 || !word.starts_with("(") || !word.ends_with(")") {
-        return bad
-    }
+    let name = text[prefix.len..end]
+    let fields = text[end + 2..].words()
 
-    let name = word[1..^1]
-
-    let state = parts[2]
+    let state = fields.get(0) else |_| { return bad }
     if state.len != 1 || !"RSDTtZXI".contains(state) {
         return bad
     }
 
     for b in name.bytes() {
-        if b as int < 33 || b as int > 126 {
+        if b as int < 32 || b as int > 126 {
             return bad
         }
     }

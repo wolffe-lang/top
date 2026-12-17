@@ -1,8 +1,8 @@
 //! member: false
 
 fn rejected(text: str) -> bool {
-    let t = parse_task("7", text) else |_| { return true }
-    t.name.len == 0
+	let _ = parse_task("7", text) else |_| { return true }
+	false
 }
 
 fn test_directory_names() {
@@ -26,4 +26,14 @@ fn test_incomplete_records() {
     assert(rejected("7 (sleep)"))
     assert(rejected("8 (sleep) S"))
     assert(rejected("7 (bad\x1b) R"))
+}
+
+fn test_the_last_parenthesis() -> !int {
+    let t = parse_task("7", "7 (a ) b) S 1 7 7")?
+    assert(t.name == "a ) b" && t.state == "S")
+    let blank = parse_task("7", "7 () R 1 7 7")?
+    assert(blank.name == "")
+    assert(rejected("7 (oops R 1 7 7"))
+    assert(rejected("7 (sleep) "))
+    0
 }
