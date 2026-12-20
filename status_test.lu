@@ -1,0 +1,9 @@
+//! member: false
+
+fn test_unknown_is_not_zero() {
+    let lines = "VmRSS:\t0 kB\nUid:\t42 7 42 42\nOther: 9 MB\n".lines()
+    assert(show(read_value(lines, "VmRSS:", 1, true)) == "0")
+    assert(show(read_value(lines, "Uid:", 2, false)) == "7")
+    assert(show(read_value(lines, "Other:", 1, true)) == "?")
+    assert(show(read_value(lines, "RssFile:", 1, true)) == "?")
+}

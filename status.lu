@@ -1,0 +1,34 @@
+enum Reading {
+	Unknown,
+	Known(int),
+}
+
+fn show(r: Reading) -> str {
+	match r {
+		Reading.Unknown => "?",
+		Reading.Known(n) => "{n}",
+	}
+}
+
+fn read_value(lines: List[str], key: str, at: int, kib: bool) -> Reading {
+	for line in lines {
+		if !line.starts_with(key) {
+			continue
+		}
+
+		let words = line.words()
+
+		if kib && (words.len != 3 || words[2] != "kB") {
+			return Reading.Unknown
+		}
+
+		let token = words.get(at) else |_| { return Reading.Unknown }
+
+		let n = token.to_int() else |_| { return Reading.Unknown }
+		if n >= 0 {
+			return Reading.Known(n)
+		}
+	}
+
+	Reading.Unknown
+}
