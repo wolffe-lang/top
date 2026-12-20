@@ -11,6 +11,10 @@ fn is_pid(name: str) -> bool {
     id > 0 && "{id}" == name
 }
 
+fn same_process(a: Task, b: Task) -> bool {
+	a.pid == b.pid && a.born == b.born
+}
+
 fn parse_task(pid: str, text: str) -> Task ! {bad} {
 	let prefix = "{pid} ("
 	let end = text.rfind(") ") else |_| { return bad }

@@ -50,3 +50,14 @@ fn test_field_twenty_two() -> !int {
     assert(rejected(record("7 (sleep) S", "oops")))
     0
 }
+
+fn test_a_reused_number() -> !int {
+    let a = parse_task("7", record("7 (a ) b) S", "93"))?
+    let renamed = parse_task("7", record("7 (new) R", "93"))?
+    let later = parse_task("7", record("7 (a ) b) S", "94"))?
+    let other = parse_task("8", record("8 (a ) b) S", "93"))?
+    assert(same_process(a, renamed))
+    assert(!same_process(a, later))
+    assert(!same_process(a, other))
+    0
+}
