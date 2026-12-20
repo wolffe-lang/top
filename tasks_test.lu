@@ -5,6 +5,10 @@ fn rejected(text: str) -> bool {
 	false
 }
 
+fn record(head: str, tick: str) -> str {
+	"{head} 1 7 7 0 -1 0 0 0 0 0 3 2 0 0 20 0 1 0 {tick} 4096 1 18446744073709551615"
+}
+
 fn test_directory_names() {
     assert(is_pid("1"))
     assert(is_pid("1042"))
@@ -16,7 +20,7 @@ fn test_directory_names() {
 }
 
 fn test_one_record() -> !int {
-    let t = parse_task("7", "7 (sleep) S 1 7 7")?
+    let t = parse_task("7", record("7 (sleep) S", "93"))?
     assert(t.state == "S" && t.name == "sleep")
     0
 }
@@ -24,16 +28,25 @@ fn test_one_record() -> !int {
 fn test_incomplete_records() {
     assert(rejected(""))
     assert(rejected("7 (sleep)"))
-    assert(rejected("8 (sleep) S"))
-    assert(rejected("7 (bad\x1b) R"))
+    assert(rejected(record("8 (sleep) S", "93")))
+    assert(rejected(record("7 (bad\x1b) R", "93")))
 }
 
 fn test_the_last_parenthesis() -> !int {
-    let t = parse_task("7", "7 (a ) b) S 1 7 7")?
+    let t = parse_task("7", record("7 (a ) b) S", "93"))?
     assert(t.name == "a ) b" && t.state == "S")
-    let blank = parse_task("7", "7 () R 1 7 7")?
+    let blank = parse_task("7", record("7 () R", "93"))?
     assert(blank.name == "")
     assert(rejected("7 (oops R 1 7 7"))
     assert(rejected("7 (sleep) "))
+    0
+}
+
+fn test_field_twenty_two() -> !int {
+    let t = parse_task("7", record("7 (a ) b) S", "418"))?
+    assert(t.born == 418 && t.pid == "7")
+    assert(rejected("7 (sleep) S 1 7 7"))
+    assert(rejected(record("7 (sleep) S", "-1")))
+    assert(rejected(record("7 (sleep) S", "oops")))
     0
 }

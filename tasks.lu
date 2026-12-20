@@ -1,4 +1,6 @@
 struct Task {
+	pid: str,
+	born: int,
     state: str,
     name: str,
 }
@@ -31,5 +33,12 @@ fn parse_task(pid: str, text: str) -> Task ! {bad} {
         }
     }
 
-    Task { state: state, name: name }
+    let token = fields.get(19) else |_| { return bad }
+
+    let born = token.to_int() else |_| { return bad }
+    if born < 0 {
+    	return bad
+    }
+
+    Task { pid: pid, born: born, state: state, name: name }
 }
