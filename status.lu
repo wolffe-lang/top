@@ -3,6 +3,12 @@ enum Reading {
 	Known(int),
 }
 
+struct Status {
+	uid: Reading,
+	res: Reading,
+	shr: Reading,
+}
+
 fn show(r: Reading) -> str {
 	match r {
 		Reading.Unknown => "?",
@@ -31,4 +37,27 @@ fn read_value(lines: List[str], key: str, at: int, kib: bool) -> Reading {
 	}
 
 	Reading.Unknown
+}
+
+fn total(a: Reading, b: Reading) -> Reading {
+    match (a, b) {
+        (Reading.Known(x), Reading.Known(y)) => {
+            if y > 9223372036854775807 - x {
+                return Reading.Unknown
+            }
+            Reading.Known(x + y)
+        },
+        _ => Reading.Unknown,
+    }
+}
+
+fn status(text: str, pax: bool) -> Status {
+	let lines = text.lines()
+	let uid = read_value(lines, "Uid:", 2, false)
+	let res = read_value(lines, "VmRSS:", 1, true)
+	let file = read_value(lines, "RssFile:", 1, true)
+	let memory = read_value(lines, "RssShmem:", 1, true)
+	let shr = if pax then Reading.Unknown else total(file, memory)
+
+	Status { uid: uid, res: res, shr: shr }
 }
