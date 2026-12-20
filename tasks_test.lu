@@ -61,3 +61,12 @@ fn test_a_reused_number() -> !int {
     assert(!same_process(a, other))
     0
 }
+
+fn test_bytes_become_kib() -> !int {
+    let t = parse_task("7", record("7 (a ) b) S", "93"))?
+    assert(t.info.parent == 1 && t.info.threads == 1)
+    assert(t.info.priority == 20 && t.info.nice == 0)
+    assert(t.info.virt_kib == 4)
+    assert(rejected("7 (x) S 1 7 7 0 -1 0 0 0 0 0 3 2 0 0 20 0 1 0 93 -1"))
+    0
+}

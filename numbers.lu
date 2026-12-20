@@ -1,0 +1,32 @@
+struct Numbers {
+	parent: int,
+	priority: int,
+	nice: int,
+	threads: int, 
+	virt_kib: int,
+}
+
+fn field(fields: List[str], index: int) -> int ! {bad} {
+	let text = fields.get(index) else |_| { return bad }
+	text.to_int() else |_| { return bad }
+}
+
+fn numbers(fields: List[str]) -> Numbers ! {bad} {
+	let parent = field(fields, 1)?
+	let priority = field(fields, 15)?
+	let nice = field(fields, 16)?
+	let threads = field(fields, 17)?
+	let size = field(fields, 20)?
+
+	if parent < 0 || nice < -20 || nice > 19 || threads < 1 || size < 0 {
+		return bad
+	}
+
+	Numbers {
+		parent: parent,
+		priority: priority,
+		nice: nice,
+		threads: threads,
+		virt_kib: size / 1024,
+	}
+}
