@@ -1,5 +1,8 @@
 use std.env
 use std.fs
+use std.os
+use std.os.users
+
 
 fn requested(args: List[str]) -> bool {
     args.len == 3 && args[0] == "-b" && args[1] == "-n" && args[2] == "1"
@@ -16,7 +19,10 @@ fn main() -> int {
     	return 1
     }
 
-    print("    PID S COMMAND")
+    let accounts = users.users(fs.read_text("/etc/passwd") else "")
+    let pax = os.name() == "pax"
+
+    print("    PID USER      PR  NI    VIRT    RES    SHR    PPID        UID  nTH S COMMAND")
 
     for pid in entries {
     	if !is_pid(pid) {
@@ -27,7 +33,11 @@ fn main() -> int {
     	let text = visible_record(data) else |_| { continue }
     	let t = parse_task(pid, text) else |_| { continue }
 
-    	print("{pid:>7} {t.state} {t.name}")
+    	let extra = fs.read_text("/proc/{pid}/status") else ""
+    	let s = status(extra, pax)
+    	let user = owner(s.uid, accounts)
+
+    	print(task_line(t, s, user, pax))
     }
 
     0
