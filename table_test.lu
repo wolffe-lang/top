@@ -1,0 +1,11 @@
+//! member: false
+
+use std.os.users
+
+fn test_local_names() {
+    let accounts = users.users("test:x:7:7::/:/bin/sh\n")
+    assert(owner(Reading.Known(7), accounts) == "test")
+    assert(owner(Reading.Known(8), accounts) == "8")
+    assert(owner(Reading.Unknown, accounts) == "?")
+    assert(priority_text(-2) == "rt")
+}
