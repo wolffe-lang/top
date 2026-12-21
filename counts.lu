@@ -1,0 +1,29 @@
+struct Counts {
+	running: int,
+	sleeping: int,
+	disk: int,
+	stopped: int,
+	zombie: int,
+}
+
+fn count_state(mut c: Counts, state: str) {
+	match state {
+		"R" => { c.running += 1 },
+		"D" => { c.disk += 1 },
+		"T" => { c.stopped += 1 },
+		"t" => { c.stopped += 1 },
+		"Z" => { c.zombie += 1 },
+		_ => { c.sleeping += 1 },
+	}
+}
+
+fn task_counts(rows: List[Row]) -> str {
+	var c = Counts { running: 0, sleeping: 0, disk: 0, stopped: 0, zombie: 0 }
+
+	for row in rows {
+		count_state(mut c, row.task.state)
+	}
+
+	let first = "Tasks: {rows.len} total, {c.running} running, {c.sleeping} sleep"
+	"{first}, {c.disk} d-sleep, {c.stopped} stopped, {c.zombie} zombie"
+}

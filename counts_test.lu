@@ -1,0 +1,10 @@
+//! member: false
+
+fn test_the_state_buckets() {
+    var c = Counts { running: 0, sleeping: 0, disk: 0, stopped: 0, zombie: 0 }
+    for state in ["R", "S", "D", "t", "T", "Z", "I"] {
+        count_state(mut c, state)
+    }
+    assert(c.running == 1 && c.sleeping == 2 && c.disk == 1)
+    assert(c.stopped == 2 && c.zombie == 1)
+}

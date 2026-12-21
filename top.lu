@@ -21,7 +21,7 @@ fn main() -> int {
     	return 1
     }
 
-
+    print(task_counts(rows))
     print("    PID USER      PR  NI    VIRT    RES    SHR    PPID        UID  nTH S COMMAND")
 
     for row in rows {
