@@ -17,19 +17,24 @@ fn main() -> int {
 
     let accounts = users.users(fs.read_text("/etc/passwd") else "")
     let pax = os.name() == "pax"
-    let start = time.monotonic_ns()
-    let cpu = counters(fs.read_text("/proc/stat") else "")
-    
-    let first = scan(accounts, pax) else |_| {
-        eprint("top: cannot list /proc")
-        return 1
+
+    var h = empty_history()
+
+    region warmup {
+        let start = time.monotonic_ns()
+        let cpu = counters(fs.read_text("/proc/stat") else "")
+
+        let first = scan(accounts, pax) else |_| {
+            eprint("top: cannot list /proc")
+            return 1
+        }
+
+        keep(mut h, first, cpu, start)
     }
-    
-    let old = baseline(first)
-    
+        
     time.sleep(time.millis(200))
     
-    let ns = time.monotonic_ns() - start
+    let ns = time.monotonic_ns() - h.at
     let current = counters(fs.read_text("/proc/stat") else "")
 
 	let rows = scan(accounts, pax) else |_| {     
@@ -37,9 +42,8 @@ fn main() -> int {
     	return 1
     }
 
-    let order = rank(rows, old, ns, pax)
-    print_sample(rows, order, cpu, current, pax)
-
+    let order = rank(rows, baseline(h), ns, pax)
+    print_sample(rows, order, h.cpu, current, pax)
     0
 }
 

@@ -23,11 +23,11 @@ fn change(before: Stamp, after: Stamp) -> Reading {
 	Reading.Known(after.ticks - before.ticks)
 }
 
-fn baseline(rows: List[Row]) -> Map[str, Stamp] {
+fn baseline(h: History) -> Map[str, Stamp] {
 	var index = Map[str, Stamp]()
 
-	for row in rows {
-		index[row.task.pid] = stamp(row.task)
+    for p in h.tasks {
+        index["{p.pid}"] = Stamp { born: p.born, ticks: p.ticks }
 	}
 
 	index

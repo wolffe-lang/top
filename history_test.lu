@@ -1,0 +1,13 @@
+//! member: false
+
+fn test_history_replaces_old_counters() {
+    var h = empty_history()
+    region sample {
+        keep(mut h, [], [9, 8], 50)
+    }
+    assert(h.cpu.len == 2 && h.cpu[1] == 8)
+    region next {
+        keep(mut h, [], [7], 100)
+    }
+    assert(h.cpu.len == 1 && h.cpu[0] == 7 && h.at == 100)
+}

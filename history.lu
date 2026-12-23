@@ -1,0 +1,28 @@
+struct Prior {
+    pid: int,
+    born: int,
+    ticks: int,
+}
+
+struct History {
+    tasks: List[Prior],
+    cpu: List[int],
+    at: int,
+}
+
+fn empty_history() -> History {
+    History { tasks: List[Prior](), cpu: List[int](), at: 0 }
+}
+
+fn keep(mut h: History, rows: List[Row], cpu: List[int], at: int) {
+    (mut h.tasks).reset()
+    for r in rows {
+        let pid = r.task.pid.to_int() else 0
+        (mut h.tasks).push(Prior { pid: pid, born: r.task.born, ticks: r.task.info.ticks })
+    }
+    (mut h.cpu).reset()
+    for n in cpu {
+        (mut h.cpu).push(n)
+    }
+    h.at = at
+}
