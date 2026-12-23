@@ -33,7 +33,20 @@ fn scan(accounts: List[users.User], pax: bool, pick: Pick) -> List[Row] ! {unava
             continue
         }
         
-        add_row(mut rows, pid, pid, "/proc/{pid}", accounts, pax) 
+        if !pick.threads {
+            add_row(mut rows, pid, pid, "/proc/{pid}", accounts, pax)
+            continue
+        }
+
+        let dir = "/proc/{pid}/task"
+        let members = fs.entries(dir) else |_| { continue }
+
+        for member in members {
+            let tid = bytes.to_str(member.name) else |_| { continue }
+            if is_pid(tid) {
+                add_row(mut rows, tid, pid, "{dir}/{tid}", accounts, pax)
+            }
+        }
     }
 
     rows
@@ -62,4 +75,16 @@ fn add_row(
     }
     
     (mut rows).push(row)
+}
+
+fn select_groups(mut pick: Pick) {
+    for i in 0..pick.pids.len {
+        let id = pick.pids[i]
+        let text = proc_text("/proc/{id}/status")
+        let leader = show(read_value(text.lines(), "Tgid:", 1, false))
+
+        if is_pid(leader) {
+            pick.pids[i] = leader
+        }
+    }
 }

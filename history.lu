@@ -9,10 +9,11 @@ struct History {
     cpu: List[int],
     at: int,
     zone: str,
+    threads: bool,
 }
 
 fn empty_history(zone: str) -> History {
-    History { tasks: List[Prior](), cpu: List[int](), at: 0, zone: zone }
+    History { tasks: List[Prior](), cpu: List[int](), at: 0, zone: zone, threads: false }
 }
 
 fn keep(mut h: History, rows: List[Row], cpu: List[int], at: int) {

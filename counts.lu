@@ -17,13 +17,15 @@ fn count_state(mut c: Counts, state: str) {
 	}
 }
 
-fn task_counts(rows: List[Row]) -> str {
+fn task_counts(rows: List[Row], threads: bool) -> str {
 	var c = Counts { running: 0, sleeping: 0, disk: 0, stopped: 0, zombie: 0 }
 
 	for row in rows {
 		count_state(mut c, row.task.state)
 	}
 
-	let first = "Tasks: {rows.len} total, {c.running} running, {c.sleeping} sleep"
+    let label = if threads then "Threads" else "Tasks"
+    let first = "{label}: {rows.len} total, {c.running} running, {c.sleeping} sleep"
+
 	"{first}, {c.disk} d-sleep, {c.stopped} stopped, {c.zombie} zombie"
 }

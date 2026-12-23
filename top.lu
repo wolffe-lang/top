@@ -7,7 +7,7 @@ use std.os.users
 
 fn main() -> int {
     var opts = options(env.args()) else |_| {
-        eprint("usage: top -b [-n count] [-d seconds] [-i] [-p pids | -u user | -U user]")
+        eprint("usage: top -b [-n count] [-d seconds] [-i] [-H] [-p pids | -u user | -U user]")       
         return 1
     }
 
@@ -20,6 +20,16 @@ fn main() -> int {
     
     let pax = os.name() == "pax"
     var h = empty_history(env.get("TZ") else "/etc/localtime")
+
+    if pax && (opts.pick.threads || opts.pick.active) {
+        eprint("top: task counters unavailable on this system")
+        return 1
+    }
+    
+    h.threads = opts.pick.threads
+    if h.threads {
+        select_groups(mut opts.pick)
+    }
 
     region warmup {
         let start = time.monotonic_ns()
@@ -46,7 +56,7 @@ fn print_sample(rows: List[Row], order: List[Rank], h: History, current: List[in
 
     let note = if pax then " (partial; sorted by RES)" else ""
 
-	print("{task_counts(rows)}{note}") 
+    print("{task_counts(rows, h.threads)}{note}")
     print(cpu_line(h.cpu, current))
     print(ram_line(m))
     print(swap_line(m))

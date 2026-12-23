@@ -51,6 +51,11 @@ fn options(args: List[str]) -> Options ! {usage} {
             continue
         }
 
+        if arg == "-H" {
+            pick.threads = true
+            continue
+        }
+
         if arg == "-i" {
             pick.active = true
             continue
