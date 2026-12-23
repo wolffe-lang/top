@@ -5,6 +5,7 @@ enum Reading {
 
 struct Status {
 	uid: Reading,
+	ids: str,
 	res: Reading,
 	shr: Reading,
 }
@@ -58,6 +59,14 @@ fn status(text: str, pax: bool) -> Status {
 	let file = read_value(lines, "RssFile:", 1, true)
 	let memory = read_value(lines, "RssShmem:", 1, true)
 	let shr = if pax then Reading.Unknown else total(file, memory)
+    var ids = ""
 
-	Status { uid: uid, res: res, shr: shr }
+    for line in lines {
+        if line.starts_with("Uid:") {
+            ids = line
+            break
+        }
+    }
+
+	Status { uid: uid, ids: ids, res: res, shr: shr }		   
 }

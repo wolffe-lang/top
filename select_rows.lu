@@ -1,4 +1,5 @@
 use std.env
+use std.os.users
 
 struct Pick {
     pids: List[str],
@@ -34,4 +35,68 @@ fn wanted(ids: List[str], pid: str) -> bool {
     }
     
     ids.len == 0
+}
+
+fn choose_user(mut p: Pick, word: str, any_id: bool) -> () ! {usage} {
+    let exclude = word.starts_with("!")
+    let value = if exclude then word[1..] else word
+    if value.len == 0 || p.pids.len > 0 || p.user != "" {
+        return usage
+    }
+    
+    p.user = value
+    p.exclude = exclude
+    p.any_id = any_id
+}
+
+fn resolve_user(mut p: Pick, accounts: List[users.User]) -> () ! {unknown} {
+    if p.user == "" {
+        return
+    }
+
+    if digits(p.user) {
+        let n = p.user.to_int() else |_| { return unknown }
+        if n > 4294967294 {
+            return unknown
+        }
+
+        p.user = "{n}"
+        return
+    }
+
+    for u in accounts {
+        if u.name == p.user {
+            p.user = "{u.uid}"
+            return
+        }
+    }
+
+    return unknown
+}
+
+fn matches_user(p: Pick, s: Status) -> bool {
+    if p.user == "" {
+        return true
+    }
+    
+    if show(s.uid) == "?" {
+        return false
+    }
+    
+    var found = show(s.uid) == p.user
+    
+    if p.any_id {
+        let ids = s.ids.words()
+        if ids.len != 5 {
+            return false
+        }
+        
+        for i in 1..5 {
+            if ids[i] == p.user {
+                found = true
+            }
+        }
+    }
+    
+    found != p.exclude
 }

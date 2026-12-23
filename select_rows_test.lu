@@ -9,3 +9,16 @@ fn test_pid_list() -> !int {
     assert(!wanted(p.pids, "9"))
     0
 }
+
+fn test_four_users() -> !int {
+    let s = status("Uid: 20 21 22 23\n", false)
+    var p = everyone()
+    choose_user(mut p, "22", false)?
+    assert(!matches_user(p, s))
+    p.any_id = true
+    assert(matches_user(p, s))
+    p.exclude = true
+    assert(!matches_user(p, s))
+    assert(!matches_user(p, status("", false)))
+    0
+}
