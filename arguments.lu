@@ -1,0 +1,43 @@
+use std.bytes
+use std.fs
+
+fn argv_text(data: List[byte]) -> str {
+    var text = List[byte]()
+
+    for i in 0..data.len {
+        let b = data[i]
+
+        let n = b as int
+        if n == 0 {
+            if i + 1 < data.len {
+                (mut text).push(32 as byte)
+            }
+        } else if n >= 32 && n <= 126 && n != 92 {
+            (mut text).push(b)
+        } else {
+            for digit in "\\x{n:02X}".bytes() {
+                (mut text).push(digit)
+            }
+        }
+    }
+
+    clip(bytes.to_str(text) else "", 512)
+}
+
+fn arguments(leader: str, name: str) -> str {
+    let path = "/proc/{leader}/cmdline"
+    var file = fs.open(path) else |_| { return "[{name}]" }
+    
+    defer fs.close(take file) else |_| {}
+
+    var data = List[byte]()
+    while data.len < 513 {
+        let chunk = fs.read_chunk(mut file, 513 - data.len) else |_| { break }
+        for b in chunk {
+            (mut data).push(b)
+        }
+    }
+    
+    let text = argv_text(data)
+    if text.len == 0 then "[{name}]" else text
+}

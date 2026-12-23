@@ -1,0 +1,8 @@
+//! member: false
+
+fn test_argument_bytes() {
+    assert(argv_text("cmd\x00one\x00two\x00".bytes()) == "cmd one two")
+    assert(argv_text("a\x00\x00b".bytes()) == "a  b")
+    assert(argv_text("x\n".bytes()) == "x\\x0A")
+    assert(argv_text("y".repeat(513).bytes()).ends_with("+"))
+}
