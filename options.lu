@@ -1,6 +1,7 @@
 use std.env
 
 struct Options {
+	batch: bool,
     count: int,
     delay_ms: int,
     pick: Pick,
@@ -116,9 +117,5 @@ fn options(args: List[str]) -> Options ! {usage} {
         }
     }
 
-    if !batch {
-        return usage
-    }
-
-    Options { count: n, delay_ms: ms, pick: pick, sort: order, view: view }
+    Options { batch: batch, count: n, delay_ms: ms, pick: pick, sort: order, view: view }
 }

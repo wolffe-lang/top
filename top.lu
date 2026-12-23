@@ -8,7 +8,7 @@ use std.os.users
 fn main() -> int {
     var opts = options(env.args()) else |_| {
 		eprint(
-            "usage: top -b [-n count] [-d seconds] [-i] [-H] [-c] [-1] [-w [width]] [-e unit] [-E unit] [-o field] [-p pids | -u user | -U user]",
+            "usage: top [-b] [-n count] [-d seconds] [-i] [-H] [-c] [-1] [-w [width]] [-e unit] [-E unit] [-o field] [-p pids | -u user | -U user]",
         )
         return 1
     }
@@ -32,7 +32,12 @@ fn main() -> int {
         opts.sort.field = if pax then "RES" else "%CPU"
     }
 
-    if opts.view.width == 0 {
+    if !opts.batch && !usable_console() {
+        eprint("top: need a terminal; try -b -n 1")
+        return 1
+    }
+
+    if opts.batch && opts.view.width == 0 {
         opts.view.width = terminal_width()
     }
     
@@ -53,5 +58,9 @@ fn main() -> int {
         keep(mut h, first, cpu, start)
     }
         
-	batch(opts, accounts, pax, mut h)
+    if opts.batch {
+        return batch(opts, accounts, pax, mut h)
+    }
+
+    interactive(opts, accounts, pax, h) else 1
 }

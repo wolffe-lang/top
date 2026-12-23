@@ -46,3 +46,10 @@ fn test_width_and_units() -> !int {
     assert(refused(["-b", "-e", "e"]))
     0
 }
+
+fn test_batch_is_explicit() -> !int {
+    let live = options([])?
+    let plain = options(["-b"])?
+    assert(!live.batch && plain.batch)
+    0
+}
