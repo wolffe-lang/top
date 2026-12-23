@@ -15,3 +15,10 @@ fn test_new_process_does_not_inherit_ticks() {
     assert(show(change(a, a)) == "0")
     assert(show(change(a, Stamp { born: 10, ticks: 2 })) == "?")
 }
+
+fn test_one_busy_core_is_a_hundred() {
+    assert(cpu_percent(Reading.Known(50), 500000000) == "100.0")
+    assert(cpu_percent(Reading.Known(100), 500000000) == "200.0")
+    assert(cpu_percent(Reading.Known(50), 1000000000) == "50.0")
+    assert(cpu_percent(Reading.Known(0), 0) == "?")
+}
