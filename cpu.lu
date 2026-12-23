@@ -1,0 +1,54 @@
+fn counters(text: str) -> List[int] {
+    let line = text.lines().get(0) else ""
+    let fields = line.words()
+    var ticks = List[int]()
+    
+    if fields.len < 9 || fields[0] != "cpu" {
+        return ticks
+    }
+    
+    for i in 1..9 {
+        let n = fields[i].to_int() else |_| { return List[int]() }
+        if n < 0 {
+            return List[int]()
+        }
+        
+        (mut ticks).push(n)
+    }
+
+    ticks
+}
+
+fn cpu_line(old: List[int], now: List[int]) -> str {
+    let missing = "%Cpu(s): ?"
+    
+    if old.len != 8 || now.len != 8 {
+        return missing
+    }
+    
+    var span: int = 0
+    
+    for i in 0..8 {
+        let d = now[i] - old[i]
+        if d < 0 || d > 9223372036854775807 - span {
+            return missing
+        }
+        
+        span += d
+    }
+    
+    if span == 0 {
+        return missing
+    }
+    
+    var part = List[str]()
+    
+    for i in 0..8 {
+        let pct = percent(Reading.Known(now[i] - old[i]), Reading.Known(span))
+
+        (mut part).push("{pct:>4}")
+    }
+    
+    let first = "%Cpu(s): {part[0]} us, {part[2]} sy, {part[1]} ni, {part[3]} id"
+    "{first}, {part[4]} wa, {part[5]} hi, {part[6]} si, {part[7]} st"
+}
