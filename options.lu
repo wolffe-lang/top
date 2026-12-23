@@ -50,6 +50,11 @@ fn options(args: List[str]) -> Options ! {usage} {
             batch = true
             continue
         }
+
+        if arg == "-i" {
+            pick.active = true
+            continue
+        }
         
         let word = args.get(i) else |_| { return usage }
         i += 1
@@ -62,6 +67,8 @@ fn options(args: List[str]) -> Options ! {usage} {
             
         } else if arg == "-p" {
         	add_pids(mut pick, word)?
+        } else if arg == "-u" || arg == "-U" {
+            choose_user(mut pick, word, arg == "-U")?
         } else if arg == "-d" {
             ms = delay(word)?
         } else {

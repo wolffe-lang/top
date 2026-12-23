@@ -6,14 +6,19 @@ use std.os.users
 
 
 fn main() -> int {
-    let opts = options(env.args()) else |_| {
-        eprint("usage: top -b [-n count] [-d seconds] [-p pids]")
+    var opts = options(env.args()) else |_| {
+        eprint("usage: top -b [-n count] [-d seconds] [-i] [-p pids | -u user | -U user]")
         return 1
     }
 
     let accounts = users.users(fs.read_text("/etc/passwd") else "")
-    let pax = os.name() == "pax"
 
+    resolve_user(mut opts.pick, accounts) else |_| {
+        eprint("top: unknown user")
+        return 1
+    }
+    
+    let pax = os.name() == "pax"
     var h = empty_history(env.get("TZ") else "/etc/localtime")
 
     region warmup {

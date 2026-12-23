@@ -19,7 +19,7 @@ fn batch(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -
                 return 1
             }
             
-            let order = rank(rows, baseline(h), at - h.at, pax)
+            let order = rank(rows, baseline(h), at - h.at, pax, opts.pick)
 
             if shown > 0 {
                 print("")

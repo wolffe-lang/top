@@ -29,3 +29,10 @@ fn test_bad_targets() {
     assert(refused(["-b", "-p", "2147483648"]))
     assert(refused(["-b", "-p", "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21"]))
 }
+
+fn test_conflicting_filters() {
+    assert(refused(["-b", "-u", "7", "-p", "7"]))
+    assert(refused(["-b", "-p", "7", "-U", "7"]))
+    assert(refused(["-b", "-u", "7", "-U", "7"]))
+    assert(refused(["-b", "-u", "!"]))
+}

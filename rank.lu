@@ -16,12 +16,17 @@ fn before(a: Rank, b: Rank) -> bool {
 	}
 }
 
-fn rank(rows: List[Row], old: Map[str, Stamp], ns: int, pax: bool) -> List[Rank] {
+fn rank(rows: List[Row], old: Map[str, Stamp], ns: int, pax: bool, pick: Pick) -> List[Rank] {
     var order = List[Rank]()
 
     for i in 0..rows.len {
         let pid = rows[i].task.pid.to_int() else 0
         let work = if pax then Reading.Unknown else delta(rows[i].task, old)
+
+        if !matches_user(pick, rows[i].extra) || pick.active && show(work) == "0" {
+            continue
+        }
+        
         let cpu = cpu_percent(work, ns)
         let weight = if pax then copy rows[i].extra.res else work
 
