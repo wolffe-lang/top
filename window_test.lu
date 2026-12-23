@@ -1,0 +1,12 @@
+//! member: false
+
+fn test_scroll_keeps_the_heading() {
+    let page = Frame { lines: ["summary", "", "PID", "1", "2", "3"], heading: 2 }
+    var ui = start_ui(500)
+    navigate(mut ui, 322, 5)
+    let moved = window(page, mut ui, 40, 5)
+    assert(moved.lines[2] == "PID" && moved.lines[3] == "2")
+    navigate(mut ui, 326, 5)
+    let taller = window(page, mut ui, 40, 8)
+    assert(taller.lines[3] == "1" && ui.offset == 0)
+}

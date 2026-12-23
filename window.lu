@@ -1,0 +1,59 @@
+use std.bytes
+
+fn message(ui: Ui) -> str {
+    if ui.editing {
+        let word = bytes.to_str(ui.draft) else ""
+        return "Delay in seconds: {word}_  {ui.note}"
+    }
+
+    ui.note
+}
+
+fn help_page(ui: Ui, width: int) -> Frame {
+    let ms = ui.delay_ms
+    let title = "top keys   delay {ms / 1000}.{ms % 1000:03} s"
+    var lines = List[str]()
+
+    (mut lines).push(clip(title, width))
+    (mut lines).push(clip("Up Down PgUp PgDn Home End: scroll", width))
+    (mut lines).push(clip("d or s: delay   Esc: cancel", width))
+    (mut lines).push(clip("Space: refresh   q: quit", width))
+    (mut lines).push(clip("Press a key to return", width))
+
+    Frame { lines: lines, heading: 0 }
+}
+
+fn window(page: Frame, mut ui: Ui, width: int, height: int) -> Frame {
+    if ui.help {
+        return help_page(ui, width)
+    }
+    
+    let end = if height > 3 && page.heading > height - 2 then height - 2 else page.heading
+    var lines = List[str]()
+    
+    for i in 0..end - 1 {
+        (mut lines).push(page.lines[i])
+    }
+    
+    (mut lines).push(clip(message(ui), width))
+    (mut lines).push(page.lines[page.heading])
+    
+    let room = if height > lines.len then height - lines.len else 1
+    let count = page.lines.len - page.heading - 1
+    let limit = if count > room then count - room else 0
+    
+    if ui.offset > limit {
+        ui.offset = limit
+    }
+    
+    for i in 0..room {
+        let pos = page.heading + 1 + ui.offset + i
+        if pos >= page.lines.len {
+            break
+        }
+        
+        (mut lines).push(page.lines[pos])
+    }
+    
+    Frame { lines: lines, heading: end }
+}
