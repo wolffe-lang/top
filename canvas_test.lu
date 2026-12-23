@@ -1,0 +1,10 @@
+//! member: false
+
+fn test_move_without_scrolling() {
+    let page = Frame { lines: ["title", "PID"], heading: 1 }
+    let text = paint(page, 80, 24)
+    assert(!text.contains("\n"))
+    assert(text.contains("\x1b[2;1H\x1b[7mPID\x1b[0m"))
+    assert(text.ends_with("\x1b[24;1H\x1b[K"))
+    assert(!paint(page, 20, 4).contains("title"))
+}
