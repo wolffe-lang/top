@@ -1,0 +1,10 @@
+//! member: false
+
+use std.signal
+
+fn test_an_exit_is_not_a_resize() {
+    assert(exit_code(signal.terminate()) == 143)
+    assert(exit_code(signal.interrupt()) == 0)
+    assert(events() & signal.resize() != 0)
+    assert(leave_screen().ends_with("\x1b[?1049l"))
+}

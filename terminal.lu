@@ -1,0 +1,71 @@
+use std.bytes
+use std.env
+use std.fs
+use std.io
+use std.signal
+use std.term
+
+fn usable_console() -> bool {
+    var input = fs.stdin()
+    var output = fs.stdout()
+
+    let kind = env.get("TERM") else ""
+    if kind == "" || kind == "dumb" {
+        return false
+    }
+
+    if !(io.is_terminal(input) else false) || !(io.is_terminal(output) else false) {
+        return false
+    }
+
+    let a = fs.fstat_record(mut input) else |_| { return false }
+    let b = fs.fstat_record(mut output) else |_| { return false }
+    let fg = term.foreground(input) else |_| { return false }
+    let group = term.group() else |_| { return false }
+
+    a.rdev == b.rdev && fg == group
+}
+
+fn leave_screen() -> str {
+    "\x1b[0m\x1b[?25h\x1b[?1049l"
+}
+
+fn events() -> int {
+    let stop = signal.interrupt() + signal.terminate() + signal.reload() + signal.quit()
+    stop + signal.suspend() + signal.resize()
+}
+
+fn write_screen(text: str) -> !() {
+    var output = fs.stdout()
+    fs.write_chunk(mut output, bytes.from_str(text))?
+}
+
+fn enter_screen() -> !() {
+    let saved = term.mode(fs.stdin())?
+
+    term.restore_at_exit(fs.stdout(), saved, bytes.from_str(leave_screen()))?
+    signal.listen(events())?
+    term.set_mode(fs.stdin(), term.raw_bytes(saved))?
+
+    write_screen("\x1b[?1049h\x1b[?25l\x1b[2J")?
+}
+
+fn exit_code(meaning: int) -> int {
+    if meaning == signal.terminate() {
+        return 143
+    }
+
+    if meaning == signal.reload() {
+        return 129
+    }
+
+    if meaning == signal.quit() {
+        return 131
+    }
+
+    if meaning == signal.suspend() {
+        return 148
+    }
+
+    0
+}
