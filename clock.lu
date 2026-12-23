@@ -1,0 +1,36 @@
+use std.time
+
+fn wall(seconds: int) -> str {
+	let t = time.local(seconds) else |_| {
+		let utc = time.local_in("UTC0", seconds) else |_| { return "?" }
+		return "{utc.hour:02}:{utc.minute:02}:{utc.second:02} UTC"
+	}
+
+	"{t.hour:02}:{t.minute:02}:{t.second:02}"
+}
+
+fn uptime(text: str) -> str {
+	let first = text.words().get(0) else |_| { return "?" }
+
+	let seconds = first.split(".")[0].to_int() else |_| { return "?" }
+	if seconds < 0 {
+		return "?"
+	}
+
+	let days = seconds / 86400
+	let hours = seconds / 3600 % 24
+	let minutes = seconds / 60 % 60
+
+	let span = if hours == 0 then "{minutes} min" else "{hours:>2}:{minutes:02}"
+	let unit = if days == 1 then "day" else "days"
+
+	if days == 0 then span else "{days} {unit}, {span}"
+}
+
+fn load(text: str) -> str {
+    let w = text.words()
+    if w.len < 3 {
+        return "?, ?, ?"
+    }
+    "{w[0]}, {w[1]}, {w[2]}"
+}

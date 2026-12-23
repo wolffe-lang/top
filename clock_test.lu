@@ -1,0 +1,9 @@
+//! member: false
+
+fn test_elapsed_not_idle() {
+    assert(uptime("60.99 700.00") == "1 min")
+    assert(uptime("90120.00 0") == "1 day,  1:02")
+    assert(uptime("") == "?")
+    assert(load("0.50 0.25 0.10 2/9 37") == "0.50, 0.25, 0.10")
+    assert(load("") == "?, ?, ?")
+}
