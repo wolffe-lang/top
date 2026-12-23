@@ -1,0 +1,70 @@
+struct Layout {
+    names: List[str],
+    room: int,
+    width: int,
+}
+
+fn default_fields() -> List[str] {
+    "PID USER PR NI VIRT RES SHR S %CPU %MEM TIME+ COMMAND".words()
+}
+
+fn field_width(key: str) -> int {
+    match key {
+        "PID" | "PPID" | "TGID" | "VIRT" => 7,
+        "USER" => 8,
+        "UID" => 10,
+        "PR" | "NI" => 3,
+        "RES" | "SHR" => 6,
+        "S" => 1,
+        "%CPU" | "%MEM" => 5,
+        "nTH" => 4,
+        "TIME+" => 9,
+        _ => 0,
+    }
+}
+
+fn layout(w: int, fields: List[str]) -> Layout {
+    let hide = "SHR VIRT PR NI USER %MEM TIME+ RES %CPU S PPID TGID UID nTH".words()
+    var omitted = Map[str, bool]()
+    var names = List[str]()
+    var room = w
+
+    for n in 0..=hide.len {
+        (mut names).reset()
+        room = w
+
+        for key in fields {
+            if omitted[key] else false {
+                continue
+            }
+
+            (mut names).push(key)
+            if key != "COMMAND" {
+                room -= field_width(key) + 1
+            }
+        }
+
+        if room >= 8 || n == hide.len {
+            break
+        }
+
+        omitted[hide[n]] = true
+    }
+
+    Layout { names: names, room: room, width: w }
+}
+
+fn label_line(plan: Layout) -> str {
+    var line = ""
+
+    for key in plan.names {
+        if line.len > 0 {
+            line += " "
+        }
+
+        let width = if key == "COMMAND" then plan.room else field_width(key)
+        line += fit(key, width, key == "USER" || key == "COMMAND")
+    }
+
+    line.trim_end()
+}

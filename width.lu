@@ -1,0 +1,56 @@
+use std.env
+use std.fs
+use std.term
+
+fn terminal_width() -> int {
+    let size = term.size(fs.stdout()) else |_| { return 80 }
+    if size.columns > 512 {
+        return 512
+    }
+    
+    if size.columns < 1 then 80 else size.columns
+}
+
+fn columns(word: str) -> int ! {usage} {
+    let n = word.to_int() else |_| { return usage }
+    if !digits(word) || n < 20 || n > 512 {
+        return usage
+    }
+    
+    n
+}
+
+fn from_environment() -> int {
+    columns(env.get("COLUMNS") else "") else 512
+}
+
+
+fn clip(text: str, width: int) -> str {
+    if width < 1 {
+        return ""
+    }
+
+    if text.len <= width {
+        return text
+    }
+
+    var i = 0
+
+    while i < width - 1 {
+        let step = if text.bytes()[i] as int == 92 then 4 else 1
+        if i + step > width - 1 {
+            break
+        }
+
+        i += step
+    }
+
+    "{text[0..i]}+"
+}
+
+fn fit(text: str, width: int, left: bool) -> str {
+    let short = clip(text, width)
+    let pad = " ".repeat(width - short.len)
+
+    if left then short + pad else pad + short
+}

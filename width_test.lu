@@ -1,0 +1,20 @@
+//! member: false
+
+fn test_no_half_escape() {
+    assert(clip("a\\x0Ab", 4) == "a+")
+    assert(clip("a\\x0Abc", 6) == "a\\x0A+")
+    assert(fit("a\\x0Ab", 4, true) == "a+  ")
+    assert(fit("13", 4, false) == "  13")
+    assert(clip("abc", 0) == "")
+}
+
+fn test_a_heading_at_each_width() {
+    let fields = default_fields()
+    for width in 20..=132 {
+        let heading = label_line(layout(width, fields))
+        assert(heading.len <= width)
+        assert(heading.contains("PID") && heading.contains("COMMAND"))
+    }
+    assert(layout(80, fields).room == 9)
+    assert(layout(132, fields).room == 61)
+}
