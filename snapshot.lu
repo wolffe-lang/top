@@ -1,3 +1,4 @@
+use std.bytes
 use std.fs
 use std.os.users
 
@@ -14,18 +15,25 @@ fn read_task(pid: str) -> Task ! {bad} {
 	parse_task(pid, text)
 }
 
+fn proc_text(path: str) -> str {
+    let data = fs.read_bytes(path) else |_| { return "" }
+
+    bytes.to_str(data) else ""
+}
+
 fn scan(accounts: List[users.User], pax: bool) -> List[Row] ! {unavailable} {
-    let entries = fs.read_dir("/proc") else |_| { return unavailable }
+    let entries = fs.entries("/proc") else |_| { return unavailable }
     var rows = List[Row]()
 
-    for pid in entries {
+    for entry in entries {
+        let pid = bytes.to_str(entry.name) else |_| { continue }
         if !is_pid(pid) {
             continue
         }
         
         let row = copy region item {
             let t = read_task(pid) else |_| { continue }
-            let text = fs.read_text("/proc/{pid}/status") else ""
+            let text = proc_text("/proc/{pid}/status")
             let s = status(text, pax)
             let check = read_task(pid) else |_| { continue }
 

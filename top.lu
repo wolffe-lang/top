@@ -18,11 +18,11 @@ fn main() -> int {
     let accounts = users.users(fs.read_text("/etc/passwd") else "")
     let pax = os.name() == "pax"
 
-    var h = empty_history()
+    var h = empty_history(env.get("TZ") else "/etc/localtime")
 
     region warmup {
         let start = time.monotonic_ns()
-        let cpu = counters(fs.read_text("/proc/stat") else "")
+        let cpu = counters(proc_text("/proc/stat"))
 
         let first = scan(accounts, pax) else |_| {
             eprint("top: cannot list /proc")
@@ -35,7 +35,7 @@ fn main() -> int {
     time.sleep(time.millis(200))
     
     let ns = time.monotonic_ns() - h.at
-    let current = counters(fs.read_text("/proc/stat") else "")
+    let current = counters(proc_text("/proc/stat"))
 
 	let rows = scan(accounts, pax) else |_| {     
     	eprint("top: cannot list /proc")
@@ -43,22 +43,22 @@ fn main() -> int {
     }
 
     let order = rank(rows, baseline(h), ns, pax)
-    print_sample(rows, order, h.cpu, current, pax)
+    print_sample(rows, order, h, current, pax)
     0
 }
 
-fn print_sample(rows: List[Row], order: List[Rank], cpu: List[int], current: List[int], pax: bool) {
-    let m = memory(fs.read_text("/proc/meminfo") else "")
-	let now = wall(time.unix_ms() / 1000)
-	let up = uptime(fs.read_text("/proc/uptime") else "")
-	let avg = load(fs.read_text("/proc/loadavg") else "")
+fn print_sample(rows: List[Row], order: List[Rank], h: History, current: List[int], pax: bool) {
+    let m = memory(proc_text("/proc/meminfo"))
+    let now = wall(h.zone, time.unix_ms() / 1000)
+    let up = uptime(proc_text("/proc/uptime"))
+    let avg = load(proc_text("/proc/loadavg"))
 	
 	print("top - {now} up {up},  ? users,  load average: {avg}")
 
     let note = if pax then " (partial; sorted by RES)" else ""
 
 	print("{task_counts(rows)}{note}") 
-    print(cpu_line(cpu, current))
+    print(cpu_line(h.cpu, current))
     print(ram_line(m))
     print(swap_line(m))
     print("")

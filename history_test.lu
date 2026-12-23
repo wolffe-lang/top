@@ -1,7 +1,7 @@
 //! member: false
 
 fn test_history_replaces_old_counters() {
-    var h = empty_history()
+    var h = empty_history("UTC0")
     region sample {
         keep(mut h, [], [9, 8], 50)
     }

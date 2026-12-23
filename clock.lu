@@ -1,7 +1,7 @@
 use std.time
 
-fn wall(seconds: int) -> str {
-	let t = time.local(seconds) else |_| {
+fn wall(zone: str, seconds: int) -> str {
+	let t = time.local_in(zone, seconds) else |_| {
 		let utc = time.local_in("UTC0", seconds) else |_| { return "?" }
 		return "{utc.hour:02}:{utc.minute:02}:{utc.second:02} UTC"
 	}
