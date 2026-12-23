@@ -6,10 +6,12 @@ struct Row {
 	task: Task, 
 	extra: Status,
 	user: str,
+	leader: str,
 }
 
-fn read_task(pid: str) -> Task ! {bad} {
-	let data = fs.read_bytes("/proc/{pid}/stat") else |_| { return bad }
+
+fn read_task(dir: str, pid: str) -> Task ! {bad} {
+    let data = fs.read_bytes("{dir}/stat") else |_| { return bad }
 	let text = visible_record(data)?
 
 	parse_task(pid, text)
@@ -31,23 +33,33 @@ fn scan(accounts: List[users.User], pax: bool, pick: Pick) -> List[Row] ! {unava
             continue
         }
         
-        let row = copy region item {
-            let t = read_task(pid) else |_| { continue }
-            let text = proc_text("/proc/{pid}/status")
-            let s = status(text, pax)
-            let check = read_task(pid) else |_| { continue }
-
-            if !same_process(t, check) {
-                continue
-            }
-
-            let user = owner(s.uid, accounts)
-
-            Row { task: t, extra: s, user: user }
-        }
-
-        (mut rows).push(row)
+        add_row(mut rows, pid, pid, "/proc/{pid}", accounts, pax) 
     }
 
     rows
+}
+
+fn add_row(
+    mut rows: List[Row],
+    pid: str,
+    leader: str,
+    dir: str,
+    accounts: List[users.User],
+    pax: bool,
+) {
+    let row = copy region item {
+        let t = read_task(dir, pid) else |_| { return }
+        let text = proc_text("{dir}/status")
+        let s = status(text, pax)
+        let check = read_task(dir, pid) else |_| { return }
+        
+        if !same_process(t, check) {
+            return
+        }
+        
+        let user = owner(s.uid, accounts)
+        Row { task: t, extra: s, user: user, leader: leader }
+    }
+    
+    (mut rows).push(row)
 }
