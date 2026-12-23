@@ -18,14 +18,18 @@ fn priority_text(n: int) -> str {
 	if n < 0 then "rt" else "{n}"
 }
 
-fn task_line(t: Task, s: Status, user: str, pax: bool, ram: Reading) -> str {
+fn task_line(row: Row, cpu: str, pax: bool, ram: Reading) -> str {
+    let t = copy row.task
+    let s = copy row.extra
+    let user = row.user
+    
 	let pr = if pax then "?" else priority_text(t.info.priority)
 	let ni = if pax then "?" else "{t.info.nice}"
 
 	let who = "{t.pid:>7} {user:<8} {pr:>3} {ni:>3}"
 	let mem = "{t.info.virt_kib:>7} {show(s.res):>6} {show(s.shr):>6}"
-	let more = "{t.info.parent:>7} {show(s.uid):>10} {t.info.threads:>4}"
+	let spent = if pax then "?" else elapsed_text(t.info.ticks)
 	let share = percent(s.res, ram)
 	
-	"{who} {mem} {more} {share:>5} {t.state} {t.name}"
+    "{who} {mem} {t.state} {cpu:>5} {share:>5} {spent:>9} {t.name}"
 }

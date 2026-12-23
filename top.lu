@@ -17,6 +17,21 @@ fn main() -> int {
 
     let accounts = users.users(fs.read_text("/etc/passwd") else "")
     let pax = os.name() == "pax"
+    let start = time.monotonic_ns()
+    let cpu = counters(fs.read_text("/proc/stat") else "")
+    
+    let first = scan(accounts, pax) else |_| {
+        eprint("top: cannot list /proc")
+        return 1
+    }
+    
+    let old = baseline(first)
+    
+    time.sleep(time.millis(200))
+    
+    let ns = time.monotonic_ns() - start
+    let current = counters(fs.read_text("/proc/stat") else "")
+
 	let rows = scan(accounts, pax) else |_| {     
     	eprint("top: cannot list /proc")
     	return 1
@@ -29,16 +44,17 @@ fn main() -> int {
 	
 	print("top - {now} up {up},  ? users,  load average: {avg}")
 
-	let note = if pax then " (partial)" else ""
+    let note = if pax then " (partial; sorted by RES)" else ""
 
 	print("{task_counts(rows)}{note}") 
+    print(cpu_line(cpu, current))
     print(ram_line(m))
     print(swap_line(m))
     print("")
-    print("    PID USER      PR  NI    VIRT    RES    SHR    PPID        UID  nTH  %MEM S COMMAND")
 
-    for row in rows {
-    	print(task_line(row.task, row.extra, row.user, pax, m.ram))
+    print("    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND")
+    for place in rank(rows, old, ns, pax) {
+        print(task_line(rows[place.index], place.cpu, pax, m.ram))
     }
 
     0

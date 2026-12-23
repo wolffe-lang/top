@@ -7,13 +7,12 @@ wolf=${WOLF:-wolf}
 output=$(./top -b -n 1)
 
 case "$output" in
-    *'    PID USER      PR  NI    VIRT    RES    SHR    PPID        UID  nTH  %MEM S COMMAND'*) echo 'ok: heading' ;;
-
+    *'    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND'*) echo 'ok: heading' ;;
 	*) echo 'FAILED: heading' >&2; exit 1 ;;
 esac
 
 case "$output" in
-	*' R top'*) echo 'ok: this process' ;;
+    *' R '*' top'*) echo 'ok: this process' ;;
 	*) echo 'FAILED: this process' >&2; exit 1 ;;
 esac
 
