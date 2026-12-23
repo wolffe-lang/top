@@ -2,6 +2,7 @@ struct Options {
     count: int,
     delay_ms: int,
     pick: Pick,
+    sort: Sort,
 }
 
 fn digits(s: str) -> bool {
@@ -41,6 +42,8 @@ fn delay(s: str) -> int ! {usage} {
 fn options(args: List[str]) -> Options ! {usage} {
     var n = 0, ms = 3000, batch = false, i = 0
     var pick = everyone()
+    var order = Sort { field: "", ascending: false }
+
     
     while i < args.len {
         let arg = args[i]
@@ -68,8 +71,9 @@ fn options(args: List[str]) -> Options ! {usage} {
             n = word.to_int() else |_| { return usage }
             if n < 1 {
                 return usage
-            }
-            
+            }           
+        } else if arg == "-o" {
+            order = sort_option(word)?
         } else if arg == "-p" {
         	add_pids(mut pick, word)?
         } else if arg == "-u" || arg == "-U" {
@@ -85,5 +89,5 @@ fn options(args: List[str]) -> Options ! {usage} {
         return usage
     }
 
-    Options { count: n, delay_ms: ms, pick: pick }
+    Options { count: n, delay_ms: ms, pick: pick, sort: order }
 }

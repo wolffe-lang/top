@@ -5,34 +5,58 @@ struct Rank {
 	pid: int,
 	weight: Reading,
 	cpu: str,
+	label: str,
 }
 
-fn before(a: Rank, b: Rank) -> bool {
+fn compare(a: Rank, b: Rank, low: bool) -> bool {
+	if a.label != b.label {
+        return if low then a.label < b.label else a.label > b.label
+    }
+    
 	match (a.weight, b.weight) {
-		(Reading.Known(x), Reading.Known(y)) => if x == y then a.pid < b.pid else x > y,
+        (Reading.Known(x), Reading.Known(y)) => {
+            if x == y {
+                return a.pid < b.pid
+            }
+            if low then x < y else x > y
+        },
 		(Reading.Known(_), Reading.Unknown) => true,
 		(Reading.Unknown, Reading.Known(_)) => false,
 		_ => a.pid < b.pid,
 	}
 }
 
-fn rank(rows: List[Row], old: Map[str, Stamp], ns: int, pax: bool, pick: Pick) -> List[Rank] {
+fn before(a: Rank, b: Rank) -> bool {
+    compare(a, b, false)
+}
+
+fn ascending(a: Rank, b: Rank) -> bool {
+    compare(a, b, true)
+}
+
+fn rank(rows: List[Row], old: Map[str, Stamp], ns: int, pax: bool, opts: Options) -> List[Rank] {
     var order = List[Rank]()
 
     for i in 0..rows.len {
         let pid = rows[i].task.pid.to_int() else 0
         let work = if pax then Reading.Unknown else delta(rows[i].task, old)
 
-        if !matches_user(pick, rows[i].extra) || pick.active && show(work) == "0" {
+        if !matches_user(opts.pick, rows[i].extra) || opts.pick.active && show(work) == "0" {
             continue
         }
         
         let cpu = cpu_percent(work, ns)
-        let weight = if pax then copy rows[i].extra.res else work
+        let value = weight(rows[i], opts.sort.field, work, pax)
+        let label = word_key(rows[i], opts.sort.field)
 
-        (mut order).push(Rank { index: i, pid: pid, weight: weight, cpu: cpu })
+        (mut order).push(Rank { index: i, pid: pid, weight: value, cpu: cpu, label: label })
     }
 
-    list.sort_by(mut order, before)
+    if opts.sort.ascending {
+        list.sort_by(mut order, ascending)
+    } else {
+        list.sort_by(mut order, before)
+    }
+
     order
 }

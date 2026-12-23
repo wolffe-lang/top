@@ -7,7 +7,9 @@ use std.os.users
 
 fn main() -> int {
     var opts = options(env.args()) else |_| {
-        eprint("usage: top -b [-n count] [-d seconds] [-i] [-H] [-p pids | -u user | -U user]")       
+		eprint(
+            "usage: top -b [-n count] [-d seconds] [-i] [-H] [-o field] [-p pids | -u user | -U user]",
+        )
         return 1
     }
 
@@ -24,6 +26,10 @@ fn main() -> int {
     if pax && (opts.pick.threads || opts.pick.active) {
         eprint("top: task counters unavailable on this system")
         return 1
+    }
+
+    if opts.sort.field == "" {
+        opts.sort.field = if pax then "RES" else "%CPU"
     }
     
     h.threads = opts.pick.threads
@@ -54,7 +60,7 @@ fn print_sample(rows: List[Row], order: List[Rank], h: History, current: List[in
 	
 	print("top - {now} up {up},  ? users,  load average: {avg}")
 
-    let note = if pax then " (partial; sorted by RES)" else ""
+    let note = if pax then " (partial)" else ""
 
     print("{task_counts(rows, h.threads)}{note}")
     print(cpu_line(h.cpu, current))
