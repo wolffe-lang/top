@@ -1,0 +1,33 @@
+use std.list
+
+struct Rank {
+	index: int, 
+	pid: int,
+	weight: Reading,
+	cpu: str,
+}
+
+fn before(a: Rank, b: Rank) -> bool {
+	match (a.weight, b.weight) {
+		(Reading.Known(x), Reading.Known(y)) => if x == y then a.pid < b.pid else x > y,
+		(Reading.Known(_), Reading.Unknown) => true,
+		(Reading.Unknown, Reading.Known(_)) => false,
+		_ => a.pid < b.pid,
+	}
+}
+
+fn rank(rows: List[Row], old: Map[str, Stamp], ns: int, pax: bool) -> List[Rank] {
+    var order = List[Rank]()
+
+    for i in 0..rows.len {
+        let pid = rows[i].task.pid.to_int() else 0
+        let work = if pax then Reading.Unknown else delta(rows[i].task, old)
+        let cpu = cpu_percent(work, ns)
+        let weight = if pax then copy rows[i].extra.res else work
+
+        (mut order).push(Rank { index: i, pid: pid, weight: weight, cpu: cpu })
+    }
+
+    list.sort_by(mut order, before)
+    order
+}
