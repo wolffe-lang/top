@@ -37,6 +37,13 @@ fn main() -> int {
     	return 1
     }
 
+    let order = rank(rows, old, ns, pax)
+    print_sample(rows, order, cpu, current, pax)
+
+    0
+}
+
+fn print_sample(rows: List[Row], order: List[Rank], cpu: List[int], current: List[int], pax: bool) {
     let m = memory(fs.read_text("/proc/meminfo") else "")
 	let now = wall(time.unix_ms() / 1000)
 	let up = uptime(fs.read_text("/proc/uptime") else "")
@@ -53,9 +60,7 @@ fn main() -> int {
     print("")
 
     print("    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND")
-    for place in rank(rows, old, ns, pax) {
+    for place in order {
         print(task_line(rows[place.index], place.cpu, pax, m.ram))
     }
-
-    0
 }
