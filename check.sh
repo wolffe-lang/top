@@ -7,7 +7,8 @@ wolf=${WOLF:-wolf}
 output=$(./top -b -n 1)
 
 case "$output" in
-	*'    PID USER      PR  NI    VIRT    RES    SHR    PPID        UID  nTH S COMMAND'*) echo 'ok: heading' ;;
+    *'    PID USER      PR  NI    VIRT    RES    SHR    PPID        UID  nTH  %MEM S COMMAND'*) echo 'ok: heading' ;;
+
 	*) echo 'FAILED: heading' >&2; exit 1 ;;
 esac
 

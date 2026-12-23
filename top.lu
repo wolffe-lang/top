@@ -21,11 +21,16 @@ fn main() -> int {
     	return 1
     }
 
+    let m = memory(fs.read_text("/proc/meminfo") else "")
+    
     print(task_counts(rows))
-    print("    PID USER      PR  NI    VIRT    RES    SHR    PPID        UID  nTH S COMMAND")
+    print(ram_line(m))
+    print(swap_line(m))
+    print("")
+    print("    PID USER      PR  NI    VIRT    RES    SHR    PPID        UID  nTH  %MEM S COMMAND")
 
     for row in rows {
-    	print(task_line(row.task, row.extra, row.user, pax))
+    	print(task_line(row.task, row.extra, row.user, pax, m.ram))
     }
 
     0
