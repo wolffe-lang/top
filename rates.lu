@@ -1,0 +1,20 @@
+struct Stamp {
+	born: int,
+	ticks: int,
+}
+
+fn elapsed_text(ticks: int) -> str {
+	let minutes = ticks / 6000
+	let seconds = ticks / 100 % 60
+	let hundredths = ticks % 100
+
+	"{minutes}:{seconds:02}.{hundredths:02}"
+}
+
+fn change(before: Stamp, after: Stamp) -> Reading {
+	if before.born != after.born || before.ticks > after.ticks {
+		return Reading.Unknown
+	}
+
+	Reading.Known(after.ticks - before.ticks)
+}

@@ -1,0 +1,17 @@
+//! member: false
+
+fn test_total_ticks() -> !int {
+    let t = parse_task("7", "7 (a ) b) S 1 7 7 0 -1 0 0 0 0 0 3 2 0 0 20 0 1 0 93 4096")?
+    assert(t.info.ticks == 5)
+    assert(elapsed_text(t.info.ticks) == "0:00.05")
+    assert(elapsed_text(6101) == "1:01.01")
+    0
+}
+
+fn test_new_process_does_not_inherit_ticks() {
+    let a = Stamp { born: 10, ticks: 15 }
+    let b = Stamp { born: 11, ticks: 35 }
+    assert(show(change(a, b)) == "?")
+    assert(show(change(a, a)) == "0")
+    assert(show(change(a, Stamp { born: 10, ticks: 2 })) == "?")
+}

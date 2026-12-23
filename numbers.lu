@@ -4,6 +4,7 @@ struct Numbers {
 	nice: int,
 	threads: int, 
 	virt_kib: int,
+	ticks: int,
 }
 
 fn field(fields: List[str], index: int) -> int ! {bad} {
@@ -12,6 +13,13 @@ fn field(fields: List[str], index: int) -> int ! {bad} {
 }
 
 fn numbers(fields: List[str]) -> Numbers ! {bad} {
+	let user = field(fields, 11)?
+	let system = field(fields, 12)?
+
+	if user < 0 || system < 0 || system > 9223372036854775807 - user {
+		return bad
+	}
+	
 	let parent = field(fields, 1)?
 	let priority = field(fields, 15)?
 	let nice = field(fields, 16)?
@@ -28,5 +36,6 @@ fn numbers(fields: List[str]) -> Numbers ! {bad} {
 		nice: nice,
 		threads: threads,
 		virt_kib: size / 1024,
+		ticks: user + system,
 	}
 }
