@@ -1,0 +1,11 @@
+//! member: false
+
+fn test_units_do_not_change_the_value() {
+    let amount = Reading.Known(1536)
+    assert(task_size(amount, 0, 6) == "1536")
+    assert(task_size(amount, 1, 6) == "1.500m")
+    assert(summary_size(amount, 1) == "1.5")
+    assert(summary_size(amount, 0) == "1536.0")
+    assert(task_size(Reading.Known(1048576), 0, 6).len <= 6)
+    assert(summary_size(Reading.Unknown, 3) == "?")
+}

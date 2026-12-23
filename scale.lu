@@ -1,0 +1,57 @@
+fn unit(text: str, summary: bool) -> int ! {usage} {
+    let names = if summary then "kmgtpe" else "kmgtp"
+    if text.len != 1 {
+        return usage
+    }
+    names.find(text) else |_| { return usage }
+}
+
+fn scaled(kib: int, power: int) -> f64 {
+    var value = kib as f64
+
+    for i in 0..power {
+        value = value / 1024.0
+    }
+    
+    value
+}
+
+fn task_size(size: Reading, power: int, limit: int) -> str {
+    let n = match size {
+        Reading.Unknown => { return "?" },
+        Reading.Known(k) => k,
+    }
+    
+    if power == 0 && "{n}".len <= limit {
+        return "{n}"
+    }
+    
+    let suffix = "kmgtpe"
+    
+    for i in 1..=5 {
+        if i < power {
+            continue
+        }
+        
+        let v = scaled(n, i)
+        let mark = suffix[i..i + 1]
+        
+        for text in ["{v:.3f}", "{v:.2f}", "{v:.1f}", "{v:.0f}"] {
+            if text.len < limit {
+                return text + mark
+            }
+        }
+    }
+    
+    "?"
+}
+
+fn summary_size(size: Reading, power: int) -> str {
+    match size {
+        Reading.Unknown => "?",
+        Reading.Known(n) => {
+            let v = scaled(n, power)
+            "{v:.1f}"
+        },
+    }
+}
