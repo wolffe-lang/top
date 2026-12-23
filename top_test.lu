@@ -1,8 +1,9 @@
 //! member: false
 
-fn test_one_batch() {
-    assert(requested(["-b", "-n", "1"]))
-    assert(!requested([]))
-    assert(!requested(["-b", "-n"]))
-    assert(!requested(["-b", "-n", "0"]))
+fn test_one_batch() -> !int {
+    assert(options(["-b", "-n", "1"])?.count == 1)
+    assert(next_due(0, 600000000, 500) == 1000000000)
+    assert(next_due(0, 1000000000, 500) == 1500000000)
+    assert(next_due(0, 10, 0) == 10)
+    0
 }

@@ -5,13 +5,9 @@ use std.time
 use std.os.users
 
 
-fn requested(args: List[str]) -> bool {
-    args.len == 3 && args[0] == "-b" && args[1] == "-n" && args[2] == "1"
-}
-
 fn main() -> int {
-    if !requested(env.args()) {
-        eprint("usage: top -b -n 1")
+    let opts = options(env.args()) else |_| {
+        eprint("usage: top -b [-n count] [-d seconds]")
         return 1
     }
 
@@ -32,19 +28,7 @@ fn main() -> int {
         keep(mut h, first, cpu, start)
     }
         
-    time.sleep(time.millis(200))
-    
-    let ns = time.monotonic_ns() - h.at
-    let current = counters(proc_text("/proc/stat"))
-
-	let rows = scan(accounts, pax) else |_| {     
-    	eprint("top: cannot list /proc")
-    	return 1
-    }
-
-    let order = rank(rows, baseline(h), ns, pax)
-    print_sample(rows, order, h, current, pax)
-    0
+	batch(opts, accounts, pax, mut h)
 }
 
 fn print_sample(rows: List[Row], order: List[Rank], h: History, current: List[int], pax: bool) {
