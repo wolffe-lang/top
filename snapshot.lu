@@ -34,7 +34,7 @@ fn scan(accounts: List[users.User], pax: bool, pick: Pick) -> List[Row] ! {unava
         }
         
         if !pick.threads {
-            add_row(mut rows, pid, pid, "/proc/{pid}", accounts, pax)
+            add_row(mut rows, pid, pid, "/proc/{pid}", accounts, pax, pick.command)
             continue
         }
 
@@ -44,7 +44,7 @@ fn scan(accounts: List[users.User], pax: bool, pick: Pick) -> List[Row] ! {unava
         for member in members {
             let tid = bytes.to_str(member.name) else |_| { continue }
             if is_pid(tid) {
-                add_row(mut rows, tid, pid, "{dir}/{tid}", accounts, pax)
+                add_row(mut rows, tid, pid, "{dir}/{tid}", accounts, pax, pick.command)
             }
         }
     }
@@ -59,11 +59,17 @@ fn add_row(
     dir: str,
     accounts: List[users.User],
     pax: bool,
+    command: bool,
 ) {
     let row = copy region item {
-        let t = read_task(dir, pid) else |_| { return }
+        var t = read_task(dir, pid) else |_| { return }
         let text = proc_text("{dir}/status")
         let s = status(text, pax)
+
+        if command {
+            t.name = arguments(leader, t.name)
+        }
+
         let check = read_task(dir, pid) else |_| { return }
         
         if !same_process(t, check) {

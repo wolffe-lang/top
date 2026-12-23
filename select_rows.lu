@@ -8,10 +8,19 @@ struct Pick {
     exclude: bool,
     threads: bool,
     active: bool,
+    command: bool,
 }
 
 fn everyone() -> Pick {
-    Pick { pids: [], user: "", any_id: false, exclude: false, threads: false, active: false }
+    Pick { 
+    	pids: [], 
+    	user: "", 
+    	any_id: false, 
+    	exclude: false,
+    	threads: false, 
+    	active: false,
+    	command: false,
+	}
 }
 
 fn add_pids(mut p: Pick, word: str) -> () ! {usage} {

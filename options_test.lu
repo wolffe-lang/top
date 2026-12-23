@@ -36,3 +36,13 @@ fn test_conflicting_filters() {
     assert(refused(["-b", "-u", "7", "-U", "7"]))
     assert(refused(["-b", "-u", "!"]))
 }
+
+fn test_width_and_units() -> !int {
+    let o = options(["-b", "-c", "-w", "40", "-E", "g", "-e", "m", "-1"])?
+    assert(o.pick.command && o.view.width == 40 && o.view.split)
+    assert(o.view.summary_unit == 2 && o.view.task_unit == 1)
+    assert(refused(["-b", "-w", "19"]))
+    assert(refused(["-b", "-w", "513"]))
+    assert(refused(["-b", "-e", "e"]))
+    0
+}

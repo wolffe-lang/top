@@ -1,3 +1,5 @@
+use std.env
+
 struct Options {
     count: int,
     delay_ms: int,
@@ -43,6 +45,7 @@ fn delay(s: str) -> int ! {usage} {
 fn options(args: List[str]) -> Options ! {usage} {
     var n = 0, ms = 3000, batch = false, i = 0
     var pick = everyone()
+    var view = initial_view()
     var order = Sort { field: "", ascending: false }
 
     
@@ -52,6 +55,29 @@ fn options(args: List[str]) -> Options ! {usage} {
         
         if arg == "-b" {
             batch = true
+            continue
+        }
+
+        if arg == "-w" {
+            let next = args.get(i) else ""
+            if digits(next) {
+                view.width = columns(next)?
+                i += 1
+            } else {
+                view.width = from_environment()
+                view.limit = (env.get("LINES") else "").to_int() else 0
+            }
+
+            continue
+        }
+
+        if arg == "-1" || arg == "-c" {
+            if arg == "-1" {
+                view.split = !view.split
+            } else {
+                pick.command = !pick.command
+            }
+
             continue
         }
 
@@ -72,7 +98,11 @@ fn options(args: List[str]) -> Options ! {usage} {
             n = word.to_int() else |_| { return usage }
             if n < 1 {
                 return usage
-            }           
+            }
+        } else if arg == "-e" {
+            view.task_unit = unit(word, false)?
+        } else if arg == "-E" {
+            view.summary_unit = unit(word, true)?
         } else if arg == "-o" {
             order = sort_option(word)?
         } else if arg == "-p" {
@@ -90,5 +120,5 @@ fn options(args: List[str]) -> Options ! {usage} {
         return usage
     }
 
-    Options { count: n, delay_ms: ms, pick: pick, sort: order, view: initial_view() }
+    Options { count: n, delay_ms: ms, pick: pick, sort: order, view: view }
 }
