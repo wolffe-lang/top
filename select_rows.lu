@@ -1,0 +1,37 @@
+use std.env
+
+struct Pick {
+    pids: List[str],
+    user: str,
+    any_id: bool,
+    exclude: bool,
+    threads: bool,
+    active: bool,
+}
+
+fn everyone() -> Pick {
+    Pick { pids: [], user: "", any_id: false, exclude: false, threads: false, active: false }
+}
+
+fn add_pids(mut p: Pick, word: str) -> () ! {usage} {
+    for part in word.split(",") {
+        let n = part.to_int() else |_| { return usage }
+        
+        if !digits(part) || n > 2147483647 || p.user != "" || p.pids.len >= 20 {
+            return usage
+        }
+        
+        let id = if n == 0 then env.pid() else n
+        (mut p.pids).push("{id}")
+    }
+}
+
+fn wanted(ids: List[str], pid: str) -> bool {
+    for id in ids {
+        if id == pid {
+            return true
+        }
+    }
+    
+    ids.len == 0
+}

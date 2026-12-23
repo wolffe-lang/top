@@ -22,3 +22,10 @@ fn test_delay_limits() {
     assert(refused(["-b", "-n", "0"]))
     assert(refused(["-b", "-n"]))
 }
+
+fn test_bad_targets() {
+    assert(refused(["-b", "-p", "1,"]))
+    assert(refused(["-b", "-p", "-1"]))
+    assert(refused(["-b", "-p", "2147483648"]))
+    assert(refused(["-b", "-p", "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21"]))
+}

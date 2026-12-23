@@ -21,13 +21,13 @@ fn proc_text(path: str) -> str {
     bytes.to_str(data) else ""
 }
 
-fn scan(accounts: List[users.User], pax: bool) -> List[Row] ! {unavailable} {
+fn scan(accounts: List[users.User], pax: bool, pick: Pick) -> List[Row] ! {unavailable} {
     let entries = fs.entries("/proc") else |_| { return unavailable }
     var rows = List[Row]()
 
     for entry in entries {
         let pid = bytes.to_str(entry.name) else |_| { continue }
-        if !is_pid(pid) {
+        if !is_pid(pid) || !wanted(pick.pids, pid) {
             continue
         }
         

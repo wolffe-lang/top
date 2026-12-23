@@ -14,7 +14,7 @@ fn batch(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -
         region sample {
             let at = time.monotonic_ns()
             let cpu = counters(proc_text("/proc/stat"))
-            let rows = scan(accounts, pax) else |_| {
+            let rows = scan(accounts, pax, opts.pick) else |_| {
                 eprint("top: cannot list /proc")
                 return 1
             }

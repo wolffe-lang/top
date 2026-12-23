@@ -1,6 +1,7 @@
 struct Options {
     count: int,
     delay_ms: int,
+    pick: Pick,
 }
 
 fn digits(s: str) -> bool {
@@ -39,6 +40,7 @@ fn delay(s: str) -> int ! {usage} {
 
 fn options(args: List[str]) -> Options ! {usage} {
     var n = 0, ms = 3000, batch = false, i = 0
+    var pick = everyone()
     
     while i < args.len {
         let arg = args[i]
@@ -58,6 +60,8 @@ fn options(args: List[str]) -> Options ! {usage} {
                 return usage
             }
             
+        } else if arg == "-p" {
+        	add_pids(mut pick, word)?
         } else if arg == "-d" {
             ms = delay(word)?
         } else {
@@ -69,5 +73,5 @@ fn options(args: List[str]) -> Options ! {usage} {
         return usage
     }
 
-    Options { count: n, delay_ms: ms }
+    Options { count: n, delay_ms: ms, pick: pick }
 }

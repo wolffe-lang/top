@@ -7,7 +7,7 @@ use std.os.users
 
 fn main() -> int {
     let opts = options(env.args()) else |_| {
-        eprint("usage: top -b [-n count] [-d seconds]")
+        eprint("usage: top -b [-n count] [-d seconds] [-p pids]")
         return 1
     }
 
@@ -20,7 +20,7 @@ fn main() -> int {
         let start = time.monotonic_ns()
         let cpu = counters(proc_text("/proc/stat"))
 
-        let first = scan(accounts, pax) else |_| {
+        let first = scan(accounts, pax, opts.pick) else |_| {
             eprint("top: cannot list /proc")
             return 1
         }

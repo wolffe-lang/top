@@ -1,0 +1,11 @@
+//! member: false
+
+fn test_pid_list() -> !int {
+    var p = everyone()
+    assert(wanted(p.pids, "9"))
+    add_pids(mut p, "7,11")?
+    add_pids(mut p, "13")?
+    assert(wanted(p.pids, "11") && !wanted(p.pids, "1"))
+    assert(!wanted(p.pids, "9"))
+    0
+}
