@@ -1,0 +1,49 @@
+struct Sort {
+    field: str,
+    ascending: bool,
+}
+
+fn sort_option(word: str) -> Sort ! {usage} {
+    let low = word.starts_with("-")
+    let field = if low || word.starts_with("+") then word[1..] else word
+    let supported = "PID USER PR NI VIRT RES SHR S %CPU %MEM TIME+ COMMAND PPID UID nTH TGID"
+    
+    for name in supported.words() {
+        if field == name {
+            return Sort { field: field, ascending: low }
+        }
+    }
+    
+    return usage
+}
+
+fn weight(r: Row, key: str, work: Reading, pax: bool) -> Reading {
+    if pax && (key == "PR" || key == "NI" || key == "TIME+") {
+        return Reading.Unknown
+    }
+    
+    match key {
+        "PID" => Reading.Known(r.task.pid.to_int() else 0),
+        "TGID" => Reading.Known(r.leader.to_int() else 0),
+        "PPID" => Reading.Known(r.task.info.parent),
+        "UID" => copy r.extra.uid,
+        "PR" => Reading.Known(r.task.info.priority),
+        "NI" => Reading.Known(r.task.info.nice),
+        "nTH" => Reading.Known(r.task.info.threads),
+        "VIRT" => Reading.Known(r.task.info.virt_kib),
+        "RES" | "%MEM" => copy r.extra.res,
+        "SHR" => copy r.extra.shr,
+        "TIME+" => Reading.Known(r.task.info.ticks),
+        "%CPU" => copy work,
+        _ => Reading.Known(0),
+    }
+}
+
+fn word_key(r: Row, key: str) -> str {
+    match key {
+        "USER" => r.user,
+        "COMMAND" => r.task.name,
+        "S" => r.task.state,
+        _ => "",
+    }
+}

@@ -1,0 +1,9 @@
+//! member: false
+
+fn test_direction() -> !int {
+    let hi = sort_option("+%CPU")?
+    let lo = sort_option("-PID")?
+    assert(!hi.ascending && hi.field == "%CPU")
+    assert(lo.ascending && lo.field == "PID")
+    0
+}
