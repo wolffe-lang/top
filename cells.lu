@@ -1,0 +1,57 @@
+struct View {
+    width: int,
+    limit: int,
+    split: bool,
+    task_unit: int,
+    summary_unit: int,
+    fields: List[str],
+}
+
+fn initial_view() -> View {
+    View {
+        width: 0,
+        limit: 0,
+        split: false,
+        task_unit: 0,
+        summary_unit: 1,
+        fields: default_fields(),
+    }
+}
+
+fn value(row: Row, cpu: str, ram: Reading, key: str, power: int, pax: bool) -> str {
+    let size = field_width(key)
+
+    match key {
+        "PR" => if pax then "?" else priority_text(row.task.info.priority),
+        "NI" => if pax then "?" else "{row.task.info.nice}",
+        "VIRT" => task_size(Reading.Known(row.task.info.virt_kib), power, size),
+        "RES" => task_size(row.extra.res, power, size),
+        "SHR" => task_size(row.extra.shr, power, size),
+        "%CPU" => cpu,
+        "%MEM" => percent(row.extra.res, ram),
+        "TIME+" => if pax then "?" else elapsed_text(row.task.info.ticks),
+        "USER" | "S" | "COMMAND" => word_key(row, key),
+        _ => show(weight(row, key, Reading.Unknown, pax)),
+    }
+}
+
+fn draw_row(plan: Layout, row: Row, cpu: str, ram: Reading, power: int, pax: bool) -> str {
+    var line = ""
+    
+    for key in plan.names {
+        if line.len > 0 {
+            line += " "
+        }
+        
+        let width = if key == "COMMAND" then plan.room else field_width(key)
+        let text = value(row, cpu, ram, key, power, pax)
+        
+        if key == "COMMAND" && line.len + width == plan.width {
+            return line + clip(text, width)
+        }
+        
+        line += fit(text, width, key == "USER" || key == "COMMAND")
+    }
+    
+    line.trim_end()
+}

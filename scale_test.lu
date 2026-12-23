@@ -9,3 +9,8 @@ fn test_units_do_not_change_the_value() {
     assert(task_size(Reading.Known(1048576), 0, 6).len <= 6)
     assert(summary_size(Reading.Unknown, 3) == "?")
 }
+
+fn test_summary_unit() {
+    let m = memory("MemTotal: 1048576 kB\n")
+    assert(memory_lines(m, 2)[0].starts_with("GiB Mem :      1.0 total"))
+}

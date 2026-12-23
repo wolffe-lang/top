@@ -55,3 +55,19 @@ fn summary_size(size: Reading, power: int) -> str {
         },
     }
 }
+
+fn memory_lines(m: Memory, u: int) -> List[str] {
+    let label = "KiB MiB GiB TiB PiB EiB".words()[u]
+    let used = summary_size(difference(m.ram, m.available), u)
+    let taken = summary_size(difference(m.swap, m.unused), u)
+    let ram = summary_size(m.ram, u)
+    let free = summary_size(m.free, u)
+    let disk = summary_size(m.swap, u)
+    let rest = summary_size(m.unused, u)
+    let cache = summary_size(m.cache, u)
+    let avail = summary_size(m.available, u)
+    let a = "{label} Mem : {ram:>8} total, {free:>8} free, {used:>8} used, {cache:>8} buff/cache"
+    let b = "{label} Swap: {disk:>8} total, {rest:>8} free, {taken:>8} used. {avail:>8} avail Mem"
+
+    [a, b]
+}
