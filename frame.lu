@@ -1,0 +1,63 @@
+use std.time
+
+struct Frame {
+    lines: List[str],
+    heading: int,
+}
+
+fn summary(
+    rows: List[Row],
+    h: History,
+    current: List[int],
+    m: Memory,
+    v: View,
+    pax: bool,
+) -> List[str] {
+    let now = wall(h.zone, time.unix_ms() / 1000)
+    let up = uptime(proc_text("/proc/uptime"))
+    let avg = load(proc_text("/proc/loadavg"))
+
+    var lines = List[str]()
+    (mut lines).push("top - {now} up {up},  ? users,  load average: {avg}")
+
+    let note = if pax then " (partial)" else ""
+    (mut lines).push("{task_counts(rows, h.threads)}{note}")
+
+    for line in cpu_lines(h.cpu, current, v.split) {
+        (mut lines).push(line)
+    }
+
+    for line in memory_lines(m, v.summary_unit) {
+        (mut lines).push(line)
+    }
+
+    lines
+}
+
+fn frame(
+    rows: List[Row],
+    order: List[Rank],
+    h: History,
+    cpu: List[int],
+    v: View,
+    pax: bool,
+) -> Frame {
+    let m = memory(proc_text("/proc/meminfo"))
+    let plan = layout(v.width, v.fields)
+    var lines = List[str]()
+
+    for line in summary(rows, h, cpu, m, v, pax) {
+        (mut lines).push(clip(line, v.width))
+    }
+
+    (mut lines).push("")
+    let heading = lines.len
+    (mut lines).push(label_line(plan))
+
+    for p in order {
+        let text = draw_row(plan, rows[p.index], p.cpu, m.ram, v.task_unit, pax)
+        (mut lines).push(text)
+    }
+
+    Frame { lines: lines, heading: heading }
+}

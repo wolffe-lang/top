@@ -55,17 +55,3 @@ fn percent(part: Reading, whole: Reading) -> str {
 		_ => "?",
 	}
 }
-
-fn ram_line(m: Memory) -> str {
-    let used = difference(m.ram, m.available)
-    let left = "MiB Mem : {mib(m.ram):>8} total, {mib(m.free):>8} free"
-
-    "{left}, {mib(used):>8} used, {mib(m.cache):>8} buff/cache"
-}
-
-fn swap_line(m: Memory) -> str {
-    let used = difference(m.swap, m.unused)
-    let left = "MiB Swap: {mib(m.swap):>8} total, {mib(m.unused):>8} free"
-
-    "{left}, {mib(used):>8} used. {mib(m.available):>8} avail Mem"
-}

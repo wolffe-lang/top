@@ -13,7 +13,7 @@ fn batch(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -
         
         region sample {
             let at = time.monotonic_ns()
-            let cpu = counters(proc_text("/proc/stat"))
+            let cpu = machine(proc_text("/proc/stat"))
             let rows = scan(accounts, pax, opts.pick) else |_| {
                 eprint("top: cannot list /proc")
                 return 1
@@ -25,7 +25,11 @@ fn batch(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -
                 print("")
             }
             
-            print_sample(rows, order, h, cpu, pax)
+            let page = frame(rows, order, h, cpu, opts.view, pax)
+            for line in page.lines {
+                print(line)
+            }
+            
             keep(mut h, rows, cpu, at)
         }
         

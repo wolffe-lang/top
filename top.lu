@@ -31,6 +31,8 @@ fn main() -> int {
     if opts.sort.field == "" {
         opts.sort.field = if pax then "RES" else "%CPU"
     }
+
+    opts.view.width = terminal_width()
     
     h.threads = opts.pick.threads
     if h.threads {
@@ -39,7 +41,7 @@ fn main() -> int {
 
     region warmup {
         let start = time.monotonic_ns()
-        let cpu = counters(proc_text("/proc/stat"))
+        let cpu = machine(proc_text("/proc/stat"))
 
         let first = scan(accounts, pax, opts.pick) else |_| {
             eprint("top: cannot list /proc")
@@ -50,26 +52,4 @@ fn main() -> int {
     }
         
 	batch(opts, accounts, pax, mut h)
-}
-
-fn print_sample(rows: List[Row], order: List[Rank], h: History, current: List[int], pax: bool) {
-    let m = memory(proc_text("/proc/meminfo"))
-    let now = wall(h.zone, time.unix_ms() / 1000)
-    let up = uptime(proc_text("/proc/uptime"))
-    let avg = load(proc_text("/proc/loadavg"))
-	
-	print("top - {now} up {up},  ? users,  load average: {avg}")
-
-    let note = if pax then " (partial)" else ""
-
-    print("{task_counts(rows, h.threads)}{note}")
-    print(cpu_line(h.cpu, current))
-    print(ram_line(m))
-    print(swap_line(m))
-    print("")
-
-    print("    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND")
-    for place in order {
-        print(task_line(rows[place.index], place.cpu, pax, m.ram))
-    }
 }

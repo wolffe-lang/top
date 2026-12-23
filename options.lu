@@ -3,6 +3,7 @@ struct Options {
     delay_ms: int,
     pick: Pick,
     sort: Sort,
+    view: View,
 }
 
 fn digits(s: str) -> bool {
@@ -89,5 +90,5 @@ fn options(args: List[str]) -> Options ! {usage} {
         return usage
     }
 
-    Options { count: n, delay_ms: ms, pick: pick, sort: order }
+    Options { count: n, delay_ms: ms, pick: pick, sort: order, view: initial_view() }
 }
