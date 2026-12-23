@@ -1,0 +1,24 @@
+//! member: false
+
+fn refused(args: List[str]) -> bool {
+    let _ = options(args) else |_| { return true }
+    false
+}
+
+fn test_delay_units() -> !int {
+    let opts = options(["-n", "3", "-b", "-d", ".5"])?
+    assert(opts.count == 3 && opts.delay_ms == 500)
+    assert(delay("1.025")? == 1025)
+    assert(delay("0")? == 0)
+    assert(options(["-b"])?.count == 0)
+    0
+}
+
+fn test_delay_limits() {
+    assert(refused(["-b", "-d", "86400.001"]))
+    assert(refused(["-b", "-d", "-1"]))
+    assert(refused(["-b", "-d", "."]))
+    assert(refused(["-b", "-d", "0.0001"]))
+    assert(refused(["-b", "-n", "0"]))
+    assert(refused(["-b", "-n"]))
+}
