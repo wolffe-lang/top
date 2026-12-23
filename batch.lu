@@ -25,7 +25,7 @@ fn batch(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -
                 print("")
             }
             
-            let page = frame(rows, order, h, cpu, opts.view, pax)
+            let page = frame(rows, order, h, cpu, opts.view, pax, facts(h.zone))
             for i in 0..page.lines.len {
                 if opts.view.limit > 0 && i >= opts.view.limit {
                     break

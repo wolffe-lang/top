@@ -46,7 +46,7 @@ fn interactive(opts: Options, accounts: List[users.User], pax: bool, h: History)
 
     view.width = width
 
-    let page = frame(rows, order, h, cpu, view, pax)
+    let page = frame(rows, order, h, cpu, view, pax, facts(h.zone))
     write_screen(paint(page, width, height))?
 
     if opts.count == 1 {

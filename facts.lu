@@ -1,0 +1,17 @@
+use std.time
+
+struct Facts {
+    memory: Memory,
+    now: str,
+    up: str,
+    avg: str,
+}
+
+fn facts(zone: str) -> Facts {
+    let m = memory(proc_text("/proc/meminfo"))
+    let now = wall(zone, time.unix_ms() / 1000)
+    let up = uptime(proc_text("/proc/uptime"))
+    let avg = load(proc_text("/proc/loadavg"))
+
+    Facts { memory: m, now: now, up: up, avg: avg }
+}
