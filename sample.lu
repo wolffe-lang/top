@@ -1,0 +1,17 @@
+use std.os.users
+use std.time
+
+struct Sample {
+    rows: List[Row],
+    cpu: List[int],
+    at: int,
+    facts: Facts,
+}
+
+fn sample_now(opts: Options, accounts: List[users.User], pax: bool, zone: str) -> !Sample {
+    let at = time.monotonic_ns()
+    let cpu = machine(proc_text("/proc/stat"))
+    let rows = scan(accounts, pax, opts.pick)?
+
+    Sample { rows: rows, cpu: cpu, at: at, facts: facts(zone) }
+}

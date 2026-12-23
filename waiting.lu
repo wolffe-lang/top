@@ -1,0 +1,34 @@
+use std.fs
+use std.signal
+use std.time
+
+fn waiting(mut ui: Ui, due: int, height: int) -> !int {
+    let left = remaining(due, time.monotonic_ns(), ui.escape)
+    var input = fs.stdin()
+    let result = signal.wait_fds([fs.stdin()], events(), left)?
+    if result.meaning == signal.resize() {
+        return -1
+    }
+    
+    if result.meaning != 0 {
+        return exit_code(result.meaning)
+    }
+    
+    let now = time.monotonic_ns()
+    if ui.escape.stage != 0 && now >= ui.escape.until {
+        ui.escape.stage = 0
+        let _ = press(mut ui, 27, height)
+    }
+    
+    if result.ready == 0 {
+        let data = fs.read_chunk(mut input, 128)?
+        for b in data {
+            let key = decode(mut ui.escape, b as int, now)
+            if key != 0 && !press(mut ui, key, height) {
+                return 0
+            }
+        }
+    }
+
+    -1
+}

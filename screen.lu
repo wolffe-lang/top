@@ -1,36 +1,5 @@
-use std.fs
 use std.os.users
-use std.signal
 use std.time
-
-fn wait_key() -> !int {
-    var input = fs.stdin()
-    var files = List[fs.File]()
-    (mut files).push(fs.stdin())
-
-    while true {
-        region turn {
-            let result = signal.wait_fds(files, events(), -1)?
-            if result.meaning == signal.resize() {
-                continue
-            }
-            
-            if result.meaning != 0 {
-                return exit_code(result.meaning)
-            }
-            
-            let data = fs.read_chunk(mut input, 64)?
-            for b in data {
-                let key = b as int
-                if key == 113 || key == 3 {
-                    return 0
-                }
-            }
-        }
-    }
-    
-    1
-}
 
 fn interactive(opts: Options, accounts: List[users.User], pax: bool, h: History) -> !int {
     enter_screen()?
@@ -53,5 +22,16 @@ fn interactive(opts: Options, accounts: List[users.User], pax: bool, h: History)
         return 0
     }
 
-    wait_key()?
+    var ui = start_ui(opts.delay_ms)
+
+    while true {
+        region turn {
+            let result = waiting(mut ui, time.monotonic_ns() + 1000000000, height)?
+            if result != -1 {
+                return result
+            }
+        }
+    }
+
+    1
 }
