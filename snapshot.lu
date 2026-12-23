@@ -22,16 +22,23 @@ fn scan(accounts: List[users.User], pax: bool) -> List[Row] ! {unavailable} {
         if !is_pid(pid) {
             continue
         }
+        
+        let row = copy region item {
+            let t = read_task(pid) else |_| { continue }
+            let text = fs.read_text("/proc/{pid}/status") else ""
+            let s = status(text, pax)
+            let check = read_task(pid) else |_| { continue }
 
-        let t = read_task(pid) else |_| { continue }
-        let text = fs.read_text("/proc/{pid}/status") else ""
-        let s = status(text, pax)
-        let check = read_task(pid) else |_| { continue }
+            if !same_process(t, check) {
+                continue
+            }
 
-        if same_process(t, check) {
             let user = owner(s.uid, accounts)
-            (mut rows).push(Row { task: t, extra: s, user: user })
+
+            Row { task: t, extra: s, user: user }
         }
+
+        (mut rows).push(row)
     }
 
     rows
