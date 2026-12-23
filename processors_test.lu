@@ -1,0 +1,10 @@
+//! member: false
+
+fn test_a_new_cpu_needs_a_baseline() {
+    let a = machine("cpu 1 0 0 1 0 0 0 0\ncpu7 1 0 0 1 0 0 0 0")
+    let b = machine("cpu 2 0 0 2 0 0 0 0\ncpu8 1 0 0 1 0 0 0 0\ncpu7 2 0 0 2 0 0 0 0")
+    let lines = cpu_lines(a, b, true)
+    assert(lines.len == 2 && lines[0].ends_with("?"))
+    assert(lines[1].contains("50.0 us"))
+    assert(cpu_lines(a, b, false).len == 1)
+}
