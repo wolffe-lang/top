@@ -1,0 +1,15 @@
+//! member: false
+
+fn test_changing_delay() {
+    var ui = start_ui(3000)
+    for k in [100, 46, 53, 13] {
+        assert(press(mut ui, k, 24))
+    }
+    assert(ui.delay_ms == 500 && ui.force && !ui.editing)
+    for k in [115, 45, 13] {
+        assert(press(mut ui, k, 24))
+    }
+    assert(ui.delay_ms == 500 && ui.editing)
+    assert(press(mut ui, 27, 24) && !ui.editing)
+    assert(!press(mut ui, 113, 24))
+}

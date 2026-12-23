@@ -1,0 +1,11 @@
+//! member: false
+
+fn test_split_down_arrow() {
+    var e = Escape { stage: 0, until: 0 }
+    assert(decode(mut e, 27, 0) == 0)
+    assert(remaining(500000000, 1000000, e) == 29)
+    assert(decode(mut e, 91, 1000000) == 0)
+    assert(decode(mut e, 66, 2000000) == 322)
+    assert(remaining(500000000, 2000000, e) == 498)
+    assert(decode(mut e, 113, 3000000) == 113)
+}

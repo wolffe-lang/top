@@ -1,0 +1,44 @@
+struct Escape {
+    stage: int,
+    until: int,
+}
+
+fn decode(mut e: Escape, b: int, now: int) -> int {
+    if b == 27 {
+        e.stage = 1
+        e.until = now + 30000000
+        return 0
+    }
+    
+    let stage = e.stage
+    e.stage = 0
+    
+    if stage == 0 {
+        return b
+    }
+    
+    if stage == 1 && (b == 91 || b == 79) {
+        e.stage = 2
+        return 0
+    }
+    
+    if stage == 2 && b >= 65 && b <= 72 {
+        return 256 + b
+    }
+    
+    if stage == 2 && (b == 53 || b == 54) {
+        e.stage = b
+        return 0
+    }
+    
+    if (stage == 53 || stage == 54) && b == 126 {
+        return 256 + stage
+    }
+    
+    0
+}
+
+fn remaining(due: int, now: int, e: Escape) -> int {
+    let next = if e.stage != 0 && e.until < due then e.until else due
+    if next <= now then 0 else (next - now + 999999) / 1000000
+}
