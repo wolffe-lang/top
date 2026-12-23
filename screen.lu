@@ -1,0 +1,57 @@
+use std.fs
+use std.os.users
+use std.signal
+use std.time
+
+fn wait_key() -> !int {
+    var input = fs.stdin()
+    var files = List[fs.File]()
+    (mut files).push(fs.stdin())
+
+    while true {
+        region turn {
+            let result = signal.wait_fds(files, events(), -1)?
+            if result.meaning == signal.resize() {
+                continue
+            }
+            
+            if result.meaning != 0 {
+                return exit_code(result.meaning)
+            }
+            
+            let data = fs.read_chunk(mut input, 64)?
+            for b in data {
+                let key = b as int
+                if key == 113 || key == 3 {
+                    return 0
+                }
+            }
+        }
+    }
+    
+    1
+}
+
+fn interactive(opts: Options, accounts: List[users.User], pax: bool, h: History) -> !int {
+    enter_screen()?
+
+    time.sleep(time.millis(200))
+
+    let at = time.monotonic_ns()
+    let cpu = machine(proc_text("/proc/stat"))
+    let rows = scan(accounts, pax, opts.pick)?
+    let order = rank(rows, baseline(h), at - h.at, pax, opts)
+    let (width, height) = dimensions(opts.view.width)
+    var view = copy opts.view
+
+    view.width = width
+
+    let page = frame(rows, order, h, cpu, view, pax)
+    write_screen(paint(page, width, height))?
+
+    if opts.count == 1 {
+        return 0
+    }
+
+    wait_key()?
+}
