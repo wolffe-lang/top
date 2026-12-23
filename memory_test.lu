@@ -1,0 +1,17 @@
+//! member: false
+
+fn test_free_is_not_available() {
+    let sizes = memory("MemFree: 1024 kB\nMemTotal: 8192 kB\nMemAvailable: 4096 kB\n")
+    assert(mib(difference(sizes.ram, sizes.available)) == "4.0")
+    assert(mib(sizes.free) == "1.0" && mib(sizes.swap) == "?")
+    assert(percent(sizes.free, sizes.ram) == "12.5")
+    assert(percent(sizes.free, Reading.Known(0)) == "?")
+    assert(show(difference(sizes.free, sizes.ram)) == "?")
+}
+
+fn test_cache_and_swap() {
+    let parts = "Buffers: 1 kB\nCached: 2 kB\nSReclaimable: 3 kB\n"
+    let m = memory("{parts}SwapTotal: 2048 kB\nSwapFree: 512 kB\n")
+    assert(show(m.cache) == "6")
+    assert(mib(difference(m.swap, m.unused)) == "1.5")
+}

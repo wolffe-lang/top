@@ -1,0 +1,57 @@
+struct Memory {
+	ram: Reading,
+	free: Reading,
+	available: Reading,
+	cache: Reading,
+	swap: Reading,
+	unused: Reading,
+}
+
+fn memory(text: str) -> Memory {
+	let lines = text.lines()
+	let buffers = read_value(lines, "Buffers:", 1, true)
+	let cached = read_value(lines, "Cached:", 1, true)
+	let reclaim = read_value(lines, "SReclaimable:", 1, true)
+
+	Memory {
+		ram: read_value(lines, "MemTotal:", 1, true),
+		free: read_value(lines, "MemFree:", 1, true),
+		available: read_value(lines, "MemAvailable:", 1, true),
+		cache: total(total(buffers, cached), reclaim),
+		swap: read_value(lines, "SwapTotal:", 1, true),
+		unused: read_value(lines, "SwapFree:", 1, true),
+	}
+}
+
+fn difference(a: Reading, b: Reading) -> Reading {
+	match (a, b) {
+		(Reading.Known(x), Reading.Known(y)) => {
+			if x >= y then Reading.Known(x - y) else Reading.Unknown
+		},
+		_ => Reading.Unknown,
+	}
+}
+
+fn mib(value: Reading) -> str {
+	match value {
+		Reading.Known(n) => {
+			let size = n as f64 / 1024.0
+			"{size:.1f}"
+		},
+		Reading.Unknown => "?",
+	}
+}
+
+fn percent(part: Reading, whole: Reading) -> str {
+	match (part, whole) {
+		(Reading.Known(p), Reading.Known(w)) => {
+			if w == 0 {
+				return "?"
+			}
+
+			let share = 100.0 * p as f64 / w as f64
+			"{share:.1f}"
+		},
+		_ => "?",
+	}
+}
