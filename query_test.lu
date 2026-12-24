@@ -11,3 +11,14 @@ fn test_filter_stack() {
     clear_query(mut q)
     assert(read_rules(q).len == 0)
 }
+
+fn test_filter_prompt() {
+    var ui = start_ui(500)
+    assert(query_key(mut ui, 111))
+    submit_query(mut ui, "bad")
+    assert(ui.editing && ui.query.count == 0)
+    submit_query(mut ui, "COMMAND=sleep")
+    assert(!ui.editing && ui.query.count == 1)
+    assert(query_key(mut ui, 61))
+    assert(ui.query.count == 0 && ui.force)
+}

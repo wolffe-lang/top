@@ -3,6 +3,7 @@ use std.bytes
 struct Ui {
 	shown: Grid,
 	fields: Fields,
+	query: Query,
     help: bool,
     offset: int,
     delay_ms: int,
@@ -17,6 +18,7 @@ fn start_ui(ms: int) -> Ui {
     Ui {
     	shown: blank(),
     	fields: initial_fields(),
+    	query: no_query(),
         help: false,
         offset: 0,
         delay_ms: ms,
@@ -28,7 +30,7 @@ fn start_ui(ms: int) -> Ui {
     }
 }
 
-fn edit_delay(mut ui: Ui, key: int) {
+fn edit_prompt(mut ui: Ui, key: int) {
     if key == 27 {
         ui.editing = false
     } else if key == 8 || key == 127 {
@@ -37,6 +39,12 @@ fn edit_delay(mut ui: Ui, key: int) {
         (mut ui.draft).reset()
     } else if key == 13 || key == 10 {
         let word = bytes.to_str(ui.draft) else ""
+
+        if ui.query.mode != 0 {
+            submit_query(mut ui, word)
+            return
+        }
+        
         let ms = delay(word) else |_| {
             ui.note = "Invalid delay"
             return
@@ -46,7 +54,7 @@ fn edit_delay(mut ui: Ui, key: int) {
         ui.editing = false
         ui.note = "Delay changed"
         ui.force = true
-    } else if key >= 32 && key <= 126 && ui.draft.len < 16 {
+    } else if key >= 32 && key <= 126 && ui.draft.len < 128 {
         (mut ui.draft).push(key as byte)
     }
 }
@@ -59,7 +67,7 @@ fn press(mut ui: Ui, key: int, height: int) -> bool {
     ui.note = ""
     
     if ui.editing {
-        edit_delay(mut ui, key)
+        edit_prompt(mut ui, key)
         return true
     }
     
@@ -86,6 +94,7 @@ fn press(mut ui: Ui, key: int, height: int) -> bool {
     } else if key == 104 || key == 63 {
         ui.help = true
     } else if key == 100 || key == 115 {
+    	ui.query.mode = 0
         ui.editing = true
         (mut ui.draft).reset()
     } else if key == 32 || key == 13 || key == 10 {

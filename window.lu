@@ -3,7 +3,9 @@ use std.bytes
 fn message(ui: Ui) -> str {
     if ui.editing {
         let word = bytes.to_str(ui.draft) else ""
-        return "Delay in seconds: {word}_  {ui.note}"
+        let label = query_label(ui.query.mode)
+
+        return "{label}: {word}_  {ui.note}"       
     }
 
     ui.note

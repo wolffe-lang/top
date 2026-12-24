@@ -1,0 +1,78 @@
+fn query_key(mut ui: Ui, key: int) -> bool {
+    if ui.query.listing {
+        ui.query.listing = false
+        return true
+    }
+    
+    if key == 61 {
+        clear_query(mut ui.query)
+        ui.fields.active = false
+        ui.force = true
+        ui.offset = 0
+
+        return true
+    }
+    
+    if key == 15 {
+        ui.query.listing = true
+        return true
+    }
+    
+    if key == 38 {
+        ui.query.find = ui.query.needle.len > 0
+        return true
+    }
+    
+    if key == 76 || key == 111 || key == 79 || key == 117 || key == 85 {
+        ui.query.mode = key
+        (mut ui.draft).reset()
+        ui.editing = true
+        return true
+    }
+
+    false
+}
+
+fn query_label(mode: int) -> str {
+    match mode {
+        76 => "Find",
+        111 => "Filter",
+        79 => "Filter (case)",
+        117 => "Effective user",
+        85 => "Any user",
+        _ => "Delay in seconds",
+    }
+}
+
+fn submit_query(mut ui: Ui, word: str) {
+    let mode = ui.query.mode
+    if mode == 76 {
+        (mut ui.query.needle).reset()
+        append_text(mut ui.query.needle, word)
+        ui.query.find = word != ""
+        ui.query.last = -1
+            } else if mode == 111 || mode == 79 {
+        let _ = clause(word, mode == 79) else |_| {
+            ui.note = "Use FIELD=value"
+            return
+        }
+        if ui.query.count >= 16 {
+            ui.note = "16 filters; clear with ="
+            return
+        }
+        (mut ui.query.rules).push(mode as byte)
+        append_text(mut ui.query.rules, word)
+        (mut ui.query.rules).push(10 as byte)
+        ui.query.count += 1
+        ui.offset = 0
+        ui.query.last = -1
+    } else {
+        (mut ui.query.user).reset()
+        append_text(mut ui.query.user, word)
+        ui.query.any_id = mode == 85
+        ui.query.replace = true
+        ui.force = true
+        ui.offset = 0
+    }
+    ui.editing = false
+}
