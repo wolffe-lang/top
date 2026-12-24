@@ -1,0 +1,16 @@
+//! member: false
+
+fn test_orphans_and_cycles_are_roots() {
+    let branches = walk([-1, 0, 0, 4, 3, -1])
+    assert(branches.len == 6)
+    assert(branches[0].row == 0 && branches[0].depth == 0)
+    assert(branches[1].row == 1 && branches[1].depth == 1)
+    assert(branches[2].row == 2 && branches[3].row == 5)
+    assert(branches[4].row == 3 && branches[5].row == 4)
+}
+
+fn test_the_name_keeps_its_width() {
+    let plan = layout(20, ["PID", "COMMAND"])
+    assert(indent("      7 sleep", plan, 1) == "      7 |-sleep")
+    assert(indent("      7 sleep", plan, 100).len == 20)
+}

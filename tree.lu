@@ -1,0 +1,111 @@
+struct Branch {
+    row: int,
+    parent: int,
+    depth: int,
+}
+
+fn walk(parents: List[int]) -> List[Branch] {
+    var seen = List[bool]()
+    var stack = List[Branch]()
+    var output = List[Branch]()
+    
+    for i in 0..parents.len {
+        (mut seen).push(false)
+        
+        let j = parents.len - 1 - i
+        if parents[j] < 0 {
+            (mut stack).push(Branch { row: j, parent: -1, depth: 0 })
+        }
+    }
+    var seed = 0
+    
+    while output.len < parents.len {
+        if stack.len == 0 {
+            while seed < parents.len && seen[seed] {
+                seed += 1
+            }
+            (mut stack).push(Branch { row: seed, parent: -1, depth: 0 })
+        }
+        
+        let node = (mut stack).pop() else |_| { break }
+        if seen[node.row] {
+            continue
+        }
+        
+        seen[node.row] = true
+        
+        for i in 0..parents.len {
+            let j = parents.len - 1 - i
+            if parents[j] == node.row && !seen[j] {
+                (mut stack).push(Branch { row: j, parent: node.row, depth: node.depth + 1 })
+            }
+        }
+        
+        (mut output).push(node)
+    }
+    
+    output
+}
+
+fn parent_id(r: Row) -> str {
+    if r.leader == r.task.pid then "{r.task.info.parent}" else r.leader
+}
+
+fn indent(line: str, plan: Layout, depth: int) -> str {
+    if depth == 0 {
+        return line
+    }
+
+    var at = 0
+
+    for key in plan.names {
+        if key == "COMMAND" {
+            let text = cell_text(plan, line, key) else ""
+            let d = if depth > 16 then 16 else depth
+            let prefix = "  ".repeat(d - 1) + "|-"
+            let part = fit(prefix + text, plan.room, true)
+            let end = at + plan.room
+            let suffix = if end < line.len then line[end..] else ""
+            let head = if at < line.len then line[..at] else line
+
+            return (head + part + suffix).trim_end()
+        }
+
+        at += field_width(key) + 1
+    }
+
+    line
+}
+
+fn forest(page: Frame, plan: Layout, rows: List[Row], order: List[Rank], q: Query) -> Frame {
+    let rules = read_rules(q)
+    var visible = List[int]()
+    var index = Map[str, int]()
+
+    for i in 0..order.len {
+        if passes(plan, page.lines[page.heading + 1 + i], rules) {
+            index[rows[order[i].index].task.pid] = visible.len
+            (mut visible).push(i)
+        }
+    }
+
+    var parent = List[int]()
+
+    for i in visible {
+        let pid = parent_id(rows[order[i].index])
+        (mut parent).push(index[pid] else -1)
+    }
+
+    var lines = List[str]()
+
+    for i in 0..=page.heading {
+        (mut lines).push(page.lines[i])
+    }
+
+    for node in walk(parent) {
+        let line = page.lines[page.heading + 1 + visible[node.row]]
+        (mut lines).push(indent(line, plan, node.depth))
+    }
+
+    Frame { lines: lines, heading: page.heading }
+}
