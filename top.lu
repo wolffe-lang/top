@@ -6,7 +6,16 @@ use std.os.users
 
 
 fn main() -> int {
-    var opts = options(env.args()) else |_| {
+    let args = env.args()
+    if args.len == 1 && (args[0] == "-O" || args[0] == "--list-fields") {
+        for key in field_names() {
+            print(key)
+        }
+
+        return 0
+    }
+
+    var opts = options(args) else |_| {
 		eprint(
             "usage: top [-b] [-n count] [-d seconds] [-i] [-H] [-c] [-1] [-w [width]] [-e unit] [-E unit] [-o field] [-p pids | -u user | -U user]",
         )

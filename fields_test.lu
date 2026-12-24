@@ -1,0 +1,11 @@
+//! member: false
+
+fn test_field_registry() -> !int {
+    let names = field_names()
+    for i in 0..names.len {
+        assert(field_number(names[i])? == i)
+        assert(detail(names[i]).len > 0)
+        assert(sort_option(names[i])?.field == names[i])
+    }
+    0
+}

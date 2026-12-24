@@ -6,15 +6,9 @@ struct Sort {
 fn sort_option(word: str) -> Sort ! {usage} {
     let low = word.starts_with("-")
     let field = if low || word.starts_with("+") then word[1..] else word
-    let supported = "PID USER PR NI VIRT RES SHR S %CPU %MEM TIME+ COMMAND PPID UID nTH TGID"
-    
-    for name in supported.words() {
-        if field == name {
-            return Sort { field: field, ascending: low }
-        }
-    }
-    
-    return usage
+    let _ = field_number(field)?
+
+    Sort { field: field, ascending: low }
 }
 
 fn weight(r: Row, key: str, work: Reading, pax: bool) -> Reading {

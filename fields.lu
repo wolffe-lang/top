@@ -1,0 +1,36 @@
+fn field_names() -> List[str] {
+    "PID USER PR NI VIRT RES SHR S %CPU %MEM TIME+ COMMAND PPID UID nTH TGID".words()
+}
+
+fn field_number(name: str) -> int ! {usage} {
+    let names = field_names()
+    for i in 0..names.len {
+        if names[i] == name {
+            return i
+        }
+    }
+
+    return usage
+}
+
+fn detail(name: str) -> str {
+    match name {
+        "PID" => "process or thread number",
+        "USER" => "effective user",
+        "PR" => "scheduling priority",
+        "NI" => "nice value",
+        "VIRT" => "virtual address space",
+        "RES" => "resident memory",
+        "SHR" => "shared or file-backed resident memory",
+        "S" => "state",
+        "%CPU" => "work since last sample",
+        "%MEM" => "resident share of RAM",
+        "TIME+" => "accumulated CPU time",
+        "COMMAND" => "name or command line",
+        "PPID" => "parent process number",
+        "UID" => "effective user number",
+        "nTH" => "thread count",
+        "TGID" => "thread group leader",
+        _ => "",
+    }
+}
