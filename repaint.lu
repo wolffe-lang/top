@@ -21,9 +21,17 @@ fn show_until(
             view.width = width
             
             let page = frame(data.rows, order, h, data.cpu, view, pax, data.facts)
-            let found = selected(page, view, mut ui)
+            
+            let found = if ui.tree {
+                let plan = layout(width, view.fields)
+                let tree = forest(page, plan, data.rows, order, ui.query)
+                
+                selected(tree, view, mut ui)
+            } else {
+                selected(page, view, mut ui)
+            }
+            
             let visible = window(found, mut ui, width, height)
-
             let next = image(visible, width, height)
             let _ = update(mut ui.shown, next)?
                      

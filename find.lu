@@ -2,7 +2,7 @@ use std.bytes
 
 fn selected(page: Frame, view: View, mut ui: Ui) -> Frame {
     let plan = layout(view.width, view.fields)
-    let checks = read_rules(ui.query)
+    let checks = if ui.tree then List[Clause]() else read_rules(ui.query)   
     let word = bytes.to_str(ui.query.needle) else ""
     var lines = List[str]()
     var pos = 0

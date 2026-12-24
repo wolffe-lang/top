@@ -5,6 +5,7 @@ fn shortcut(mut ui: Ui, key: int) -> bool {
     }
     
     match key {
+        86 => { ui.tree = !ui.tree },
         102 => { ui.fields.open = true },
         80 => { ui.fields.key = 8 },
         77 => { ui.fields.key = 5 },
