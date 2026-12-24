@@ -1,0 +1,76 @@
+use std.bytes
+use std.os.users
+
+struct Query {
+    mode: int,
+    rules: List[byte],
+    count: int,
+    needle: List[byte],
+    find: bool,
+    last: int,
+    user: List[byte],
+    any_id: bool,
+    replace: bool,
+    listing: bool,
+}
+
+fn no_query() -> Query {
+    Query {
+        mode: 0,
+        rules: [],
+        count: 0,
+        needle: [],
+        find: false,
+        last: -1,
+        user: [],
+        any_id: false,
+        replace: false,
+        listing: false,
+    }
+}
+
+fn read_rules(q: Query) -> List[Clause] {
+    var checks = List[Clause]()
+    let text = bytes.to_str(q.rules) else ""
+    
+    for line in text.lines() {
+        if line.len > 1 {
+            let rule = clause(line[1..], line.starts_with("O")) else |_| { continue }
+            (mut checks).push(rule)
+        }
+    }
+    
+    checks
+}
+
+fn clear_query(mut q: Query) {
+    (mut q.rules).reset()
+    (mut q.user).reset()
+    (mut q.needle).reset()
+    
+    q.count = 0
+    q.find = false
+    q.last = -1
+    q.listing = false
+    q.replace = true
+}
+
+fn apply_user(mut p: Pick, q: Query, accounts: List[users.User]) -> bool {
+    if !q.replace {
+        return true
+    }
+    
+    (mut p.pids).reset()
+    
+    p.user = ""
+    p.exclude = false
+    p.any_id = false
+    
+    if q.user.len > 0 {
+        let name = bytes.to_str(q.user) else ""
+        choose_user(mut p, name, q.any_id) else |_| { return false }
+        resolve_user(mut p, accounts) else |_| { return false }
+    }
+
+    true
+}

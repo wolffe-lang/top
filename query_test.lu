@@ -1,0 +1,13 @@
+//! member: false
+
+fn test_filter_stack() {
+    var q = no_query()
+    append_text(mut q.rules, "oS=S\nO!COMMAND=sh\n")
+    let rules = read_rules(q)
+    let plan = layout(40, ["S", "COMMAND"])
+    assert(passes(plan, "S sleep", rules))
+    assert(!passes(plan, "S sh", rules))
+    assert(!passes(plan, "R sleep", rules))
+    clear_query(mut q)
+    assert(read_rules(q).len == 0)
+}
