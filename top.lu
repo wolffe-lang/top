@@ -62,5 +62,5 @@ fn main() -> int {
         return batch(opts, accounts, pax, mut h)
     }
 
-    interactive(opts, accounts, pax, h) else 1
+    live(opts, accounts, pax, mut h) else 1
 }

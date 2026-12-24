@@ -1,37 +1,35 @@
 use std.os.users
 use std.time
 
-fn interactive(opts: Options, accounts: List[users.User], pax: bool, h: History) -> !int {
-    enter_screen()?
-
-    time.sleep(time.millis(200))
-
-    let at = time.monotonic_ns()
-    let cpu = machine(proc_text("/proc/stat"))
-    let rows = scan(accounts, pax, opts.pick)?
-    let order = rank(rows, baseline(h), at - h.at, pax, opts)
-    let (width, height) = dimensions(opts.view.width)
-    var view = copy opts.view
-
-    view.width = width
-
-    let page = frame(rows, order, h, cpu, view, pax, facts(h.zone))
-    write_screen(paint(page, width, height))?
-
-    if opts.count == 1 {
-        return 0
-    }
-
+fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -> !int {
     var ui = start_ui(opts.delay_ms)
-
+    var shown: int = 0
+    enter_screen()?
+    
+    time.sleep(time.millis(200))
+    
+    var due = time.monotonic_ns()
+    
     while true {
-        region turn {
-            let result = waiting(mut ui, time.monotonic_ns() + 1000000000, height)?
-            if result != -1 {
-                return result
+        region sample {
+            let data = sample_now(opts, accounts, pax, h.zone)?
+            shown += 1
+            
+            if ui.force {
+                due = data.at
+                ui.force = false
             }
+            
+            due = next_due(due, data.at, ui.delay_ms)
+            
+            let code = show_until(data, opts, pax, h, mut ui, due, shown == opts.count)?
+            if code != -1 {
+                return code
+            }
+            
+            keep(mut h, data.rows, data.cpu, data.at)
         }
     }
-
+    
     1
 }

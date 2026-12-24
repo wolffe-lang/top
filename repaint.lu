@@ -1,0 +1,41 @@
+use std.time
+
+fn show_until(
+    data: Sample,
+    opts: Options,
+    pax: bool,
+    h: History,
+    mut ui: Ui,
+    due: int,
+    last: bool,
+) -> !int {
+    let order = rank(data.rows, baseline(h), data.at - h.at, pax, opts)
+    
+    while true {
+        region turn {
+            let (width, height) = dimensions(opts.view.width)
+            var view = copy opts.view
+            
+            view.width = width
+            
+            let page = frame(data.rows, order, h, data.cpu, view, pax, data.facts)
+            let visible = window(page, mut ui, width, height)
+            write_screen(paint(visible, width, height))?
+            
+            if last {
+                return 0
+            }
+            
+            let code = waiting(mut ui, due, height)?
+            if code != -1 {
+                return code
+            }
+            
+            if ui.force || time.monotonic_ns() >= due {
+                return -1
+            }
+        }
+    }
+    
+    1
+}
