@@ -2,6 +2,7 @@ use std.bytes
 
 struct Ui {
 	shown: Grid,
+	fields: Fields,
     help: bool,
     offset: int,
     delay_ms: int,
@@ -15,6 +16,7 @@ struct Ui {
 fn start_ui(ms: int) -> Ui {
     Ui {
     	shown: blank(),
+    	fields: initial_fields(),
         help: false,
         offset: 0,
         delay_ms: ms,
@@ -61,6 +63,11 @@ fn press(mut ui: Ui, key: int, height: int) -> bool {
         return true
     }
     
+    if ui.fields.open {
+        field_key(mut ui.fields, key, height)
+        return true
+    }
+    
     if ui.help {
         ui.help = false
         return true
@@ -70,7 +77,9 @@ fn press(mut ui: Ui, key: int, height: int) -> bool {
         return false
     }
     
-    if key == 12 {
+    if key == 102 {
+        ui.fields.open = true
+    } else if key == 12 {
         ui.shown.width = 0
     } else if key == 104 || key == 63 {
         ui.help = true

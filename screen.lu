@@ -3,6 +3,9 @@ use std.time
 
 fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -> !int {
     var ui = start_ui(opts.delay_ms)
+
+    setup(mut ui.fields, opts, pax)
+
     var shown: int = 0
     enter_screen()?
     

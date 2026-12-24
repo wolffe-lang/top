@@ -24,6 +24,10 @@ fn help_page(ui: Ui, width: int) -> Frame {
 }
 
 fn window(page: Frame, mut ui: Ui, width: int, height: int) -> Frame {
+    if ui.fields.open {
+        return field_page(ui.fields, width, height)
+    }
+
     if ui.help {
         return help_page(ui, width)
     }

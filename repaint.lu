@@ -9,13 +9,15 @@ fn show_until(
     due: int,
     last: bool,
 ) -> !int {
-    let order = rank(data.rows, baseline(h), data.at - h.at, pax, opts)
+	let old = baseline(h)
     
     while true {
         region turn {
             let (width, height) = dimensions(opts.view.width)
-            var view = copy opts.view
-            
+            let chosen = with_fields(opts, ui.fields)
+            let order = rank(data.rows, old, data.at - h.at, pax, chosen)
+            var view = copy chosen.view
+
             view.width = width
             
             let page = frame(data.rows, order, h, data.cpu, view, pax, data.facts)

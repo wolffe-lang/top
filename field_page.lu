@@ -1,0 +1,55 @@
+fn field_page(f: Fields, width: int, height: int) -> Frame {
+    let names = field_names()
+    var lines = List[str]()
+    let dir = if f.low then "ascending" else "descending"
+    
+    (mut lines).push(clip("Fields   sort: {names[f.key]} {dir}", width))
+    (mut lines).push(clip("Space: toggle   s: sort   Right: move   Left: place   q: done", width))
+    
+    let room = if height > 2 then height - 2 else 1
+    
+    let start = if f.cursor < room then 0 else f.cursor - room + 1
+    for i in start..f.order.len {
+        if lines.len >= height {
+            break
+        }
+        
+        let id = f.order[i]
+        let key = names[id]
+        let mark = if f.enabled[id] then "*" else " "
+        let drag = if i == f.cursor && f.moving then ">" else " "
+        
+        (mut lines).push(clip("{drag}{mark} {key:<8} {detail(key)}", width))
+    }
+    
+    Frame { lines: lines, heading: f.cursor - start + 2 }
+}
+
+fn setup(mut f: Fields, opts: Options, pax: bool) {
+    f.key = field_number(opts.sort.field) else 8
+    f.low = opts.sort.ascending
+    f.task_unit = opts.view.task_unit
+    f.summary_unit = opts.view.summary_unit
+    f.split = opts.view.split
+    f.threads = opts.pick.threads
+    f.active = opts.pick.active
+    f.command = opts.pick.command
+    f.pax = pax
+}
+
+fn with_fields(opts: Options, f: Fields) -> Options {
+    var view = copy opts
+    let names = field_names()
+
+    view.sort.field = names[f.key]
+    view.sort.ascending = f.low
+    view.view.task_unit = f.task_unit
+    view.view.summary_unit = f.summary_unit
+    view.view.split = f.split
+    view.view.fields = field_list(f)
+    view.pick.command = f.command
+    view.pick.threads = f.threads
+    view.pick.active = f.active
+
+    view
+}
