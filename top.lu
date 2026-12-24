@@ -17,8 +17,14 @@ fn main() -> int {
 
     var opts = options(args) else |_| {
 		eprint(
-            "usage: top [-b] [-n count] [-d seconds] [-i] [-H] [-c] [-1] [-w [width]] [-e unit] [-E unit] [-o field] [-p pids | -u user | -U user]",
+            "usage: top [-b] [-s] [-n count] [-d seconds] [-i] [-H] [-c] [-1] [-w [width]] [-e unit] [-E unit] [-o field] [-p pids | -u user | -U user]",
         )
+
+        return 1
+    }
+
+    if !restrict(mut opts) {
+        eprint("top: restricted mode or unreadable /etc/toprc")
         return 1
     }
 

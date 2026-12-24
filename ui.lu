@@ -6,6 +6,7 @@ struct Ui {
 	query: Query,
     help: bool,
     tree: bool,
+    secure: bool,
     offset: int,
     delay_ms: int,
     editing: bool,
@@ -22,6 +23,7 @@ fn start_ui(ms: int) -> Ui {
     	query: no_query(),
         help: false,
         tree: false,
+        secure: false,
         offset: 0,
         delay_ms: ms,
         editing: false,
@@ -89,6 +91,11 @@ fn press(mut ui: Ui, key: int, height: int) -> bool {
     
     if key == 113 {
         return false
+    }
+
+    if ui.secure && (key == 107 || key == 114 || key == 100 || key == 115) {
+        ui.note = "Restricted mode"
+        return true
     }
     
     if shortcut(mut ui, key) {

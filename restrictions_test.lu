@@ -1,0 +1,12 @@
+//! member: false
+
+fn test_site_delay() -> !int {
+    assert(restriction("s\n5.0\n")? == 5000)
+    assert(restriction("s\n.5\n")? == 500)
+    0
+}
+
+fn test_refuse_an_incomplete_policy() {
+    let _ = restriction("s\n") else |_| { return }
+    assert(false)
+}

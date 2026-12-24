@@ -5,7 +5,8 @@ fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) ->
     var ui = start_ui(opts.delay_ms)
 
     setup(mut ui.fields, opts, pax)
-
+    ui.secure = opts.secure
+    
     var shown: int = 0
     enter_screen()?
     

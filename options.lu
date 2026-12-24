@@ -2,6 +2,8 @@ use std.env
 
 struct Options {
 	batch: bool,
+	secure: bool,
+	delay_given: bool,
     count: int,
     delay_ms: int,
     pick: Pick,
@@ -45,10 +47,11 @@ fn delay(s: str) -> int ! {usage} {
 
 fn options(args: List[str]) -> Options ! {usage} {
     var n = 0, ms = 3000, batch = false, i = 0
+    var secure = false, given = false
+    
     var pick = everyone()
     var view = initial_view()
     var order = Sort { field: "", ascending: false }
-
     
     while i < args.len {
         let arg = args[i]
@@ -82,6 +85,11 @@ fn options(args: List[str]) -> Options ! {usage} {
             continue
         }
 
+        if arg == "-s" {
+            secure = true
+            continue
+        }
+
         if arg == "-H" {
             pick.threads = true
             continue
@@ -111,11 +119,21 @@ fn options(args: List[str]) -> Options ! {usage} {
         } else if arg == "-u" || arg == "-U" {
             choose_user(mut pick, word, arg == "-U")?
         } else if arg == "-d" {
+        	given = true
             ms = delay(word)?
         } else {
             return usage
         }
     }
 
-    Options { batch: batch, count: n, delay_ms: ms, pick: pick, sort: order, view: view }
+    Options {
+		batch: batch,
+		secure: secure,
+		delay_given: given,
+		count: n,
+		delay_ms: ms,
+		pick: pick,
+		sort: order,
+		view: view
+	}
 }

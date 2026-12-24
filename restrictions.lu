@@ -1,0 +1,52 @@
+use std.fs
+use std.signal
+
+fn restriction(text: str) -> int ! {invalid} {
+    let lines = text.lines()
+    if lines.len != 2 || lines[0].trim() != "s" {
+        return invalid
+    }
+    
+    delay(lines[1].trim()) else |_| { return invalid }
+}
+
+fn restrict(mut opts: Options) -> bool {
+    let text = fs.read_text("/etc/toprc") else |e| match e {
+        not_found => { return !opts.secure || !opts.delay_given },
+        _ => { return false },
+    }
+    
+    opts.secure = true
+    let value = restriction(text) else |_| { return false }
+    opts.delay_ms = value
+    
+    !opts.delay_given
+}
+
+fn signal_id(word: str) -> int ! {invalid} {
+    if digits(word) {
+        let id = word.to_int() else |_| { return invalid }
+        let last = signal.last() else |_| { return invalid }
+
+        if id > last {
+            return invalid
+        }
+
+        return id
+    }
+
+    let upper = word.upper()
+    let name = upper.strip_prefix("SIG") else upper
+
+    let meaning = match name {
+        "TERM" => signal.terminate(),
+        "INT" => signal.interrupt(),
+        "HUP" => signal.reload(),
+        "STOP" => signal.stop(),
+        "CONT" => signal.continued(),
+        "KILL" => signal.kill(),
+        _ => { return invalid },
+    }
+
+    signal.number(meaning) else |_| { return invalid }
+}
