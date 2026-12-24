@@ -1,0 +1,23 @@
+//! member: false
+
+use std.bytes
+
+fn test_an_old_tail_is_erased() -> !int {
+    let a = image(Frame { lines: ["hello"], heading: 1 }, 40, 8)
+    let b = image(Frame { lines: ["he"], heading: 1 }, 40, 8)
+    assert(changes(a, a).len == 0)
+    assert(bytes.to_str(changes(a, b))? == "\x1b[1;3H   ")
+    assert(bytes.to_str(changes(b, a))? == "\x1b[1;3Hllo")
+    assert(bytes.to_str(changes(blank(), a))?.starts_with("\x1b[2J"))
+    0
+}
+
+fn test_an_attribute_is_a_change() -> !int {
+    let a = image(Frame { lines: ["PID"], heading: 1 }, 40, 8)
+    let b = image(Frame { lines: ["PID"], heading: 0 }, 40, 8)
+    let text = bytes.to_str(changes(a, b))?
+    let header = "\x1b[1;1H\x1b[7mPID" + " ".repeat(37) + "\x1b[0m"
+    let clear = "\x1b[2;1H" + " ".repeat(40)
+    assert(text == header + clear)
+    0
+}

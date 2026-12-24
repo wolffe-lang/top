@@ -1,0 +1,60 @@
+use std.fs
+
+fn append_text(mut out: List[byte], text: str) {
+    for b in text.bytes() {
+        (mut out).push(b)
+    }
+}
+
+fn changes(shown: Grid, next: Grid) -> List[byte] {
+    let full = shown.width != next.width || shown.height != next.height
+    var out = List[byte]()
+    
+    if full {
+        append_text(mut out, "\x1b[2J")
+    }
+    
+    for y in 0..next.height {
+        var run = false
+        var reversed = false
+        
+        for x in 0..next.width {
+            let i = y * next.width + x
+            
+            let value = next.cells[i]
+            if !full && value == shown.cells[i] {
+                run = false
+                continue
+            }
+            
+            if !run {
+                append_text(mut out, "\x1b[{y + 1};{x + 1}H")
+                run = true
+            }
+            
+            if reversed != (value >= 256) {
+                reversed = !reversed
+                append_text(mut out, if reversed then "\x1b[7m" else "\x1b[0m")
+            }
+            (mut out).push((value % 256) as byte)
+        }
+        
+        if reversed {
+            append_text(mut out, "\x1b[0m")
+        }
+    }
+    
+    out
+}
+
+fn update(mut shown: Grid, next: Grid) -> !int {
+    let output = changes(shown, next)
+    if output.len > 0 {
+        var f = fs.stdout()
+        fs.write_chunk(mut f, output)?
+
+        remember(mut shown, next)
+    }
+
+    output.len
+}
