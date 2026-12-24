@@ -1,0 +1,77 @@
+struct Clause {
+    field: str,
+    op: str,
+    value: str,
+    exclude: bool,
+    exact: bool,
+}
+
+fn clause(input: str, exact: bool) -> Clause ! {invalid} {
+    let exclude = input.starts_with("!")
+    let text = if exclude then input[1..] else input
+
+    for i in 0..text.len {
+        let n = text.bytes()[i] as int
+        if n != 61 && n != 60 && n != 62 {
+            continue
+        }
+
+        let field = text[..i]
+        let _ = field_number(field) else |_| { return invalid }
+
+        if i + 1 == text.len {
+            return invalid
+        }
+
+        let op = text[i..i + 1]
+        let value = text[i + 1..]
+
+        return Clause { field: field, op: op, value: value, exclude: exclude, exact: exact }
+    }
+
+    return invalid
+}
+
+fn allows(c: Clause, text: str) -> bool {
+    let a = if c.exact then text else text.lower()
+    let b = if c.exact then c.value else c.value.lower()
+
+    let matches = match c.op {
+        "=" => a.contains(b),
+        ">" => a > b,
+        _ => a < b,
+    }
+
+    matches != c.exclude
+}
+
+fn cell_text(plan: Layout, line: str, key: str) -> str ! {hidden} {
+    var at = 0
+
+    for name in plan.names {
+        let width = if name == "COMMAND" then plan.room else field_width(name)
+        if name == key {
+            let end = if at + width > line.len then line.len else at + width
+            if at >= end {
+                return ""
+            }
+
+            return line[at..end]
+        }
+
+        at += width + 1
+    }
+
+    return hidden
+}
+
+fn passes(plan: Layout, line: str, clauses: List[Clause]) -> bool {
+    for c in clauses {
+        let part = cell_text(plan, line, c.field) else |_| { continue }
+        if !allows(c, part) {
+            return false
+        }
+    }
+
+    true
+}

@@ -1,0 +1,18 @@
+//! member: false
+
+fn test_partial_and_exact_case() -> !int {
+    assert(allows(clause("COMMAND=leE", false)?, "sleep"))
+    assert(!allows(clause("COMMAND=leE", true)?, "sleep"))
+    assert(!allows(clause("!COMMAND=ee", false)?, "sleep"))
+    let test = clause("RES>1.000g", true)?
+    assert(allows(test, "100.0m"))
+    0
+}
+
+fn test_a_hidden_filter_waits() -> !int {
+    let checks = [clause("S=R", false)?]
+    assert(passes(layout(20, ["COMMAND"]), "sleep", checks))
+    assert(!passes(layout(20, ["S", "COMMAND"]), "S sleep", checks))
+    assert(passes(layout(20, ["S", "COMMAND"]), "R sleep", checks))
+    0
+}
