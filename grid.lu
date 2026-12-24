@@ -1,0 +1,42 @@
+struct Grid {
+    width: int,
+    height: int,
+    cells: List[int],
+}
+
+fn blank() -> Grid {
+    Grid { width: 0, height: 0, cells: [] }
+}
+
+fn image(page: Frame, width: int, height: int) -> Grid {
+    var cells = List[int]()
+    let tiny = width < 32 || height < 8
+    
+    for y in 0..height {
+        var line = page.lines.get(y) else ""
+        
+        if tiny {
+            line = if y == 0 then clip("Need 32 columns and 8 rows; q quits", width) else ""
+        }
+        
+        let style = if !tiny && y == page.heading then 256 else 0
+        
+        for x in 0..width {
+            let code = if x < line.len then line.bytes()[x] as int else 32
+            (mut cells).push(style + code)
+        }
+    }
+
+    Grid { width: width, height: height, cells: cells }
+}
+
+fn remember(mut shown: Grid, next: Grid) {
+    (mut shown.cells).reset()
+
+    for cell in next.cells {
+        (mut shown.cells).push(cell)
+    }
+
+    shown.width = next.width
+    shown.height = next.height
+}

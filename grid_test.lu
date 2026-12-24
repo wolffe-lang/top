@@ -1,0 +1,13 @@
+//! member: false
+
+fn test_a_grid_outlives_each_turn() {
+    var shown = blank()
+    region turn {
+        let page = Frame { lines: ["heading", "7"], heading: 0 }
+        let next = image(page, 40, 8)
+        remember(mut shown, next)
+    }
+    assert(shown.width == 40 && shown.height == 8)
+    assert(shown.cells[0] == 256 + 104)
+    assert(shown.cells[40] == 55 && shown.cells[41] == 32)
+}
