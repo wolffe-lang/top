@@ -1,0 +1,37 @@
+use std.bytes
+
+fn selected(page: Frame, view: View, mut ui: Ui) -> Frame {
+    let plan = layout(view.width, view.fields)
+    let checks = read_rules(ui.query)
+    let word = bytes.to_str(ui.query.needle) else ""
+    var lines = List[str]()
+    var pos = 0
+    
+    for i in 0..page.lines.len {
+        let line = page.lines[i]
+        
+        if i > page.heading {
+            if !passes(plan, line, checks) {
+                continue
+            }
+            
+            if ui.query.find && pos > ui.query.last && line.contains(word) {
+                ui.query.last = pos
+                ui.offset = pos
+                ui.query.find = false
+                ui.note = "Match"
+            }
+            
+            pos += 1
+        }
+        
+        (mut lines).push(line)
+    }
+    
+    if ui.query.find {
+        ui.note = "No further match"
+        ui.query.find = false
+    }
+
+    Frame { lines: lines, heading: page.heading }
+}

@@ -80,6 +80,10 @@ fn press(mut ui: Ui, key: int, height: int) -> bool {
         ui.help = false
         return true
     }
+
+    if query_key(mut ui, key) {
+    	return true
+    }
     
     if key == 113 {
         return false

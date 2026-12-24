@@ -21,7 +21,8 @@ fn show_until(
             view.width = width
             
             let page = frame(data.rows, order, h, data.cpu, view, pax, data.facts)
-            let visible = window(page, mut ui, width, height)
+            let found = selected(page, view, mut ui)
+            let visible = window(found, mut ui, width, height)
 
             let next = image(visible, width, height)
             let _ = update(mut ui.shown, next)?

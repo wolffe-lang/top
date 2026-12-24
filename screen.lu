@@ -15,7 +15,14 @@ fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) ->
     
     while true {
         region sample {
-            let current = with_fields(opts, ui.fields)
+            var current = with_fields(opts, ui.fields)
+            
+            if !apply_user(mut current.pick, ui.query, accounts) {
+                ui.note = "Unknown user; no matches"
+                current.pick.user = "?"
+                current.pick.exclude = false
+            }
+            
             if h.threads != current.pick.threads {
                 (mut h.tasks).reset()
                 h.threads = current.pick.threads
@@ -31,7 +38,7 @@ fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) ->
             
             due = next_due(due, data.at, ui.delay_ms)
             
-            let code = show_until(data, opts, pax, h, mut ui, due, shown == opts.count)?
+            let code = show_until(data, current, pax, h, mut ui, due, shown == opts.count)?
             if code != -1 {
                 return code
             }

@@ -22,3 +22,18 @@ fn test_filter_prompt() {
     assert(query_key(mut ui, 61))
     assert(ui.query.count == 0 && ui.force)
 }
+
+fn test_find_keeps_other_rows() {
+    var ui = start_ui(500)
+    ui.query.mode = 76
+    submit_query(mut ui, "sleep")
+    var v = initial_view()
+    v.width = 40
+    v.fields = ["S", "COMMAND"]
+    let page = Frame { lines: ["heading", "R top", "S sleep"], heading: 0 }
+    let found = selected(page, v, mut ui)
+    assert(found.lines.len == 3 && ui.query.last == 1)
+    assert(query_key(mut ui, 38))
+    let _ = selected(page, v, mut ui)
+    assert(ui.note == "No further match")
+}
