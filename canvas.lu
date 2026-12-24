@@ -9,29 +9,3 @@ fn dimensions(maximum: int) -> (int, int) {
 
     (if fit > 512 then 512 else fit, if height > 256 then 256 else height)
 }
-
-fn paint(page: Frame, width: int, height: int) -> str {
-    if width < 32 || height < 8 {
-        return "\x1b[1;1H" + clip("Need 32 columns and 8 rows; q quits", width)
-    }
-    
-    var text = ""
-    
-    for y in 0..height {
-        let line = page.lines.get(y) else ""
-        text += "\x1b[{y + 1};1H"
-        
-        if y == page.heading {
-            text += "\x1b[7m{line}\x1b[0m"
-        } else {
-            text += line
-        }
-        
-        if line.len < width {
-            text += "\x1b[K"
-        }
-    }
-    
-    text
-}
-

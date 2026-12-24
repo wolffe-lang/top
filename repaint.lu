@@ -20,8 +20,10 @@ fn show_until(
             
             let page = frame(data.rows, order, h, data.cpu, view, pax, data.facts)
             let visible = window(page, mut ui, width, height)
-            write_screen(paint(visible, width, height))?
-            
+
+            let next = image(visible, width, height)
+            let _ = update(mut ui.shown, next)?
+                     
             if last {
                 return 0
             }

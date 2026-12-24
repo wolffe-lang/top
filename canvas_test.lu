@@ -1,10 +1,15 @@
 //! member: false
 
-fn test_move_without_scrolling() {
+use std.bytes
+
+fn test_move_without_scrolling() -> !int {
     let page = Frame { lines: ["title", "PID"], heading: 1 }
-    let text = paint(page, 80, 24)
+    let text = bytes.to_str(changes(blank(), image(page, 80, 24)))?
     assert(!text.contains("\n"))
-    assert(text.contains("\x1b[2;1H\x1b[7mPID\x1b[0m"))
-    assert(text.ends_with("\x1b[24;1H\x1b[K"))
-    assert(!paint(page, 20, 4).contains("title"))
+
+    assert(text.contains("\x1b[2;1H\x1b[7mPID"))
+    assert(text.contains("\x1b[24;1H"))
+    let small = bytes.to_str(changes(blank(), image(page, 20, 4)))?
+    assert(!small.contains("title"))
+    0
 }

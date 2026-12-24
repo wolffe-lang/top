@@ -1,6 +1,7 @@
 use std.bytes
 
 struct Ui {
+	shown: Grid,
     help: bool,
     offset: int,
     delay_ms: int,
@@ -13,6 +14,7 @@ struct Ui {
 
 fn start_ui(ms: int) -> Ui {
     Ui {
+    	shown: blank(),
         help: false,
         offset: 0,
         delay_ms: ms,
@@ -68,7 +70,9 @@ fn press(mut ui: Ui, key: int, height: int) -> bool {
         return false
     }
     
-    if key == 104 || key == 63 {
+    if key == 12 {
+        ui.shown.width = 0
+    } else if key == 104 || key == 63 {
         ui.help = true
     } else if key == 100 || key == 115 {
         ui.editing = true
