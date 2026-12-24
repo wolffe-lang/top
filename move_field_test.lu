@@ -1,0 +1,23 @@
+//! member: false
+
+fn test_field_order() {
+    var f = initial_fields()
+    field_key(mut f, 323, 24)
+    field_key(mut f, 322, 24)
+    field_key(mut f, 13, 24)
+    let names = field_list(f)
+    assert(names[0] == "USER" && names[1] == "PID")
+    field_key(mut f, 115, 24)
+    assert(f.key == 0)
+    field_key(mut f, 32, 24)
+    assert(field_list(f)[1] == "PR")
+}
+
+fn test_cannot_hide_the_last_field() {
+    var f = initial_fields()
+    for i in 0..12 {
+        f.cursor = i
+        field_key(mut f, 100, 24)
+    }
+    assert(field_list(f).len == 1)
+}

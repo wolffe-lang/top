@@ -1,3 +1,61 @@
+struct Fields {
+    open: bool,
+    moving: bool,
+    cursor: int,
+    order: List[int],
+    enabled: List[bool],
+    key: int,
+    low: bool,
+    task_unit: int,
+    summary_unit: int,
+    split: bool,
+    command: bool,
+    threads: bool,
+    active: bool,
+    pax: bool,
+}
+
+fn initial_fields() -> Fields {
+    var ids = List[int]()
+    var enabled = List[bool]()
+    let n = default_fields().len
+
+    for i in 0..field_names().len {
+        (mut ids).push(i)
+        (mut enabled).push(i < n)
+    }
+
+    Fields {
+        open: false,
+        moving: false,
+        cursor: 0,
+        order: ids,
+        enabled: enabled,
+        key: 8,
+        low: false,
+        task_unit: 0,
+        summary_unit: 1,
+        split: false,
+        command: false,
+        threads: false,
+        active: false,
+        pax: false,
+    }
+}
+
+fn field_list(f: Fields) -> List[str] {
+    let names = field_names()
+    var enabled = List[str]()
+
+    for id in f.order {
+        if f.enabled[id] {
+            (mut enabled).push(names[id])
+        }
+    }
+
+    enabled
+}
+
 fn field_names() -> List[str] {
     "PID USER PR NI VIRT RES SHR S %CPU %MEM TIME+ COMMAND PPID UID nTH TGID".words()
 }

@@ -1,0 +1,46 @@
+fn field_move(mut f: Fields, target: int) {
+    var pos = target
+    if pos < 0 {
+        pos = 0
+    }
+    
+    if pos >= f.order.len {
+        pos = f.order.len - 1
+    }
+    
+    while f.moving && f.cursor != pos {
+        let at = f.cursor
+        let next = if pos < at then at - 1 else at + 1
+        let id = f.order[at]
+        
+        f.order[at] = f.order[next]
+        f.order[next] = id
+        f.cursor = next
+    }
+
+    f.cursor = pos
+}
+
+fn field_key(mut f: Fields, key: int, height: int) {
+    let cursor = f.cursor
+    let id = f.order[cursor]
+
+    match key {
+        27 | 113 => { f.open = false; f.moving = false },
+        323 => { f.moving = true },
+        324 | 13 | 10 => { f.moving = false },
+        115 => { f.key = id },
+        32 | 100 => {
+            if !f.enabled[id] || field_list(f).len > 1 {
+                f.enabled[id] = !f.enabled[id]
+            }
+        },
+        321 => { field_move(mut f, cursor - 1) },
+        322 => { field_move(mut f, cursor + 1) },
+        328 => { field_move(mut f, 0) },
+        326 => { field_move(mut f, 15) },
+        309 => { field_move(mut f, cursor - height + 3) },
+        310 => { field_move(mut f, cursor + height - 3) },
+        _ => {},
+    }
+}
