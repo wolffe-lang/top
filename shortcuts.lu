@@ -1,0 +1,25 @@
+fn shortcut(mut ui: Ui, key: int) -> bool {
+    if ui.fields.pax && (key == 72 || key == 105) {
+        ui.note = "No task counters on this system"
+        return true
+    }
+    
+    match key {
+        102 => { ui.fields.open = true },
+        80 => { ui.fields.key = 8 },
+        77 => { ui.fields.key = 5 },
+        84 => { ui.fields.key = 10 },
+        78 => { ui.fields.key = 0 },
+        82 => { ui.fields.low = !ui.fields.low },
+        101 => { ui.fields.task_unit = (ui.fields.task_unit + 1) % 5 },
+        69 => { ui.fields.summary_unit = (ui.fields.summary_unit + 1) % 6 },
+        49 => { ui.fields.split = !ui.fields.split },
+        105 => { ui.fields.active = !ui.fields.active },
+        99 => { ui.fields.command = !ui.fields.command; ui.force = true },
+        72 => { ui.fields.threads = !ui.fields.threads; ui.force = true },
+        _ => { return false },
+    }
+
+    ui.offset = 0
+    true
+}

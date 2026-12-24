@@ -13,3 +13,13 @@ fn test_changing_delay() {
     assert(press(mut ui, 27, 24) && !ui.editing)
     assert(!press(mut ui, 113, 24))
 }
+
+fn test_shortcuts_choose_fields() {
+    var ui = start_ui(500)
+    assert(press(mut ui, 77, 24))
+    assert(ui.fields.key == 5 && !ui.force)
+    assert(press(mut ui, 82, 24))
+    assert(ui.fields.low)
+    assert(press(mut ui, 99, 24))
+    assert(ui.fields.command && ui.force)
+}

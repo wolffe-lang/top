@@ -15,7 +15,13 @@ fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) ->
     
     while true {
         region sample {
-            let data = sample_now(opts, accounts, pax, h.zone)?
+            let current = with_fields(opts, ui.fields)
+            if h.threads != current.pick.threads {
+                (mut h.tasks).reset()
+                h.threads = current.pick.threads
+            }
+            
+            let data = sample_now(current, accounts, pax, h.zone)?
             shown += 1
             
             if ui.force {

@@ -17,6 +17,8 @@ fn help_page(ui: Ui, width: int) -> Frame {
     (mut lines).push(clip(title, width))
     (mut lines).push(clip("Up Down PgUp PgDn Home End: scroll", width))
     (mut lines).push(clip("d or s: delay   Esc: cancel", width))
+    (mut lines).push(clip("f: fields   P M T N: sort   R: reverse", width))
+    (mut lines).push(clip("e E: units   c: command   H: threads   i: idle   1: CPUs", width))
     (mut lines).push(clip("Space: refresh   q: quit", width))
     (mut lines).push(clip("Press a key to return", width))
 

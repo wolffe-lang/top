@@ -77,9 +77,11 @@ fn press(mut ui: Ui, key: int, height: int) -> bool {
         return false
     }
     
-    if key == 102 {
-        ui.fields.open = true
-    } else if key == 12 {
+    if shortcut(mut ui, key) {
+        return true
+    }
+    
+    if key == 12 {
         ui.shown.width = 0
     } else if key == 104 || key == 63 {
         ui.help = true
