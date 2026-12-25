@@ -12,3 +12,16 @@ fn test_round_trip_the_order() {
     assert(restored.order[0] == 1 && !restored.enabled[0])
     assert(!decode_order(mut restored, "+PID +PID"))
 }
+
+fn test_reject_a_bad_settings_line() -> !int {
+    let text = encode(initial_fields(), 500)
+    var line = 1
+    let pref = decode_settings(text, mut line)?
+    assert(pref.delay_ms == 500)
+    assert(encode(pref.fields, pref.delay_ms) == text)
+    let _ = decode_settings(text.replace("units=01", "units=90"), mut line) else |_| {
+        assert(line == 5)
+        return 0
+    }
+    1
+}

@@ -47,3 +47,72 @@ fn decode_order(mut f: Fields, word: str) -> bool {
     field_list(f).len > 0
 }
 
+fn setting(mut pref: Preferences, n: int, line: str) -> bool {
+    if n == 0 {
+        return line == "wolf-top 1"
+    }
+    
+    let key = "version fields sort delay_ms units flags".words()[n]
+    let word = line.strip_prefix("{key}=") else |_| { return false }
+    if n == 1 {
+        return decode_order(mut pref.fields, word)
+    }
+    
+    if n == 2 {
+        let sort = sort_option(word) else |_| { return false }
+        pref.fields.key = field_number(sort.field) else |_| { return false }
+        pref.fields.low = sort.ascending
+        return true
+    }
+    
+    if n == 3 {
+        let ms = word.to_int() else |_| { return false }
+        if !digits(word) || ms > 86400000 {
+            return false
+        }
+        pref.delay_ms = ms
+        return true
+    }
+        if n == 4 {
+        if word.len != 2 || !digits(word) {
+            return false
+        }
+        pref.fields.task_unit = word.bytes()[0] as int - 48
+        pref.fields.summary_unit = word.bytes()[1] as int - 48
+        return pref.fields.task_unit < 5 && pref.fields.summary_unit < 6
+    }
+    
+    if word.len != 4 {
+        return false
+    }
+    
+    for b in word.bytes() {
+        if b as int != 48 && b as int != 49 {
+            return false
+        }
+    }
+    
+    pref.fields.split = word.bytes()[0] as int == 49
+    pref.fields.command = word.bytes()[1] as int == 49
+    pref.fields.threads = word.bytes()[2] as int == 49
+    pref.fields.active = word.bytes()[3] as int == 49
+
+    true
+}
+
+fn decode_settings(text: str, mut line: int) -> Preferences ! {invalid} {
+    let lines = text.lines()
+    var p = defaults()
+    for i in 0..6 {
+        line = i + 1
+        let s = lines.get(i) else |_| { return invalid }
+        if s.len > 512 || !setting(mut p, i, s) {
+            return invalid
+        }
+    }
+    if lines.len > 6 {
+        line = 7
+        return invalid
+    }
+    p
+}
