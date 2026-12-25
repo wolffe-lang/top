@@ -5,6 +5,7 @@ fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) ->
     var ui = start_ui(opts.delay_ms)
 
     setup(mut ui.fields, opts, pax)
+    ui.fields.blank = h.blank
     ui.secure = opts.secure
     
     var shown: int = 0
@@ -39,7 +40,7 @@ fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) ->
             
             due = next_due(due, data.at, ui.delay_ms)
             
-            let code = show_until(data, current, pax, h, mut ui, due, shown == opts.count)?
+            let code = show_until(data, current, h.blank, h, mut ui, due, shown == opts.count)?
             if code != -1 {
                 return code
             }

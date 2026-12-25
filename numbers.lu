@@ -26,9 +26,13 @@ fn numbers(fields: List[str]) -> Numbers ! {bad} {
 	let threads = field(fields, 17)?
 	let size = field(fields, 20)?
 
-	if parent < 0 || nice < -20 || nice > 19 || threads < 1 || size < 0 {
+	if parent < 0 || nice < -20 || nice > 19 || threads < 0 || size < 0 {
 		return bad
 	}
+
+	if threads == 0 && (fields.get(0) else "") != "Z" {
+        return bad
+    }
 
 	Numbers {
 		parent: parent,

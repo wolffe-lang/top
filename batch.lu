@@ -19,13 +19,13 @@ fn batch(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -
                 return 1
             }
             
-            let order = rank(rows, baseline(h), at - h.at, pax, opts)
+            let order = rank(rows, baseline(h), at - h.at, h.blank, opts)
 
             if shown > 0 {
                 print("")
             }
             
-            let page = frame(rows, order, h, cpu, opts.view, pax, facts(h.zone))
+            let page = frame(rows, order, h, cpu, opts.view, h.blank, facts(h.zone))
             for i in 0..page.lines.len {
                 if opts.view.limit > 0 && i >= opts.view.limit {
                     break

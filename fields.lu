@@ -13,6 +13,7 @@ struct Fields {
     threads: bool,
     active: bool,
     pax: bool,
+    blank: bool,
 }
 
 fn initial_fields() -> Fields {
@@ -40,6 +41,7 @@ fn initial_fields() -> Fields {
         threads: false,
         active: false,
         pax: false,
+        blank: false,
     }
 }
 

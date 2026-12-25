@@ -1,5 +1,5 @@
 fn shortcut(mut ui: Ui, key: int) -> bool {
-    if ui.fields.pax && (key == 72 || key == 105) {
+    if ui.fields.blank && (key == 72 || key == 105) {
         ui.note = "No task counters on this system"
         return true
     }

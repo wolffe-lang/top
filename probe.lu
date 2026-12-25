@@ -1,0 +1,7 @@
+use std.env
+
+fn counts_tasks(root: str) -> bool {
+    let me = "{env.pid()}"
+    let _ = read_task("{root}/{me}/task/{me}", me) else |_| { return false }
+    true
+}
