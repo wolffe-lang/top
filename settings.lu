@@ -1,0 +1,49 @@
+struct Preferences {
+    fields: Fields,
+    delay_ms: int,
+}
+
+fn defaults() -> Preferences {
+    Preferences { fields: initial_fields(), delay_ms: 3000 }
+}
+
+fn bit(on: bool) -> str {
+    if on then "1" else "0"
+}
+
+fn encode(f: Fields, delay_ms: int) -> str {
+    let names = field_names()
+    var order = ""
+    for id in f.order {
+        let mark = if f.enabled[id] then "+" else "-"
+        order += " {mark}{names[id]}"
+    }
+    let sign = if f.low then "-" else "+"
+    let head = "wolf-top 1\nfields={order}\nsort={sign}{names[f.key]}\n"
+    let flags = bit(f.split) + bit(f.command) + bit(f.threads) + bit(f.active)
+    "{head}delay_ms={delay_ms}\nunits={f.task_unit}{f.summary_unit}\nflags={flags}\n"
+}
+
+fn decode_order(mut f: Fields, word: str) -> bool {
+    let parts = word.words()
+    if parts.len != f.order.len {
+        return false
+    }
+    var seen = Map[int, bool]()
+    for i in 0..parts.len {
+        let token = parts[i]
+        let on = token.starts_with("+")
+        if !on && !token.starts_with("-") {
+            return false
+        }
+        let id = field_number(token[1..]) else |_| { return false }
+        if seen[id] else false {
+            return false
+        }
+        seen[id] = true
+        f.order[i] = id
+        f.enabled[id] = on
+    }
+    field_list(f).len > 0
+}
+

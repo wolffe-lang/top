@@ -1,0 +1,14 @@
+//! member: false
+
+fn test_round_trip_the_order() {
+    var f = initial_fields()
+    field_key(mut f, 323, 24)
+    field_key(mut f, 322, 24)
+    field_key(mut f, 13, 24)
+    field_key(mut f, 32, 24)
+    let line = encode(f, 500).lines()[1]
+    var restored = initial_fields()
+    assert(decode_order(mut restored, line[7..]))
+    assert(restored.order[0] == 1 && !restored.enabled[0])
+    assert(!decode_order(mut restored, "+PID +PID"))
+}
