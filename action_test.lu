@@ -1,0 +1,20 @@
+//! member: false
+
+fn test_no_is_the_default() {
+    var ui = start_ui(500)
+    ui.action.phase = 3
+    assert(action_key(mut ui, 13))
+    assert(ui.action.phase == 0 && ui.note == "Cancelled")
+    ui.action.phase = 3
+    assert(action_key(mut ui, 121))
+    assert(ui.action.phase == 4)
+}
+
+fn test_reserved_targets() {
+    var ui = start_ui(500)
+    ui.query.mode = 107
+    for word in ["", "0", "1", "-1", "2147483648"] {
+        request_action(mut ui, word)
+        assert(ui.action.phase == 0)
+    }
+}

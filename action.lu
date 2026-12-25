@@ -1,0 +1,83 @@
+use std.bytes
+use std.env
+use std.signal
+
+struct Action {
+    phase: int,
+    pid: int,
+    born: int,
+    number: int,
+    name: List[byte],
+}
+
+fn no_action() -> Action {
+    Action { phase: 0, pid: 0, born: 0, number: 0, name: [] }
+}
+
+fn cancel(mut ui: Ui) {
+    ui.action.phase = 0
+    ui.editing = false
+    ui.note = "Cancelled"
+}
+
+fn action_key(mut ui: Ui, key: int) -> bool {
+    if ui.action.phase == 3 {
+        if key == 121 {
+            ui.action.phase = 4
+        } else {
+            cancel(mut ui)
+        }
+        return true
+    }
+    if ui.action.phase != 0 {
+        return true
+    }
+    if key != 107 {
+        return false
+    }
+    ui.query.mode = key
+    ui.editing = true
+    (mut ui.draft).reset()
+    true
+}
+
+fn request_action(mut ui: Ui, word: str) {
+    if ui.query.mode == 107 {
+        let id = word.to_int() else 0
+        if !is_pid(word) || id <= 1 || id > 2147483647 || id == env.pid() {
+            ui.note = "Choose another PID"
+            return
+        }
+        ui.action.pid = id
+        ui.action.phase = 1
+    } else {
+        let name = if word == "" then "TERM" else word
+        let number = signal_id(name) else |_| {
+            ui.note = "Unknown signal"
+            return
+        }
+        if number == 0 {
+            cancel(mut ui)
+            return
+        }
+        ui.action.number = number
+        ui.action.phase = 3
+    }
+    ui.editing = false
+}
+
+fn confirmation(a: Action) -> str {
+    let name = bytes.to_str(a.name) else "?"
+    "Send {a.number} to {a.pid} {clip(name, 16)}? [y/N]"
+}
+
+fn deliver(pid: int, number: int) -> str {
+    signal.send(pid, signal.host(number)) else |e| match e {
+        denied => { return "Permission denied" },
+        not_found => { return "Process gone" },
+        invalid => { return "Invalid request" },
+        unsupported => { return "Signal unavailable" },
+        io => { return "Signal failed" },
+    }
+    "Signal sent"
+}
