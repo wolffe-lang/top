@@ -38,7 +38,7 @@ fn start_ui(ms: int) -> Ui {
 
 fn edit_prompt(mut ui: Ui, key: int) {
     if key == 27 {
-        ui.editing = false
+        cancel(mut ui)
     } else if key == 8 || key == 127 {
         let _ = (mut ui.draft).pop() else 0 as byte
     } else if key == 21 {
@@ -46,6 +46,11 @@ fn edit_prompt(mut ui: Ui, key: int) {
     } else if key == 13 || key == 10 {
         let word = bytes.to_str(ui.draft) else ""
 
+        if ui.query.mode == 107 || ui.query.mode == 1001 {
+            request_action(mut ui, word)
+            return
+        }
+        
         if ui.query.mode != 0 {
             submit_query(mut ui, word)
             return
@@ -87,17 +92,21 @@ fn press(mut ui: Ui, key: int, height: int) -> bool {
         return true
     }
 
+    if ui.secure && (key == 107 || key == 114 || key == 100 || key == 115) {
+        ui.note = "Restricted mode"
+        return true
+    }
+    
+    if action_key(mut ui, key) {
+        return true
+    }
+
     if query_key(mut ui, key) {
     	return true
     }
     
     if key == 113 {
         return false
-    }
-
-    if ui.secure && (key == 107 || key == 114 || key == 100 || key == 115) {
-        ui.note = "Restricted mode"
-        return true
     }
     
     if shortcut(mut ui, key) {

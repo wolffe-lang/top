@@ -1,0 +1,64 @@
+fn find_target(data: Sample, order: List[Rank], page: Frame, view: View, ui: Ui) -> int ! {gone} {
+    let tab = layout(view.width, view.fields)
+    let checks = read_rules(ui.query)
+    for i in 0..order.len {
+        let rank_row = order[i].index
+        if order[i].pid != ui.action.pid {
+            continue
+        }
+        if data.rows[rank_row].leader != data.rows[rank_row].task.pid {
+            return gone
+        }
+        if passes(tab, page.lines[page.heading + 1 + i], checks) {
+            return rank_row
+        }
+    }
+    return gone
+}
+
+fn handle_action(mut ui: Ui, data: Sample, order: List[Rank], page: Frame, view: View) {
+    let phase = ui.action.phase
+    if phase != 1 && phase != 4 {
+        return
+    }
+    
+    ui.action.phase = 0
+    if ui.secure {
+        ui.note = "Restricted mode"
+        return
+    }
+    
+    let index = find_target(data, order, page, view, ui) else |_| {
+        ui.note = "No matching process"
+        return
+    }
+    
+    let pid = "{ui.action.pid}"
+    let check = read_task("/proc/{pid}", pid) else |_| {
+        ui.note = "Process gone"
+        return
+    }
+    
+    if !same_process(check, data.rows[index].task) {
+        ui.note = "Process changed"
+        return
+    }
+    
+    if phase == 1 {
+        ui.action.born = check.born
+        (mut ui.action.name).reset()
+        append_text(mut ui.action.name, check.name)
+        ui.query.mode = 1001
+        ui.editing = true
+        (mut ui.draft).reset()
+        return
+    }
+    
+    if ui.action.born != check.born {
+        ui.note = "Process replaced"
+        return
+    }
+    
+    ui.note = deliver(ui.action.pid, ui.action.number)
+    ui.force = true
+}

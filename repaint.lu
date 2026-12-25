@@ -21,7 +21,9 @@ fn show_until(
             view.width = width
             
             let page = frame(data.rows, order, h, data.cpu, view, pax, data.facts)
-            
+
+            handle_action(mut ui, data, order, page, view)
+          
             let found = if ui.tree {
                 let plan = layout(width, view.fields)
                 let tree = forest(page, plan, data.rows, order, ui.query)
