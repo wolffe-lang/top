@@ -1,6 +1,8 @@
 struct View {
     width: int,
     limit: int,
+    cpu_page: int,
+    cpu_room: int,
     split: bool,
     task_unit: int,
     summary_unit: int,
@@ -11,6 +13,8 @@ fn initial_view() -> View {
     View {
         width: 0,
         limit: 0,
+        cpu_page: 0,
+        cpu_room: 0,
         split: false,
         task_unit: 0,
         summary_unit: 1,

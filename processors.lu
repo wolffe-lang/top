@@ -58,3 +58,14 @@ fn cpu_lines(old: List[int], now: List[int], split: bool) -> List[str] {
 
     lines
 }
+
+fn cpu_range(count: int, room: int, page: int) -> (int, int, str) {
+    if room <= 0 || count <= room {
+        return (0, count, "")
+    }
+    let pages = (count + room - 1) / room
+    let part = page % pages
+    let first = part * room
+    let end = if first + room > count then count else first + room
+    (first, end, "CPUs {part + 1}/{pages} , .  ")
+}

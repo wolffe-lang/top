@@ -8,3 +8,14 @@ fn test_a_new_cpu_needs_a_baseline() {
     assert(lines[1].contains("50.0 us"))
     assert(cpu_lines(a, b, false).len == 1)
 }
+
+fn test_every_cpu_has_a_page() {
+    let (first, end, label) = cpu_range(20, 17, 1)
+    assert(first == 17 && end == 20 && label.contains("2/2"))
+    let (begin, limit, plain) = cpu_range(20, 0, 0)
+    assert(begin == 0 && limit == 20 && plain == "")
+    var ui = start_ui(3000)
+    assert(shortcut(mut ui, 49))
+    assert(shortcut(mut ui, 46) && ui.cpu_page == 1)
+    assert(shortcut(mut ui, 44) && ui.cpu_page == 0)
+}

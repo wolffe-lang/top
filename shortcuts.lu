@@ -21,7 +21,21 @@ fn shortcut(mut ui: Ui, key: int) -> bool {
         82 => { ui.fields.low = !ui.fields.low },
         101 => { ui.fields.task_unit = (ui.fields.task_unit + 1) % 5 },
         69 => { ui.fields.summary_unit = (ui.fields.summary_unit + 1) % 6 },
-        49 => { ui.fields.split = !ui.fields.split },
+        49 => {
+            ui.fields.split = !ui.fields.split
+            ui.cpu_page = 0
+        },
+        44 | 46 => {
+            if !ui.fields.split {
+                return false
+            }
+            if key == 46 {
+                ui.cpu_page += 1
+            } else if ui.cpu_page > 0 {
+                ui.cpu_page -= 1
+            }
+            return true
+        },
         105 => { ui.fields.active = !ui.fields.active },
         99 => { ui.fields.command = !ui.fields.command; ui.force = true },
         72 => { ui.fields.threads = !ui.fields.threads; ui.force = true },

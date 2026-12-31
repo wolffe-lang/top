@@ -12,13 +12,16 @@ fn summary(
     pax: bool,
 ) -> List[str] {
 	var lines = List[str]()
-    (mut lines).push("top - {host.now} up {host.up},  ? users,  load average: {host.avg}")
+    let cpus = cpu_lines(h.cpu, current, v.split)
+    let (first, end, label) = cpu_range(cpus.len, v.cpu_room, v.cpu_page)
+    let title = "top - {host.now} up {host.up},  ? users,  load average: {host.avg}"
+    (mut lines).push(label + title)
 
     let note = if pax then " (partial)" else ""
     (mut lines).push("{task_counts(rows, h.threads)}{note}")
 
-    for line in cpu_lines(h.cpu, current, v.split) {
-        (mut lines).push(line)
+    for i in first..end {
+        (mut lines).push(cpus[i])
     }
 
     for line in memory_lines(host.memory, v.summary_unit) {

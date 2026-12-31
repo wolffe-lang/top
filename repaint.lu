@@ -25,6 +25,9 @@ fn show_until(
             var view = copy chosen.view
 
             view.width = table_width(ui.extra.on, width)
+            let rows = if ui.extra.on then panel_height(height, width) else height
+            view.cpu_room = if rows > 7 then rows - 7 else 1
+            view.cpu_page = ui.cpu_page
             
             let page = frame(data.rows, order, h, data.cpu, view, pax, data.facts)
 
