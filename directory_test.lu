@@ -1,5 +1,7 @@
 //! member: false
 
+use std.fs
+
 fn filled(dir: str, count: int) -> bool {
     if !made(dir) {
         return false
@@ -22,6 +24,8 @@ fn listed(dir: str) -> int {
 
 fn test_list_past_the_old_bounds() {
     // the number is the point: more than the 65,536 the listing once stopped at
+    let short = no_room_for(70001)
+    assert(short == "", short)
     let dir = scratch("many")
     let held = if filled(dir, 70000) then listed(dir) else -1
     discard(dir)
@@ -45,8 +49,21 @@ fn windows_of_many(dir: str) -> bool {
 }
 
 fn test_hold_only_the_entries_asked_for() {
+    let short = no_room_for(5001)
+    assert(short == "", short)
     let dir = scratch("window")
     let held = filled(dir, 5000) && windows_of_many(dir)
     discard(dir)
     assert(held)
+}
+
+fn test_count_the_files_there_is_room_for() {
+    // the answered words, then block and file counts: 16,384 files, 16,000 free
+    let small = fs.file_system([4095, 4096, 4096, 100, 90, 90, 16384, 16000, 255, 0, 0, 0])
+    assert(shortfall(70001, small) == "not run: needs 70001 files; TMPDIR has room for 16000")
+    assert(shortfall(5001, small) == "")
+    assert(shortfall(16000, small) == "")
+    // a file system that gives no count of files is tried
+    let silent = fs.file_system([63, 4096, 4096, 100, 90, 90])
+    assert(shortfall(70001, silent) == "")
 }

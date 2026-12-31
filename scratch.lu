@@ -11,9 +11,7 @@ fn scratch(name: str) -> str {
 fn failed(what: str, path: str) {
     let number = os_error()
     print("{what} {path}: errno {number} {os_error_text(number)}")
-    // the file system the path is on
-    let tmp = env.get("TMPDIR") else "/tmp"
-    let at = if path.starts_with(".") then "." else tmp
+    let at = env.get("TMPDIR") else "/tmp"
     let s = fs.statfs(at) else return
     let files = "{s.free_files} of {s.files} files free"
     print("{at}: {files}, {s.available} of {s.blocks} blocks of {s.fragment_size} free")
@@ -42,4 +40,20 @@ fn discard(path: str) {
     } else {
         fs.remove(path) else |_| { failed("remove", path) }
     }
+}
+
+// Why a tree of `need` files cannot be made where this answer was given, or ""
+// when it can, or when the file system gives no count of files.
+fn shortfall(need: int, s: fs.FileSystem) -> str {
+    let counted = fs.has_answer(s, 6) && fs.has_answer(s, 7) && s.files > 0
+    if !counted || s.free_files >= need {
+        return ""
+    }
+    "not run: needs {need} files; TMPDIR has room for {s.free_files}"
+}
+
+// asked before a single file is made
+fn no_room_for(need: int) -> str {
+    let s = fs.statfs(env.get("TMPDIR") else "/tmp") else return ""
+    shortfall(need, s)
 }
