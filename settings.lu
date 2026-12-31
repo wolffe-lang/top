@@ -1,10 +1,11 @@
 struct Preferences {
     fields: Fields,
+    views: Views,
     delay_ms: int,
 }
 
 fn defaults() -> Preferences {
-    Preferences { fields: initial_fields(), delay_ms: 3000 }
+    Preferences { fields: initial_fields(), views: no_views(), delay_ms: 3000 }
 }
 
 fn bit(on: bool) -> str {
@@ -110,9 +111,13 @@ fn decode_settings(text: str, mut line: int) -> Preferences ! {invalid} {
             return invalid
         }
     }
-    if lines.len > 6 {
-        line = 7
-        return invalid
+    for i in 6..lines.len {
+        line = i + 1
+        if !restore_view(lines[i], mut p.views) {
+            return invalid
+        }
     }
+    (mut p.views.active).reset()
+    p.views.current = -1
     p
 }

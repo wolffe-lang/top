@@ -30,3 +30,14 @@ fn test_only_the_seventh_rule_fails() {
     typed_answer(mut ui, "")
     assert(ui.views.active.len == 0)
 }
+
+fn test_reopen_without_applying() -> !int {
+    var v = no_views()
+    append_text(mut v.active, "RES>1GiB\n")
+    assert(remember_view(mut v, "large"))
+    let text = encode(initial_fields(), 500) + bytes.to_str(v.saved)?
+    var line = 1
+    let p = decode_settings(text, mut line)?
+    assert(p.views.active.len == 0 && p.views.saved.len > 0)
+    0
+}

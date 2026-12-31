@@ -11,6 +11,7 @@ struct Options {
     sort: Sort,
     view: View,
     saved: Fields,
+    views: Views,
 }
 
 fn digits(s: str) -> bool {
@@ -159,5 +160,6 @@ fn configured(args: List[str], pref: Preferences) -> Options ! {usage} {
 		sort: order,
 		view: view,
         saved: copy pref.fields,
+        views: copy pref.views,
 	}
 }
