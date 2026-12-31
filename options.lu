@@ -53,7 +53,13 @@ fn options(args: List[str]) -> Options ! {usage} {
 }
 
 fn configured(words: List[str], pref: Preferences) -> Options ! {usage} {
-    let args = normalize(words)?
+    var at = 0
+    parse_options(words, pref, mut at)?
+}
+
+fn parse_options(words: List[str], pref: Preferences, mut at: int) -> Options ! {usage} {
+    var positions = List[int]()
+    let args = expand(words, mut positions, mut at)?
     var n = 0, ms = pref.delay_ms, batch = false, i = 0
     var extended = false
     var secure = false, given = false
@@ -71,14 +77,21 @@ fn configured(words: List[str], pref: Preferences) -> Options ! {usage} {
     var order = Sort { field: key, ascending: pref.fields.low }
     
     while i < args.len {
+        at = positions[i]
         let arg = args[i]
         i += 1
         if arg == "--extended" {
+            if batch {
+                return usage
+            }
             extended = true
             continue
         }
         
         if arg == "-b" {
+            if extended {
+                return usage
+            }
             batch = true
             continue
         }
@@ -145,9 +158,6 @@ fn configured(words: List[str], pref: Preferences) -> Options ! {usage} {
         } else {
             return usage
         }
-    }
-    if batch && extended {
-        return usage
     }
 
     Options {

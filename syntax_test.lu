@@ -38,3 +38,18 @@ fn test_clustered_values_reach_the_parser() -> !int {
     assert(invalid_options(["--batch", "--iterations=0"]))
     0
 }
+
+fn error_word(words: List[str]) -> str {
+    var at = 0
+    let _ = parse_options(words, defaults(), mut at) else |_| { return bad_option(words, at) }
+    ""
+}
+
+fn test_name_the_original_word() {
+    assert(error_word(["-b@n1"]).contains("'-b@n1'"))
+    assert(error_word(["-bH", "--iterations=0", "-c"]).contains("'--iterations=0'"))
+    assert(error_word(["-bH", "-n", "0"]).contains("argument 2 '-n'"))
+    assert(error_word(["-b", "-n"]).contains("argument 2 '-n'"))
+    assert(error_word(["-b", "--extended", "-c"]).contains("'--extended'"))
+    assert(!error_word(["-\x1b"]).contains("\x1b"))
+}

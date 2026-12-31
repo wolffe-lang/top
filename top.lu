@@ -23,8 +23,9 @@ fn main() -> int {
         base.fields.key = -1
         base
     }
-    var opts = configured(args, pref) else |_| {
-        eprint("top: invalid option or argument; try top --help")
+    var at = 0
+    var opts = parse_options(args, pref, mut at) else |_| {
+        eprint(bad_option(args, at))
 
         return 1
     }
@@ -37,7 +38,7 @@ fn main() -> int {
     let accounts = users.users(fs.read_text("/etc/passwd") else "")
 
     resolve_user(mut opts.pick, accounts) else |_| {
-        eprint("top: unknown user")
+        eprint("top: unknown user for -u or -U")
         return 1
     }
     
