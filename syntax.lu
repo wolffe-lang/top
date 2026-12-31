@@ -1,0 +1,86 @@
+fn short_name(key: str) -> str ! {usage} {
+    match key {
+        "--batch" => "-b",
+        "--cmdline-toggle" => "-c",
+        "--delay" => "-d",
+        "--scale-summary-mem" => "-E",
+        "--scale-task-mem" => "-e",
+        "--threads-show" => "-H",
+        "--idle-toggle" => "-i",
+        "--iterations" => "-n",
+        "--sort-override" => "-o",
+        "--pid" => "-p",
+        "--secure-mode" => "-s",
+        "--filter-any-user" => "-U",
+        "--filter-only-euser" => "-u",
+        "--width" => "-w",
+        "--single-cpu-toggle" => "-1",
+        "--extended" => "--extended",
+        _ => { return usage },
+    }
+}
+
+fn argument_kind(key: str) -> int {
+    match key {
+        "-b" | "-c" | "-H" | "-i" | "-s" | "-1" | "--extended" => 0,
+        "-d" | "-E" | "-e" | "-n" | "-o" | "-p" | "-U" | "-u" => 1,
+        "-w" => 2,
+        _ => -1,
+    }
+}
+
+fn attached(mut out: List[str], key: str, suffix: str) -> bool ! {usage} {
+    let kind = argument_kind(key)
+    if kind < 0 || kind == 0 && suffix.len > 0 {
+        return usage
+    }
+    (mut out).push(key)
+    if suffix.len == 0 {
+        return kind == 1
+    }
+    let value = suffix.strip_prefix("=") else suffix
+    if value.len == 0 || kind == 2 && !digits(value) {
+        return usage
+    }
+    (mut out).push(value)
+    false
+}
+
+fn expand_word(mut out: List[str], word: str) -> bool ! {usage} {
+    if word.starts_with("--") {
+        let end = word.find("=") else word.len
+        let key = short_name(word[..end])?
+        return attached(mut out, key, word[end..])?
+    }
+    if !word.starts_with("-") || word.len < 2 {
+        return usage
+    }
+    for i in 1..word.len {
+        if word.bytes()[i] as int > 127 {
+            return usage
+        }
+        let key = "-{word[i..i + 1]}"
+        if argument_kind(key) != 0 {
+            return attached(mut out, key, word[i + 1..])?
+        }
+        (mut out).push(key)
+    }
+    false
+}
+
+fn normalize(args: List[str]) -> List[str] ! {usage} {
+    var out = List[str]()
+    var need = false
+    for word in args {
+        if need || digits(word) && (out.last() else "") == "-w" {
+            (mut out).push(word)
+            need = false
+        } else {
+            need = expand_word(mut out, word)?
+        }
+    }
+    if need {
+        return usage
+    }
+    out
+}

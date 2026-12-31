@@ -1,0 +1,25 @@
+//! member: false
+
+fn test_short_and_long_spelling() -> !int {
+    let a = normalize(["-bHn2", "-d=.5", "-o", "-PID"])?
+    let b = normalize(["--batch", "--threads-show", "--iterations=2", "-d", ".5", "-o-PID"])?
+    assert(a.len == 8 && b.len == a.len)
+    for i in 0..a.len {
+        assert(a[i] == b[i])
+    }
+    assert(a[7] == "-PID")
+    0
+}
+
+fn syntax_error(args: List[str]) -> bool {
+    let _ = normalize(args) else |_| { return true }
+    false
+}
+
+fn test_a_bad_middle_letter() {
+    assert(syntax_error(["-b@n1"]))
+    assert(syntax_error(["-bHn"]))
+    assert(syntax_error(["--batch=1"]))
+    assert(syntax_error(["--iterations="]))
+    assert(syntax_error(["--wid=80"]))
+}
