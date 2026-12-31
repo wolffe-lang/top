@@ -24,3 +24,41 @@ fn test_review_skips_one_then_cancels_everything() {
     assert(action_key(mut ui, 13))
     assert(ui.action.phase == 0 && !ui.review.pending)
 }
+
+fn fake_result(pid: int, number: int) -> Receipt {
+    assert(number == 15)
+    if pid == 2000000000 {
+        return Receipt.Denied
+    }
+    assert(pid == 2000000002)
+    Receipt.Sent
+}
+
+fn test_each_result_has_an_identity() {
+    var ui = start_ui(500)
+    for i in 0..3 {
+        assert(tag(mut ui.extra.tags, 2000000000 + i, 75))
+    }
+    enqueue(mut ui.review, ui.extra, false)
+    inspect_next(mut ui)
+    for i in 0..3 {
+        assert(ui.action.phase == 5 && ui.action.pid == 2000000000 + i)
+        if i == 1 {
+            outcome(mut ui, Receipt.Gone)
+        } else {
+            ui.action.number = 15
+            ui.action.phase = 3
+            assert(action_key(mut ui, 121))
+            let result = confirmed(ui.action, 75, fake_result)
+            outcome(mut ui, result)
+        }
+        let expected = ["Permission denied", "Process gone", "Signal sent"]
+        assert(message(ui).contains("{2000000000 + i}: {expected[i]}"))
+        if i < 2 {
+            assert(ui.action.phase == 6)
+            assert(action_key(mut ui, 13))
+        }
+    }
+    assert(message(ui).contains("Sent 1, skipped 0, failed 2"))
+    assert(ui.action.phase == 0 && !ui.review.pending)
+}

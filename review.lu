@@ -9,10 +9,24 @@ struct Review {
     pending: bool,
     sent: int,
     skipped: int,
+    failed: int,
+    last_pid: int,
+    result: str,
 }
 
 fn no_review() -> Review {
-    Review { queue: [], at: 0, number: 0, toggle: false, pending: false, sent: 0, skipped: 0 }
+    Review {
+        queue: [],
+        at: 0,
+        number: 0,
+        toggle: false,
+        pending: false,
+        sent: 0,
+        skipped: 0,
+        failed: 0,
+        last_pid: 0,
+        result: "",
+    }
 }
 
 fn enqueue(mut r: Review, e: Extra, toggle: bool) {
@@ -22,6 +36,9 @@ fn enqueue(mut r: Review, e: Extra, toggle: bool) {
     r.pending = false
     r.sent = 0
     r.skipped = 0
+    r.failed = 0
+    r.last_pid = 0
+    r.result = ""
     if toggle || e.tags.len == 0 {
         (mut r.queue).push(Identity { pid: e.focus.pid, born: e.focus.born })
     } else {
@@ -93,4 +110,31 @@ fn propose(mut ui: Ui, t: Task) {
     append_text(mut ui.action.name, t.name)
     ui.action.number = n
     ui.action.phase = 3
+}
+
+fn outcome(mut ui: Ui, reply: Receipt) {
+    let text = result_text(reply)
+    ui.action.phase = 0
+    if !ui.review.pending {
+        ui.note = text
+        return
+    }
+    ui.review.pending = false
+    ui.review.result = text
+    ui.review.last_pid = ui.action.pid
+    if text == "Signal sent" {
+        ui.review.sent += 1
+    } else {
+        ui.review.failed += 1
+    }
+    ui.review.at += 1
+    if ui.review.at == ui.review.queue.len {
+        ui.note = "Review done"
+    } else {
+        ui.action.phase = 6
+    }
+}
+
+fn last_result(r: Review) -> str {
+    if r.last_pid == 0 then "" else "{r.last_pid}: {r.result}. "
 }

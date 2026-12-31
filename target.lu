@@ -21,32 +21,31 @@ fn handle_action(mut ui: Ui, data: Sample, order: List[Rank], page: Frame, view:
     if phase != 1 && phase != 4 && phase != 5 {
         return
     }
-    let reviewing = ui.review.pending
-    ui.review.pending = false
     
-    ui.action.phase = 0
     if ui.secure {
+        cancel(mut ui)
         ui.note = "Restricted mode"
         return
     }
     
     let index = find_target(data, order, page, view, ui) else |_| {
-        ui.note = "No matching process"
+        outcome(mut ui, Receipt.Missing)
         return
     }
     
     let pid = "{ui.action.pid}"
     let check = read_task("/proc/{pid}", pid) else |e| match e {
-        capped => { ui.note = "Process stat capped"; return },
-        bad => { ui.note = "Process gone"; return },
+        capped => { outcome(mut ui, Receipt.Capped); return },
+        bad => { outcome(mut ui, Receipt.Gone); return },
     }
     
     if !same_process(check, data.rows[index].task) {
-        ui.note = "Process changed"
+        outcome(mut ui, Receipt.Changed)
         return
     }
     
     if phase == 1 {
+        ui.action.phase = 0
         ui.action.born = check.born
         (mut ui.action.name).reset()
         append_text(mut ui.action.name, check.name)
@@ -57,7 +56,7 @@ fn handle_action(mut ui: Ui, data: Sample, order: List[Rank], page: Frame, view:
     }
     
     if ui.action.born != check.born {
-        ui.note = "Process replaced"
+        outcome(mut ui, Receipt.Replaced)
         return
     }
     if phase == 5 {
@@ -66,13 +65,7 @@ fn handle_action(mut ui: Ui, data: Sample, order: List[Rank], page: Frame, view:
         return
     }
     
-    ui.action.phase = phase
-    ui.note = result_text(confirmed(ui.action, check.born, deliver))
-    ui.action.phase = 0
-    if reviewing && ui.note == "Signal sent" {
-        ui.review.sent += 1
-        ui.review.at += 1
-        inspect_next(mut ui)
-    }
+    let result = confirmed(ui.action, check.born, deliver)
+    outcome(mut ui, result)
     ui.force = true
 }

@@ -4,8 +4,12 @@ fn message(ui: Ui) -> str {
     if ui.action.phase == 3 {
         return confirmation(ui.action)
     }
+    if ui.action.phase == 6 {
+        return "{last_result(ui.review)}Enter: next, Esc: cancel"
+    }
     if ui.note == "Review done" {
-        return "Sent {ui.review.sent}, skipped {ui.review.skipped}"
+        let counts = "Sent {ui.review.sent}, skipped {ui.review.skipped}"
+        return "{last_result(ui.review)}{counts}, failed {ui.review.failed}"
     }
 
     if ui.editing {

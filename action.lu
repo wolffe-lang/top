@@ -22,6 +22,14 @@ fn cancel(mut ui: Ui) {
 }
 
 fn action_key(mut ui: Ui, key: int) -> bool {
+    if ui.action.phase == 6 {
+        if key == 13 || key == 10 {
+            inspect_next(mut ui)
+        } else {
+            cancel(mut ui)
+        }
+        return true
+    }
     if ui.action.phase == 3 {
         if key == 121 {
             ui.action.phase = 4
