@@ -28,10 +28,7 @@ fn identified(dir: str, pid: str, mut seen: Coverage) -> Task ! {bad} {
 }
 
 fn scan(accounts: List[users.User], pick: Pick, mut seen: Coverage) -> List[Row] ! {unavailable} {
-    let entries = numeric_entries("/proc", 65536) else |_| { return unavailable }
-    if entries.capped {
-        seen.capped += 1
-    }
+    let entries = numeric_entries("/proc") else |_| { return unavailable }
     var rows = List[Row]()
     var tried = 0
     let chosen = pid_set(pick.pids)
@@ -48,14 +45,11 @@ fn scan(accounts: List[users.User], pick: Pick, mut seen: Coverage) -> List[Row]
         }
 
         let dir = "/proc/{pid}/task"
-        let members = numeric_entries(dir, 65536) else |_| {
+        let members = numeric_entries(dir) else |_| {
             seen.groups += 1
             continue
         }
 
-        if members.capped {
-            seen.capped += 1
-        }
         for tid in members.names {
             if is_pid(tid) {
                 tried += 1

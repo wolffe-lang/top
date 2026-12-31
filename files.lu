@@ -1,13 +1,12 @@
-fn file_title(total: int, hidden: int, capped: bool) -> str {
-    let cap = if capped then "+ capped" else ""
+fn file_title(total: int, hidden: int) -> str {
     let rest = if hidden > 0 then " ({hidden} hidden)" else ""
-    "Files {total}{cap}{rest}"
+    "Files {total}{rest}"
 }
 
-fn fit_files(labels: List[str], total: int, capped: bool, width: int, rows: int) -> List[str] {
+fn fit_files(labels: List[str], total: int, width: int, rows: int) -> List[str] {
     var hidden = 0
     while true {
-        var lines = [file_title(total, hidden, capped)]
+        var lines = [file_title(total, hidden)]
         var used = 0
         for label in labels {
             let i = lines.len - 1
@@ -31,7 +30,7 @@ fn fit_files(labels: List[str], total: int, capped: bool, width: int, rows: int)
 
 fn open_files(dir: str, width: int, rows: int) -> List[str] {
     let path = "{dir}/fd"
-    let files = numeric_entries(path, 4096) else |e| match e {
+    let files = numeric_entries(path) else |e| match e {
         denied => { return ["Files denied"] },
         unavailable => { return ["Files unavailable"] },
     }
@@ -43,16 +42,16 @@ fn open_files(dir: str, width: int, rows: int) -> List[str] {
             break
         }
     }
-    fit_files(labels, files.names.len, files.capped, width, rows)
+    fit_files(labels, files.names.len, width, rows)
 }
 
 fn feed_files(mut p: Page, dir: str) {
     let path = "{dir}/fd"
-    let files = numeric_entries(path, 4096) else |e| match e {
+    let files = numeric_entries(path) else |e| match e {
         denied => { feed(mut p, "Files denied"); return },
         unavailable => { feed(mut p, "Files unavailable"); return },
     }
-    feed(mut p, file_title(files.names.len, 0, files.capped))
+    feed(mut p, file_title(files.names.len, 0))
     for id in files.names {
         if full(p) {
             break

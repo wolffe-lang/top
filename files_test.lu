@@ -2,11 +2,11 @@
 
 fn test_only_count_descriptors_that_fit() {
     let labels = ["0:in", "1:out", "2:err", "3:db"]
-    let small = fit_files(labels, 4, false, 28, 1)
+    let small = fit_files(labels, 4, 28, 1)
     assert(small[0] == "Files 4 (3 hidden) 0:in")
-    let wide = fit_files(labels, 4, false, 23, 2)
+    let wide = fit_files(labels, 4, 23, 2)
     assert(wide[0] == "Files 4 0:in 1:out")
     assert(wide[1] == "2:err 3:db")
-    assert(fit_files(labels, 4, false, 30, 1)[0] == "Files 4 0:in 1:out 2:err 3:db")
-    assert(file_title(4096, 4080, true).contains("4096+ capped"))
+    assert(fit_files(labels, 4, 30, 1)[0] == "Files 4 0:in 1:out 2:err 3:db")
+    assert(file_title(200000, 199980) == "Files 200000 (199980 hidden)")
 }

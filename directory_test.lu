@@ -1,8 +1,16 @@
 //! member: false
 
-fn test_cursor_is_not_an_unbounded_listing() -> !int {
-    let few = numeric_entries(".", 1)?
-    let all = numeric_entries(".", 1024)?
-    assert(few.capped && !all.capped)
+use std.env
+use std.fs
+
+fn test_list_past_the_old_bounds() -> !int {
+    let dir = "{env.get("TMPDIR") else "/tmp"}/top-many-{env.pid()}"
+    fs.create_dir_all(dir)?
+    for i in 0..70000 {
+        fs.write_text("{dir}/{i}", "")?
+    }
+    let all = numeric_entries(dir)
+    fs.remove_dir_all(dir)?
+    assert((all?).names.len == 70000)
     0
 }
