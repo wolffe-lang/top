@@ -95,19 +95,35 @@ fn full_details(t: Task, user: str, width: int, rows: int, page: int, sub: int) 
         let (part, at) = paged(head, wide, high, page)
         return (part, at, 0)
     }
+    let per = if high > 1 then high - 1 else 1
+    let (lines, found, chosen) = file_page(dir, page - heads - 1, sub, per, wide, high)
+    if found < 0 {
+        // nothing further back: the end of the head
+        return full_details(t, user, width, rows, heads, -1)
+    }
+    (lines, heads + found + 1, chosen)
+}
+
+// One block of descriptor numbers, or the next that way which holds any: its
+// lines, its number and the sub-page shown. A `sub` below zero goes back and
+// asks for the last sub-page; a block of -1 says there is none further back.
+fn file_page(dir: str, asked: int, sub: int, per: int, wide: int, high: int) -> (
+    List[str],
+    int,
+    int,
+) {
     let path = "{dir}/fd"
     let held = fs.open_dir(path) else |e| {
         let why = match e {
             denied => "Files denied",
             _ => "Files unavailable",
         }
-        return ([why], heads + 1, 0)
+        return ([why], 0, 0)
     }
     defer fs.close(take held) else |_| {}
-    let per = if high > 1 then high - 1 else 1
     let table = table_size(dir)
     let blocks = if table > per then (table + per - 1) / per else 1
-    var block = page - heads - 1
+    var block = asked
     let count = fd_count(dir)
     var under = sub
     if block >= blocks {
@@ -125,10 +141,9 @@ fn full_details(t: Task, user: str, width: int, rows: int, page: int, sub: int) 
     if found < 0 {
         let (any, _) = find_block(held, path, 0, per, table, false, count)
         if any < 0 {
-            return (["Files 0"], heads + 1, 0)
+            return (["Files 0"], 0, 0)
         }
-        // nothing further back: the end of the head
-        return full_details(t, user, width, rows, heads, -1)
+        return (List[str](), -1, 0)
     }
     let total = if count < 0 then "" else " {count}"
     var lines = ["Files{total}: fd {numbers[0]}-{numbers[numbers.len - 1]}"]
@@ -138,11 +153,11 @@ fn full_details(t: Task, user: str, width: int, rows: int, page: int, sub: int) 
     }
     let subs = (wrapped(lines, wide) + high - 1) / high
     if under >= subs && found < blocks - 1 {
-        return full_details(t, user, width, rows, heads + found + 2, 0)
+        return file_page(dir, found + 1, 0, per, wide, high)
     }
     let chosen = if under < 0 || under >= subs then subs - 1 else under
     let (part, _) = paged(lines, wide, high, chosen + 1)
-    (part, heads + found + 1, chosen)
+    (part, found, chosen)
 }
 
 fn target_details(a: Action, width: int, height: int) -> List[str] {
