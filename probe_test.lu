@@ -1,0 +1,6 @@
+//! member: false
+
+fn test_look_for_the_record() {
+    assert(counts_tasks("/proc"))
+    assert(!counts_tasks("/no-such-proc"))
+}

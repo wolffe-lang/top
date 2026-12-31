@@ -22,24 +22,24 @@ fn initial_view() -> View {
     }
 }
 
-fn value(row: Row, cpu: str, ram: Reading, key: str, power: int, pax: bool) -> str {
+fn value(row: Row, cpu: str, ram: Reading, key: str, power: int, blank: bool) -> str {
     let size = field_width(key)
 
     match key {
-        "PR" => if pax then "?" else priority_text(row.task.info.priority),
-        "NI" => if pax then "?" else "{row.task.info.nice}",
+        "PR" => if blank then "?" else priority_text(row.task.info.priority),
+        "NI" => if blank then "?" else "{row.task.info.nice}",
         "VIRT" => task_size(Reading.Known(row.task.info.virt_kib), power, size),
         "RES" => task_size(row.extra.res, power, size),
         "SHR" => task_size(row.extra.shr, power, size),
         "%CPU" => cpu,
         "%MEM" => percent(row.extra.res, ram),
-        "TIME+" => if pax then "?" else elapsed_text(row.task.info.ticks),
+        "TIME+" => if blank then "?" else elapsed_text(row.task.info.ticks),
         "USER" | "S" | "COMMAND" => word_key(row, key),
-        _ => show(weight(row, key, Reading.Unknown, pax)),
+        _ => show(weight(row, key, Reading.Unknown, blank)),
     }
 }
 
-fn draw_row(plan: Layout, row: Row, cpu: str, ram: Reading, power: int, pax: bool) -> str {
+fn draw_row(plan: Layout, row: Row, cpu: str, ram: Reading, power: int, blank: bool) -> str {
     var line = ""
     
     for key in plan.names {
@@ -48,7 +48,7 @@ fn draw_row(plan: Layout, row: Row, cpu: str, ram: Reading, power: int, pax: boo
         }
         
         let width = if key == "COMMAND" then plan.room else field_width(key)
-        let text = value(row, cpu, ram, key, power, pax)
+        let text = value(row, cpu, ram, key, power, blank)
         
         if key == "COMMAND" && line.len + width == plan.width {
             return line + clip(text, width)

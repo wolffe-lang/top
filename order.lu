@@ -11,8 +11,8 @@ fn sort_option(word: str) -> Sort ! {usage} {
     Sort { field: field, ascending: low }
 }
 
-fn weight(r: Row, key: str, work: Reading, pax: bool) -> Reading {
-    if pax && (key == "PR" || key == "NI" || key == "TIME+") {
+fn weight(r: Row, key: str, work: Reading, blank: bool) -> Reading {
+    if blank && (key == "PR" || key == "NI" || key == "TIME+") {
         return Reading.Unknown
     }
     

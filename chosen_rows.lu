@@ -5,7 +5,7 @@ fn chosen_rows(
     data: Sample,
     old: Map[str, Stamp],
     ns: int,
-    pax: bool,
+    blank: bool,
     v: Views,
 ) -> List[Rank] {
     let text = bytes.to_str(v.active) else ""
@@ -13,7 +13,7 @@ fn chosen_rows(
     var kept = List[Rank]()
     for candidate in order {
         let i = candidate.index
-        let work = if pax then Reading.Unknown else delta(data.rows[i].task, old)
+        let work = if blank then Reading.Unknown else delta(data.rows[i].task, old)
         var matches = true
         for test in tests {
             if !measured(test, data.rows[i], work, ns, data.facts.memory.ram) {

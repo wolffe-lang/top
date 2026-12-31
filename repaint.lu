@@ -1,14 +1,6 @@
 use std.time
 
-fn show_until(
-    data: Sample,
-    opts: Options,
-    pax: bool,
-    h: History,
-    mut ui: Ui,
-    due: int,
-    last: bool,
-) -> !int {
+fn show_until(data: Sample, opts: Options, h: History, mut ui: Ui, due: int, last: bool) -> !int {
 	let old = baseline(h)
     
     while true {
@@ -16,9 +8,9 @@ fn show_until(
             let (width, height) = dimensions(opts.view.width)
             let chosen = with_fields(opts, ui.fields)
             let span = data.at - h.at
-            let ranked = rank(data.rows, old, span, pax, chosen)
+            let ranked = rank(data.rows, old, span, h.blank, chosen)
             let order = if ui.extra.on && ui.views.active.len > 0 {
-                chosen_rows(ranked, data, old, span, pax, ui.views)
+                chosen_rows(ranked, data, old, span, h.blank, ui.views)
             } else {
                 ranked
             }
@@ -29,7 +21,7 @@ fn show_until(
             view.cpu_room = if rows > 7 then rows - 7 else 1
             view.cpu_page = ui.cpu_page
             
-            let page = frame(data.rows, order, h, data.cpu, view, pax, data.facts)
+            let page = frame(data.rows, order, h, data.cpu, view, data.facts)
 
             handle_action(mut ui, data, order, page, view)
             let hidden = ui.extra.on && width < 120 && height < 15

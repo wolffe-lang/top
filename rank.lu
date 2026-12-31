@@ -34,19 +34,19 @@ fn ascending(a: Rank, b: Rank) -> bool {
     compare(a, b, true)
 }
 
-fn rank(rows: List[Row], old: Map[str, Stamp], ns: int, pax: bool, opts: Options) -> List[Rank] {
+fn rank(rows: List[Row], old: Map[str, Stamp], ns: int, blank: bool, opts: Options) -> List[Rank] {
     var order = List[Rank]()
 
     for i in 0..rows.len {
         let pid = rows[i].task.pid.to_int() else 0
-        let work = if pax then Reading.Unknown else delta(rows[i].task, old)
+        let work = if blank then Reading.Unknown else delta(rows[i].task, old)
 
         if !matches_user(opts.pick, rows[i].extra) || opts.pick.active && show(work) == "0" {
             continue
         }
         
         let cpu = cpu_percent(work, ns)
-        let value = weight(rows[i], opts.sort.field, work, pax)
+        let value = weight(rows[i], opts.sort.field, work, blank)
         let label = word_key(rows[i], opts.sort.field)
 
         (mut order).push(Rank { index: i, pid: pid, weight: value, cpu: cpu, label: label })
