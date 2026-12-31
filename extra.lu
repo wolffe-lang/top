@@ -59,7 +59,7 @@ fn focus(mut e: Extra, ids: List[Identity]) -> bool {
 fn tag(mut ids: List[Identity], pid: int, born: int) -> bool {
     let id = Identity { pid: pid, born: born }
     let found = position(ids, id) else |_| {
-        if ids.len >= 32 || pid <= 1 {
+        if pid <= 1 {
             return false
         }
         (mut ids).push(Identity { pid: pid, born: born })

@@ -22,3 +22,13 @@ fn test_a_tag_has_a_birthday() {
     assert(tags.len == 1 && tags[0].born == 12)
     assert(!tag(mut tags, 1, 0))
 }
+
+
+fn test_tag_a_thousand() {
+    var tags = List[Identity]()
+    for i in 0..1000 {
+        assert(tag(mut tags, 100 + i, i))
+    }
+    assert(tags.len == 1000)
+    assert(tag(mut tags, 600, 500) && tags.len == 999)
+}
