@@ -36,7 +36,7 @@ fn show_until(
                 ui.note = "Window too small to confirm"
             }
           
-            let visible = present(page, view, data, order, mut ui, width, height)
+            let visible = present(page, view, data, h.pulse, order, mut ui, width, height)
             var next = image(visible, width, height)
             if ui.extra.on && !ui.fields.open && !ui.help {
                 let mark = visible.heading + 1 + ui.extra.position - ui.offset

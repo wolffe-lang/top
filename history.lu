@@ -11,6 +11,7 @@ struct History {
     zone: str,
     threads: bool,
     blank: bool,
+    pulse: Pulse,
 }
 
 fn empty_history(zone: str) -> History {
@@ -21,6 +22,7 @@ fn empty_history(zone: str) -> History {
     	zone: zone, 
     	threads: false,
     	blank: false,
+        pulse: no_pulse(),
 	}
 }
 

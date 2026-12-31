@@ -10,6 +10,7 @@ struct Extra {
     motion: int,
     tags: List[Identity],
     panel: int,
+    page: int,
 }
 
 fn extra() -> Extra {
@@ -20,6 +21,7 @@ fn extra() -> Extra {
         motion: 0,
         tags: [],
         panel: 0,
+        page: 0,
     }
 }
 

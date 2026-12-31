@@ -6,12 +6,20 @@ struct Sample {
     cpu: List[int],
     at: int,
     facts: Facts,
+    pulse: Pulse,
 }
 
-fn sample_now(opts: Options, accounts: List[users.User], pax: bool, zone: str) -> !Sample {
+fn sample_now(
+    opts: Options,
+    accounts: List[users.User],
+    pax: bool,
+    zone: str,
+    panel: bool,
+) -> !Sample {
     let at = time.monotonic_ns()
     let cpu = machine(proc_text("/proc/stat"))
     let rows = scan(accounts, pax, opts.pick)?
 
-    Sample { rows: rows, cpu: cpu, at: at, facts: facts(zone) }
+    let extra = pulse(cpu, pax, panel)
+    Sample { rows: rows, cpu: cpu, at: at, facts: facts(zone), pulse: extra }
 }

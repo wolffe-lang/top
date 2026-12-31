@@ -2,6 +2,7 @@ fn present(
     page: Frame,
     view: View,
     data: Sample,
+    old: Pulse,
     order: List[Rank],
     mut ui: Ui,
     width: int,
@@ -34,6 +35,15 @@ fn present(
     }
     if ui.extra.panel == 1 {
         return with_panel(main_page, view_panel(ui.views), width, height)
+    }
+    if ui.extra.panel == 2 {
+        let count = panel_rows(width, height)
+        let rows = activity_page(old.cpus, data.pulse.cpus, data.pulse.more, ui.extra.page, count)
+        return with_panel(main_page, rows, width, height)
+    }
+    if ui.extra.panel == 3 {
+        let lines = io_panel(old.requests, data.pulse.requests)
+        return with_panel(main_page, lines, width, height)
     }
     if !active {
         return with_panel(main_page, ["No selection"], width, height)

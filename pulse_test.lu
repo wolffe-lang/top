@@ -12,3 +12,16 @@ fn test_keep_the_last_machine_reading() {
     save_pulse(mut old, no_pulse())
     assert(old.cpus.len == 0 && old.requests.len == 0)
 }
+
+fn test_panel_keys() {
+    var ui = start_ui(3000)
+    ui.extra.on = true
+    assert(typed_key(mut ui, 9))
+    assert(typed_key(mut ui, 9))
+    assert(ui.extra.panel == 2 && ui.force)
+    assert(typed_key(mut ui, 62) && ui.extra.page == 1)
+    assert(typed_key(mut ui, 9) && ui.extra.panel == 0)
+    ui.fields.pax = true
+    ui.extra.panel = 2
+    assert(typed_key(mut ui, 9) && ui.extra.panel == 3)
+}

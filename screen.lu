@@ -34,7 +34,8 @@ fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) ->
                 h.threads = current.pick.threads
             }
             
-            let data = sample_now(current, accounts, pax, h.zone)?
+            let panel = ui.extra.on && ui.extra.panel >= 2
+            let data = sample_now(current, accounts, pax, h.zone, panel)?
             shown += 1
             
             if ui.force {
@@ -50,6 +51,7 @@ fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) ->
             }
             
             keep(mut h, data.rows, data.cpu, data.at)
+            save_pulse(mut h.pulse, data.pulse)
         }
     }
     
