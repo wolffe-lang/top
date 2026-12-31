@@ -37,3 +37,13 @@ fn test_find_keeps_other_rows() {
     let _ = selected(page, v, mut ui)
     assert(ui.note == "No further match")
 }
+
+
+fn test_stack_a_thousand_filters() {
+    var ui = start_ui(500)
+    for i in 0..1000 {
+        ui.query.mode = 111
+        submit_query(mut ui, "PID={i}")
+    }
+    assert(ui.query.count == 1000 && read_rules(ui.query).len == 1000)
+}

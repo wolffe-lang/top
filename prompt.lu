@@ -63,10 +63,6 @@ fn submit_query(mut ui: Ui, word: str) {
             ui.note = "Use FIELD=value"
             return
         }
-        if ui.query.count >= 16 {
-            ui.note = "16 filters; clear with ="
-            return
-        }
         (mut ui.query.rules).push(mode as byte)
         append_text(mut ui.query.rules, word)
         (mut ui.query.rules).push(10 as byte)
