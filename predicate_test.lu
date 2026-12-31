@@ -1,0 +1,16 @@
+//! member: false
+
+fn test_typed_units() -> !int {
+    let tiny = predicate("RES>100MiB")?
+    let big = predicate("RES>1GiB")?
+    assert(tiny.amount == 102400 && big.amount == 1048576)
+    assert(!relation(tiny.amount, ">", big.amount))
+    assert(!relation(10, "=", 1))
+    assert(ratio(Reading.Known(25), Reading.Known(100), "=", 25, 100.0)?)
+    0
+}
+
+fn test_no_unit_overflow() {
+    let _ = predicate("RES>9223372036854775807TiB") else |_| { return }
+    assert(false)
+}

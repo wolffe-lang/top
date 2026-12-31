@@ -1,0 +1,89 @@
+struct Predicate {
+    clause: Clause,
+    amount: int,
+}
+
+fn quantity(field: str, text: str) -> int ! {invalid} {
+    var number = text
+    var factor: int = 1
+    if field == "RES" || field == "VIRT" || field == "SHR" {
+        for suffix in ["KiB", "MiB", "GiB", "TiB"] {
+            if text.ends_with(suffix) {
+                number = text[..text.len - 3]
+                break
+            }
+            factor *= 1024
+        }
+        if number == text {
+            factor = 1
+        }
+    }
+    if !digits(number) {
+        return invalid
+    }
+    let n = number.to_int() else |_| { return invalid }
+    if n > 9223372036854775807 / factor {
+        return invalid
+    }
+    n * factor
+}
+
+fn predicate(text: str) -> Predicate ! {invalid} {
+    let c = clause(text, true)?
+    let key = c.field
+    if key == "COMMAND" && c.op == "=" {
+        return Predicate { clause: c, amount: 0 }
+    }
+    let keys = "PID PPID UID nTH TGID RES VIRT SHR %CPU %MEM"
+    for item in keys.words() {
+        if key == item {
+            let n = quantity(key, c.value)?
+            return Predicate { clause: c, amount: n }
+        }
+    }
+    return invalid
+}
+
+fn relation(a: int, op: str, b: int) -> bool {
+    match op {
+        "=" => a == b,
+        ">" => a > b,
+        _ => a < b,
+    }
+}
+
+fn ratio(part: Reading, whole: Reading, op: str, threshold: int, factor: f64) -> bool ! {none} {
+    match (part, whole) {
+        (Reading.Known(p), Reading.Known(w)) => {
+            if w <= 0 {
+                return none
+            }
+            let a = factor * p as f64
+            let b = w as f64 * threshold as f64
+            match op {
+                "=" => a == b,
+                ">" => a > b,
+                _ => a < b,
+            }
+        },
+        _ => { return none },
+    }
+}
+
+fn measured(t: Predicate, row: Row, work: Reading, ns: int, ram: Reading) -> bool {
+    let c = copy t.clause
+    let key = c.field
+    let test = if key == "COMMAND" {
+        row.task.name.contains(c.value)
+    } else if key == "%CPU" {
+        ratio(work, Reading.Known(ns), c.op, t.amount, 1000000000.0) else |_| { return false }
+    } else if key == "%MEM" {
+        ratio(row.extra.res, ram, c.op, t.amount, 100.0) else |_| { return false }
+    } else {
+        match weight(row, key, work, false) {
+            Reading.Known(n) => relation(n, c.op, t.amount),
+            Reading.Unknown => { return false },
+        }
+    }
+    test != c.exclude
+}
