@@ -1,0 +1,27 @@
+fn table_width(extra_on: bool, width: int) -> int {
+    if extra_on && width >= 120 then width - 48 else width
+}
+
+fn panel_height(height: int, width: int) -> int {
+    if width >= 120 || height < 15 then height else height - 6
+}
+
+fn with_panel(page: Frame, panel: List[str], w: int, h: int) -> Frame {
+    var lines = List[str]()
+    let height = panel_height(h, w)
+    for i in 0..height {
+        let text = page.lines.get(i) else ""
+        let side = panel.get(i) else ""
+        if w >= 120 && side != "" {
+            (mut lines).push(fit(text, w - 48, true) + " | " + clip(side, 45))
+        } else {
+            (mut lines).push(text)
+        }
+    }
+    if height < h {
+        for i in 0..6 {
+            (mut lines).push(clip(panel.get(i) else "", w))
+        }
+    }
+    Frame { lines: lines, heading: page.heading }
+}

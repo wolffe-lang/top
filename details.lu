@@ -1,0 +1,79 @@
+use std.bytes
+use std.fs
+
+fn ancestry(t: Task) -> str {
+    var pid = t.info.parent
+    var text = "Parent"
+    for i in 0..6 {
+        if pid <= 0 {
+            break
+        }
+        let name = "{pid}"
+        let p = read_task("/proc/{pid}", name) else |_| { return "{text} {pid} ?" }
+        text += " {pid} {p.name}"
+        pid = p.info.parent
+    }
+    text
+}
+
+fn link_text(path: str) -> str {
+    let raw = fs.read_link(path) else |e| match e {
+        denied => { return "denied" },
+        _ => { return "unavailable" },
+    }
+    visible_record(raw) else "?"
+}
+
+fn open_files(dir: str) -> str {
+    let files = fs.entries("{dir}/fd") else |e| match e {
+        denied => { return "Files denied" },
+        _ => { return "Files unavailable" },
+    }
+    var sample = ""
+    for i in 0..files.len {
+        if i == 2 {
+            break
+        }
+        let id = bytes.to_str(files[i].name) else |_| { continue }
+        if digits(id) {
+            let path = "{dir}/fd/{id}"
+            sample += " {id}:{link_text(path)}"
+        }
+    }
+    "Files {files.len}{sample}"
+}
+
+fn file_limit(dir: str) -> str {
+    let raw = proc_text("{dir}/limits")
+    for line in raw.lines() {
+        if line.starts_with("Max open files") {
+            let fields = line.words()
+            if fields.len >= 5 {
+                return "Open limit {fields[3]} / {fields[4]}"
+            }
+        }
+    }
+    "Open limit unavailable"
+}
+
+fn details(t: Task) -> List[str] {
+    let pid = t.pid
+    let dir = "/proc/{pid}"
+    let first = read_task(dir, pid) else |_| { return ["Process gone"] }
+    if !same_process(first, t) {
+        return ["Process changed"]
+    }
+    var lines = List[str]()
+    (mut lines).push("Process {pid} {first.name}")
+    (mut lines).push(ancestry(first))
+    (mut lines).push("Args {arguments(pid, first.name)}")
+    let cwd = link_text("{dir}/cwd")
+    (mut lines).push("Cwd {cwd}")
+    (mut lines).push(open_files(dir))
+    (mut lines).push(file_limit(dir))
+    let last = read_task(dir, pid) else |_| { return ["Process gone"] }
+    if !same_process(last, first) {
+        return ["Process changed"]
+    }
+    lines
+}

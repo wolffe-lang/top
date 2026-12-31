@@ -1,0 +1,10 @@
+//! member: false
+
+fn test_side_or_bottom() {
+    let page = Frame { lines: ["Title"], heading: 0 }
+    let narrow = with_panel(page, ["Details"], 80, 24)
+    let wide = with_panel(page, ["Details"], 132, 30)
+    assert(narrow.lines[18] == "Details")
+    assert(wide.lines[0].ends_with(" | Details"))
+    assert(table_width(false, 132) == 132 && table_width(true, 132) == 84)
+}
