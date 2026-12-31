@@ -1,12 +1,16 @@
 fn ancestry(t: Task) -> str {
+    ancestry_in("/proc", t)
+}
+
+fn ancestry_in(root: str, t: Task) -> str {
     var pid = t.info.parent
     var text = "Parent"
-    for i in 0..6 {
-        if pid <= 0 {
-            break
-        }
+    // numbers can be reused while we climb: never visit one twice
+    var seen = Map[int, bool]()
+    while pid > 0 && !(seen[pid] else false) {
+        seen[pid] = true
         let name = "{pid}"
-        let p = read_task("/proc/{pid}", name) else |_| { return "{text} {pid} ?" }
+        let p = read_task("{root}/{pid}", name) else |_| { return "{text} {pid} ?" }
         text += " {pid} {p.name}"
         pid = p.info.parent
     }

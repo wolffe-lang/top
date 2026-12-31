@@ -1,0 +1,24 @@
+//! member: false
+
+use std.env
+use std.fs
+
+fn stat_line(pid: int, parent: int) -> str {
+    "{pid} (p{pid}) S {parent} " + "0 ".repeat(13) + "20 0 1 0 100 4096\n"
+}
+
+fn test_name_every_parent() -> !int {
+    let root = "{env.get("TMPDIR") else "/tmp"}/top-chain-{env.pid()}"
+    for i in 1..=100 {
+        fs.create_dir_all("{root}/{i}")?
+        // the oldest points back at the youngest: the climb still ends
+        let parent = if i == 1 then 99 else i - 1
+        fs.write_text("{root}/{i}/stat", stat_line(i, parent))?
+    }
+    let child = read_task("{root}/100", "100") else return 1
+    let line = ancestry_in(root, child)
+    fs.remove_dir_all(root)?
+    assert(line.starts_with("Parent 99 p99 98 p98"))
+    assert(line.ends_with(" 2 p2 1 p1"))
+    0
+}
