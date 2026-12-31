@@ -34,10 +34,11 @@ fn clip(text: str, width: int) -> str {
         return text
     }
 
+    let bytes = text.bytes()
     var i = 0
 
     while i < width - 1 {
-        let step = if text.bytes()[i] as int == 92 then 4 else 1
+        let step = if bytes[i] as int == 92 then 4 else 1
         if i + step > width - 1 {
             break
         }

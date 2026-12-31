@@ -83,7 +83,7 @@ fn add_row(
         let s = status(text)
 
         if command {
-            t.name = counted_args(leader, t.name, mut seen)
+            t.name = arguments(leader, t.name)
         }
 
         let check = identified(dir, pid, mut seen) else |_| { return }

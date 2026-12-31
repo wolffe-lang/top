@@ -21,33 +21,27 @@ fn argv_text(data: List[byte]) -> str {
         }
     }
 
-    clip(bytes.to_str(text) else "", 512)
+    bytes.to_str(text) else ""
 }
 
 fn arguments(leader: str, name: str) -> str {
-    var seen = complete()
-    counted_args(leader, name, mut seen)
+    arguments_at("/proc/{leader}/cmdline", name)
 }
 
-fn counted_args(leader: str, name: str, mut seen: Coverage) -> str {
-    let path = "/proc/{leader}/cmdline"
+fn arguments_at(path: str, name: str) -> str {
     var file = fs.open(path) else |_| { return "[{name}]" }
     
     defer fs.close(take file) else |_| {}
 
     var data = List[byte]()
-    while data.len < 513 {
-        let chunk = fs.read_chunk(mut file, 513 - data.len) else |e| match e {
+    while true {
+        let chunk = fs.read_chunk(mut file, 4096) else |e| match e {
             eof => { break },
             io => { return "[{name}]" },
         }
         for b in chunk {
             (mut data).push(b)
         }
-    }
-    if data.len > 512 {
-        seen.capped += 1
-        return clip(argv_text(data) + "+", 512)
     }
     
     let text = argv_text(data)

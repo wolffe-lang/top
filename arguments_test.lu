@@ -1,8 +1,21 @@
 //! member: false
 
+use std.env
+use std.fs
+
 fn test_argument_bytes() {
     assert(argv_text("cmd\x00one\x00two\x00".bytes()) == "cmd one two")
     assert(argv_text("a\x00\x00b".bytes()) == "a  b")
     assert(argv_text("x\n".bytes()) == "x\\x0A")
-    assert(argv_text("y".repeat(513).bytes()).ends_with("+"))
+    assert(argv_text("y".repeat(513).bytes()).len == 513)
+}
+
+
+fn test_read_a_hundred_thousand_bytes_of_command_line() -> !int {
+    let path = "{env.get("TMPDIR") else "/tmp"}/top-cmdline-{env.pid()}"
+    fs.write_text(path, "run\x00" + "a".repeat(100000) + "\x00end\x00")?
+    let text = arguments_at(path, "run")
+    fs.remove(path)?
+    assert(text.len == 100008 && text.starts_with("run a") && text.ends_with("a end"))
+    0
 }
