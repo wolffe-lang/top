@@ -61,7 +61,9 @@ fn indent(line: str, plan: Layout, depth: int) -> str {
     for key in plan.names {
         if key == "COMMAND" {
             let text = cell_text(plan, line, key) else ""
-            let d = if depth > 16 then 16 else depth
+            // the column is all that can show: deeper than that looks the same
+            let half = if plan.room < 2 then 1 else plan.room / 2
+            let d = if depth > half then half else depth
             let prefix = "  ".repeat(d - 1) + "|-"
             let part = fit(prefix + text, plan.room, true)
             let end = at + plan.room

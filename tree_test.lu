@@ -14,3 +14,10 @@ fn test_the_name_keeps_its_width() {
     assert(indent("      7 sleep", plan, 1) == "      7 |-sleep")
     assert(indent("      7 sleep", plan, 100).len == 20)
 }
+
+
+fn test_indent_as_deep_as_the_column_allows() {
+    let plan = layout(208, ["PID", "COMMAND"])
+    let line = indent("      7 sleep", plan, 40)
+    assert(line == "      7 " + "  ".repeat(39) + "|-sleep")
+}
