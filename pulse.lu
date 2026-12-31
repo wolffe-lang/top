@@ -1,0 +1,38 @@
+struct Pulse {
+    cpus: List[Activity],
+    requests: List[Reading],
+    more: Reading,
+}
+
+fn no_pulse() -> Pulse {
+    Pulse { cpus: [], requests: [], more: Reading.Unknown }
+}
+
+fn pulse(cpu: List[int], pax: bool, visible: bool) -> Pulse {
+    if !visible {
+        return no_pulse()
+    }
+    if !pax {
+        return Pulse { cpus: linux_activity(cpu), requests: [], more: Reading.Unknown }
+    }
+    let text = proc_text("/proc/pax-cpus")
+    Pulse {
+        cpus: pax_activity(text),
+        requests: io_counts(text),
+        more: pax_field(text, "more ", "more"),
+    }
+}
+
+fn save_pulse(mut old: Pulse, now: Pulse) {
+    (mut old.cpus).reset()
+    for c in now.cpus {
+        (mut old.cpus).push(Activity { id: c.id, ticks: c.ticks, user: c.user })
+    }
+    (mut old.requests).reset()
+    for item in now.requests {
+        match item {
+            Reading.Known(n) => { (mut old.requests).push(Reading.Known(n)) },
+            Reading.Unknown => { (mut old.requests).push(Reading.Unknown) },
+        }
+    }
+}

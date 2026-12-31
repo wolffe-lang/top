@@ -1,0 +1,14 @@
+//! member: false
+
+fn test_keep_the_last_machine_reading() {
+    var old = no_pulse()
+    region sample {
+        var now = no_pulse()
+        (mut now.cpus).push(Activity { id: 7, ticks: 21, user: 10 })
+        (mut now.requests).push(Reading.Known(80))
+        save_pulse(mut old, now)
+    }
+    assert(old.cpus[0].ticks == 21 && show(old.requests[0]) == "80")
+    save_pulse(mut old, no_pulse())
+    assert(old.cpus.len == 0 && old.requests.len == 0)
+}
