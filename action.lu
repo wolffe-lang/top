@@ -76,13 +76,53 @@ fn confirmation(a: Action) -> str {
     "Send {a.number} to {a.pid} {clip(name, 16)}? [y/N]"
 }
 
-fn deliver(pid: int, number: int) -> str {
-    signal.send(pid, signal.host(number)) else |e| match e {
-        denied => { return "Permission denied" },
-        not_found => { return "Process gone" },
-        invalid => { return "Invalid request" },
-        unsupported => { return "Signal unavailable" },
-        io => { return "Signal failed" },
+enum Receipt {
+    Sent,
+    Denied,
+    Invalid,
+    Unavailable,
+    Missing,
+    Gone,
+    Capped,
+    Changed,
+    Replaced,
+    Cancelled,
+    Failed,
+}
+
+fn result_text(r: Receipt) -> str {
+    match r {
+        Receipt.Sent => "Signal sent",
+        Receipt.Denied => "Permission denied",
+        Receipt.Invalid => "Invalid request",
+        Receipt.Unavailable => "Signal unavailable",
+        Receipt.Missing => "No matching process",
+        Receipt.Gone => "Process gone",
+        Receipt.Capped => "Process stat capped",
+        Receipt.Changed => "Process changed",
+        Receipt.Replaced => "Process replaced",
+        Receipt.Cancelled => "Cancelled",
+        Receipt.Failed => "Signal failed",
     }
-    "Signal sent"
+}
+
+fn deliver(pid: int, number: int) -> Receipt {
+    signal.send(pid, signal.host(number)) else |e| match e {
+        denied => { return Receipt.Denied },
+        not_found => { return Receipt.Gone },
+        invalid => { return Receipt.Invalid },
+        unsupported => { return Receipt.Unavailable },
+        io => { return Receipt.Failed },
+    }
+    Receipt.Sent
+}
+
+fn confirmed(a: Action, current: int, send: fn(int, int) -> Receipt) -> Receipt {
+    if a.phase != 4 || a.pid <= 1 || a.pid == env.pid() {
+        return Receipt.Cancelled
+    }
+    if a.born != current {
+        return Receipt.Replaced
+    }
+    send(a.pid, a.number)
 }

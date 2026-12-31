@@ -18,3 +18,25 @@ fn test_reserved_targets() {
         assert(ui.action.phase == 0)
     }
 }
+
+fn no_call(pid: int, number: int) -> Receipt {
+    assert(pid < 0 && number < 0)
+    Receipt.Failed
+}
+
+fn report_only(pid: int, number: int) -> Receipt {
+    assert(pid == 2000000000 && number == 15)
+    Receipt.Sent
+}
+
+fn test_only_dispatch_a_current_confirmation() {
+    var a = no_action()
+    a.pid = 2000000000
+    a.number = 15
+    a.born = 7
+    a.phase = 3
+    assert(result_text(confirmed(a, 7, no_call)) == "Cancelled")
+    a.phase = 4
+    assert(result_text(confirmed(a, 8, no_call)) == "Process replaced")
+    assert(result_text(confirmed(a, 7, report_only)) == "Signal sent")
+}

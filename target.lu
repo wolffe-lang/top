@@ -66,7 +66,9 @@ fn handle_action(mut ui: Ui, data: Sample, order: List[Rank], page: Frame, view:
         return
     }
     
-    ui.note = deliver(ui.action.pid, ui.action.number)
+    ui.action.phase = phase
+    ui.note = result_text(confirmed(ui.action, check.born, deliver))
+    ui.action.phase = 0
     if reviewing && ui.note == "Signal sent" {
         ui.review.sent += 1
         ui.review.at += 1
