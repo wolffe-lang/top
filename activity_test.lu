@@ -38,3 +38,12 @@ fn test_page_wraps() {
     assert(second[1].contains("  7"))
     assert(activity_page([], rows, Reading.Unknown, 2, 1)[1].contains("  1"))
 }
+
+fn test_requests_from_either_file() {
+    let old = "active 2\nio under-klock 8 off-klock 3 disk0-reads 5\nio-under journal 1\n"
+    let first = request_counts("io-reads meta 90\n", old)
+    assert(show(first[0]) == "8" && show(first[4]) == "1")
+    let next = request_counts("io-reads meta 90\nio under-klock 9 off-klock 4\n", "active 2\n")
+    assert(show(next[0]) == "9" && show(next[1]) == "4")
+    assert(show(next[3]) == "?")
+}

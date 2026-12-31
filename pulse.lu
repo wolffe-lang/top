@@ -16,9 +16,10 @@ fn pulse(cpu: List[int], pax: bool, visible: bool, mut seen: Coverage) -> Pulse 
         return Pulse { cpus: linux_activity(cpu), requests: [], more: Reading.Unknown }
     }
     let text = measured_text("/proc/pax-cpus", 65536, mut seen)
+    let io = measured_text("/proc/pax-io", 65536, mut seen)
     Pulse {
         cpus: pax_activity(text),
-        requests: io_counts(text),
+        requests: request_counts(io, text),
         more: pax_field(text, "more ", "more"),
     }
 }

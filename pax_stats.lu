@@ -47,3 +47,7 @@ fn io_counts(text: str) -> List[Reading] {
     (mut counts).push(pax_field(text, "io-under ", "journal"))
     counts
 }
+
+fn request_counts(io: str, cpus: str) -> List[Reading] {
+    io_counts("{io}\n{cpus}")
+}
