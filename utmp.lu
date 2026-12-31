@@ -22,6 +22,7 @@ fn user_records(path: str, size: int) -> int ! {unreadable} {
     defer fs.close(take file) else |_| {}
     var at = 0
     var kind = 0
+    var named = false
     var count = 0
     while true {
         let chunk = fs.read_chunk(mut file, 4096) else |e| match e {
@@ -37,7 +38,9 @@ fn user_records(path: str, size: int) -> int ! {unreadable} {
                 kind = b as int
             } else if i == 1 {
                 kind += 256 * b as int
-            } else if i == size - 1 && kind == 7 {
+            } else if i == 44 {
+                named = b as int != 0
+            } else if i == size - 1 && kind == 7 && named {
                 count += 1
             }
             at += 1
