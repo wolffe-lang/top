@@ -20,7 +20,7 @@ fn brief(args: List[str]) -> bool {
             print("  -H --threads-show          toggle individual threads")
             print("  -c --cmdline-toggle        toggle command lines")
             print("  -1 --single-cpu-toggle     toggle per-CPU summaries")
-            print("  -w --width [N]             width in columns, 20 to 512")
+            print("  -w --width [N]             width in columns, 20 or more")
             print("  -e --scale-task-mem UNIT   k m g t p; -E --scale-summary-mem also takes e")
             print("  -o --sort-override KEY     + for descending or - for ascending")
             print("  -s --secure-mode           disable actions and delay changes")

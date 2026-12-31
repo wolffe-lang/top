@@ -1,5 +1,7 @@
 //! member: false
 
+use std.env
+
 fn busy_row() -> Row ! {bad} {
     let text = "7 (count) R 1 7 7 0 -1 0 0 0 0 0 30 6 0 0 25 5 1 0 93 4096 1"
     let t = parse_task("7", text)?
@@ -24,4 +26,33 @@ fn test_the_counts_stand_alone() {
     let host = Facts { memory: m, now: "", up: "?", avg: "", users: Reading.Unknown, coverage: "" }
     let lines = summary([], h, [], host, initial_view())
     assert(lines[1] == line)
+}
+
+
+fn test_a_row_as_wide_as_its_command() {
+    let task = read_task("/proc/{env.pid()}", "{env.pid()}") else return
+    let name = "x".repeat(20000)
+    let t = Task {
+        pid: "7",
+        born: task.born,
+        state: "S",
+        name: name,
+        info: copy task.info,
+    }
+    let row = Row { task: t, extra: status(""), user: "lee", leader: "7" }
+    var v = initial_view()
+    v.width = unbounded()
+    let h = empty_history("UTC0")
+    let host = Facts {
+        memory: memory(""),
+        now: "",
+        up: "?",
+        avg: "",
+        users: Reading.Unknown,
+        coverage: "",
+    }
+    let order = [Rank { index: 0, pid: 7, weight: Reading.Unknown, cpu: "?", label: "" }]
+    let page = frame([row], order, h, [], v, host)
+    assert(page.lines[page.lines.len - 1].ends_with(name))
+    assert(page.lines[page.heading].len < 100)
 }

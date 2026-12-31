@@ -41,7 +41,7 @@ fn test_width_and_units() -> !int {
     assert(o.pick.command && o.view.width == 40 && o.view.split)
     assert(o.view.summary_unit == 2 && o.view.task_unit == 1)
     assert(refused(["-b", "-w", "19"]))
-    assert(refused(["-b", "-w", "513"]))
+    assert(options(["-b", "-w", "100000"])?.view.width == 100000)
     assert(refused(["-b", "-e", "e"]))
     0
 }

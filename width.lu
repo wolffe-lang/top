@@ -4,16 +4,12 @@ use std.term
 
 fn terminal_width() -> int {
     let size = term.size(fs.stdout()) else |_| { return 80 }
-    if size.columns > 512 {
-        return 512
-    }
-    
     if size.columns < 1 then 80 else size.columns
 }
 
 fn columns(word: str) -> int ! {usage} {
     let n = word.to_int() else |_| { return usage }
-    if !digits(word) || n < 20 || n > 512 {
+    if !digits(word) || n < 20 {
         return usage
     }
     
@@ -21,7 +17,7 @@ fn columns(word: str) -> int ! {usage} {
 }
 
 fn from_environment() -> int {
-    columns(env.get("COLUMNS") else "") else 512
+    columns(env.get("COLUMNS") else "") else unbounded()
 }
 
 
@@ -54,4 +50,30 @@ fn fit(text: str, width: int, left: bool) -> str {
     let pad = " ".repeat(width - short.len)
 
     if left then short + pad else pad + short
+}
+
+// -w with no number and no COLUMNS: as wide as the rows need
+fn unbounded() -> int {
+    9223372036854775807
+}
+
+// the last column is never padded, so a table wider than its longest row is that
+// row's width: no line costs more than what it holds
+fn table_room(wanted: int, fields: List[str], rows: List[Row]) -> int {
+    let last = fields.last() else ""
+    if wanted != unbounded() && last != "COMMAND" {
+        return wanted
+    }
+    var needed = 8
+    for row in rows {
+        if row.task.name.len > needed {
+            needed = row.task.name.len
+        }
+    }
+    for key in fields {
+        if key != "COMMAND" {
+            needed += field_width(key) + 1
+        }
+    }
+    if wanted < needed then wanted else needed
 }

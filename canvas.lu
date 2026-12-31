@@ -7,5 +7,5 @@ fn dimensions(maximum: int) -> (int, int) {
     let height = if sz.rows > 0 then sz.rows else 24
     let fit = if maximum > 0 && maximum < width then maximum else width
 
-    (if fit > 512 then 512 else fit, if height > 256 then 256 else height)
+    (fit, height)
 }

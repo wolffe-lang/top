@@ -21,8 +21,9 @@ fn image(page: Frame, width: int, height: int) -> Grid {
         
         let style = if !tiny && y == page.heading then 256 else 0
         
+        let bytes = line.bytes()
         for x in 0..width {
-            let code = if x < line.len then line.bytes()[x] as int else 32
+            let code = if x < bytes.len then bytes[x] as int else 32
             (mut cells).push(style + code)
         }
     }
