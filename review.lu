@@ -1,0 +1,94 @@
+use std.env
+use std.signal
+
+struct Review {
+    queue: List[Identity],
+    at: int,
+    number: int,
+    toggle: bool,
+    pending: bool,
+    sent: int,
+    skipped: int,
+}
+
+fn no_review() -> Review {
+    Review { queue: [], at: 0, number: 0, toggle: false, pending: false, sent: 0, skipped: 0 }
+}
+
+fn enqueue(mut r: Review, e: Extra, toggle: bool) {
+    (mut r.queue).reset()
+    r.at = 0
+    r.toggle = toggle
+    r.pending = false
+    r.sent = 0
+    r.skipped = 0
+    if toggle || e.tags.len == 0 {
+        (mut r.queue).push(Identity { pid: e.focus.pid, born: e.focus.born })
+    } else {
+        for t in e.tags {
+            (mut r.queue).push(Identity { pid: t.pid, born: t.born })
+        }
+    }
+}
+
+fn inspect_next(mut ui: Ui) {
+    if ui.review.at >= ui.review.queue.len {
+        ui.review.pending = false
+        ui.note = "Review done"
+        return
+    }
+    let i = ui.review.at
+    ui.action.pid = ui.review.queue[i].pid
+    ui.action.born = ui.review.queue[i].born
+    ui.action.phase = 5
+    ui.review.pending = true
+}
+
+fn review_key(mut ui: Ui, key: int) -> bool {
+    if key != 75 && key != 33 {
+        return false
+    }
+    if ui.secure || ui.extra.focus.pid <= 1 || ui.extra.focus.pid == env.pid() {
+        ui.note = "Cannot act on this selection"
+        return true
+    }
+    enqueue(mut ui.review, ui.extra, key == 33)
+    if key == 33 {
+        inspect_next(mut ui)
+    } else {
+        ui.query.mode = 1002
+        ui.editing = true
+        (mut ui.draft).reset()
+    }
+    true
+}
+
+fn choose_signal(mut ui: Ui, word: str) {
+    let id = signal_id(word) else |_| {
+        ui.note = "Unknown signal"
+        return
+    }
+    if id == 0 {
+        cancel(mut ui)
+        return
+    }
+    ui.editing = false
+    ui.review.number = id
+    inspect_next(mut ui)
+}
+
+fn propose(mut ui: Ui, t: Task) {
+    var n = ui.review.number
+    if ui.review.toggle {
+        let which = if t.state == "T" then signal.continued() else signal.stop()
+        n = signal.number(which) else 0
+    }
+    if n <= 0 || ui.action.pid <= 1 || ui.action.pid == env.pid() {
+        cancel(mut ui)
+        return
+    }
+    (mut ui.action.name).reset()
+    append_text(mut ui.action.name, t.name)
+    ui.action.number = n
+    ui.action.phase = 3
+}

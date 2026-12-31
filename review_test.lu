@@ -1,0 +1,12 @@
+//! member: false
+
+fn test_freeze_the_tag_list() {
+    var e = extra()
+    var review = no_review()
+    assert(tag(mut e.tags, 11, 900))
+    assert(tag(mut e.tags, 12, 800))
+    enqueue(mut review, e, false)
+    (mut e.tags).reset()
+    assert(review.queue.len == 2)
+    assert(review.queue[0].pid == 11 && review.queue[1].born == 800)
+}
