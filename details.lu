@@ -77,3 +77,16 @@ fn details(t: Task) -> List[str] {
     }
     lines
 }
+
+fn target_details(a: Action) -> List[str] {
+    let pid = "{a.pid}"
+    let t = read_task("/proc/{pid}", pid) else |_| { return ["Process {pid} gone"] }
+    if t.born != a.born {
+        return ["Process {pid} changed"]
+    }
+    let panel = details(t)
+    if panel.len != 6 {
+        return ["Process {pid} unavailable"]
+    }
+    panel
+}

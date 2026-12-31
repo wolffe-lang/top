@@ -29,6 +29,9 @@ fn present(
     let high = panel_height(height, width)
     follow(mut ui, ids.len, high, found.heading)
     let main_page = window(found, mut ui, view.width, high)
+    if ui.action.phase == 3 {
+        return with_panel(main_page, target_details(ui.action), width, height)
+    }
     if !active {
         return with_panel(main_page, ["No selection"], width, height)
     }

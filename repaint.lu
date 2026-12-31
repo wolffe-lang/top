@@ -23,7 +23,9 @@ fn show_until(
             let page = frame(data.rows, order, h, data.cpu, view, pax, data.facts)
 
             handle_action(mut ui, data, order, page, view)
-            if ui.action.phase == 3 && (view.width < confirmation(ui.action).len || height < 8) {
+            let hidden = ui.extra.on && width < 120 && height < 15
+            let narrow = view.width < confirmation(ui.action).len
+            if ui.action.phase == 3 && (narrow || height < 8 || hidden) {
                 cancel(mut ui)
                 ui.note = "Window too small to confirm"
             }

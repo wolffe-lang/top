@@ -53,6 +53,7 @@ fn review_key(mut ui: Ui, key: int) -> bool {
         ui.note = "Cannot act on this selection"
         return true
     }
+    ui.extra.panel = 0
     enqueue(mut ui.review, ui.extra, key == 33)
     if key == 33 {
         inspect_next(mut ui)
