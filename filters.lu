@@ -10,8 +10,9 @@ fn clause(input: str, exact: bool) -> Clause ! {invalid} {
     let exclude = input.starts_with("!")
     let text = if exclude then input[1..] else input
 
+    let bytes = text.bytes()
     for i in 0..text.len {
-        let n = text.bytes()[i] as int
+        let n = bytes[i] as int
         if n != 61 && n != 60 && n != 62 {
             continue
         }

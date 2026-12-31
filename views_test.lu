@@ -18,17 +18,23 @@ fn test_named_views() {
     assert(!restore_view("view=bad:ff", mut other))
 }
 
-fn test_only_the_seventh_rule_fails() {
+fn test_keep_two_hundred_rules() {
     var ui = start_ui(1000)
     ui.query.mode = 1010
-    for i in 0..6 {
-        typed_answer(mut ui, "UID={i}")
+    for i in 0..200 {
+        append_text(mut ui.views.active, "UID={i}\n")
     }
+    typed_answer(mut ui, "UID=200")
     let n = ui.views.active.len
-    typed_answer(mut ui, "UID=7")
-    assert(ui.views.active.len == n)
-    typed_answer(mut ui, "")
-    assert(ui.views.active.len == 0)
+    typed_answer(mut ui, "UID=seven")
+    assert(ui.views.active.len == n && ui.note == "Bad value")
+    let long = "COMMAND=" + "x".repeat(2000)
+    typed_answer(mut ui, long)
+    assert(ui.views.active.len == n + long.len + 1)
+    assert(remember_view(mut ui.views, "all"))
+    var other = no_views()
+    assert(restore_view((bytes.to_str(ui.views.saved) else "").trim_end(), mut other))
+    assert(other.active.len == ui.views.active.len)
 }
 
 fn test_reopen_without_applying() -> !int {

@@ -47,7 +47,7 @@ fn typed_answer(mut ui: Ui, text: str) {
     } else {
         let prior = bytes.to_str(ui.views.active) else ""
         let _ = tests_for("{prior}{text}\n") else |_| {
-            ui.note = "Bad value or six rules"
+            ui.note = "Bad value"
             return
         }
         append_text(mut ui.views.active, text)

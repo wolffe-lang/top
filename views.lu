@@ -27,9 +27,6 @@ fn valid_name(name: str) -> bool {
 fn tests_for(text: str) -> List[Predicate] ! {invalid} {
     var tests = List[Predicate]()
     for line in text.lines() {
-        if line.len > 128 || tests.len >= 6 {
-            return invalid
-        }
         (mut tests).push(predicate(line)?)
     }
     tests
@@ -59,7 +56,7 @@ fn restore_view(line: str, mut v: Views) -> bool {
     let body = line.strip_prefix("view=") else |_| { return false }
     let cut = body.find(":") else |_| { return false }
     let name = body[..cut]
-    if line.len > 1600 || !valid_name(name) {
+    if !valid_name(name) {
         return false
     }
     let text = hex.decode_str(body[cut + 1..]) else |_| { return false }
