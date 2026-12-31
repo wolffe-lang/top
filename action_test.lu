@@ -40,3 +40,13 @@ fn test_only_dispatch_a_current_confirmation() {
     assert(result_text(confirmed(a, 8, no_call)) == "Process replaced")
     assert(result_text(confirmed(a, 7, report_only)) == "Signal sent")
 }
+
+
+fn test_echo_the_whole_name() {
+    var a = no_action()
+    a.number = 15
+    a.pid = 77
+    let name = "n".repeat(100)
+    append_text(mut a.name, name)
+    assert(confirmation(a) == "Send 15 to 77 {name}? [y/N]")
+}

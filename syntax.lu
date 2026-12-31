@@ -98,6 +98,6 @@ fn expand(args: List[str], mut positions: List[int], mut at: int) -> List[str] !
 
 fn bad_option(words: List[str], at: int) -> str {
     let word = words.get(at) else ""
-    let clean = clip(argv_text(word.bytes()), 80)
+    let clean = argv_text(word.bytes())
     "top: invalid option or value at argument {at + 1} '{clean}'; try top --help"
 }

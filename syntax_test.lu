@@ -53,3 +53,10 @@ fn test_name_the_original_word() {
     assert(error_word(["-b", "--extended", "-c"]).contains("'--extended'"))
     assert(!error_word(["-\x1b"]).contains("\x1b"))
 }
+
+
+fn test_echo_the_whole_bad_option() {
+    let word = "--" + "z".repeat(300)
+    let said = bad_option([word], 0)
+    assert(said.contains("'{word}'"))
+}
