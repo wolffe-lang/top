@@ -22,7 +22,7 @@ fn show_until(data: Sample, opts: Options, h: History, mut ui: Ui, due: int, las
             view.cpu_page = ui.cpu_page
             
             let fields = copy view.fields
-            let shape = layout(table_room(view.width, fields, data.rows), fields)
+            let shape = layout(table_room(view.width, fields, data.rows, view.user_width), fields)
             let ram = copy data.facts.memory.ram
             let power = view.task_unit
             let rules = read_rules(ui.query)

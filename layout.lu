@@ -2,6 +2,12 @@ struct Layout {
     names: List[str],
     room: int,
     width: int,
+    user: int,
+}
+
+// USER is the one column that can be wider than its usual size
+fn column(plan: Layout, key: str) -> int {
+    if key == "USER" then plan.user else field_width(key)
 }
 
 fn default_fields() -> List[str] {
@@ -24,6 +30,10 @@ fn field_width(key: str) -> int {
 }
 
 fn layout(w: int, fields: List[str]) -> Layout {
+    layout_for(w, fields, field_width("USER"))
+}
+
+fn layout_for(w: int, fields: List[str], user: int) -> Layout {
     let hide = "SHR VIRT PR NI USER %MEM TIME+ RES %CPU S PPID TGID UID nTH".words()
     var omitted = Map[str, bool]()
     var names = List[str]()
@@ -40,7 +50,8 @@ fn layout(w: int, fields: List[str]) -> Layout {
 
             (mut names).push(key)
             if key != "COMMAND" {
-                room -= field_width(key) + 1
+                let size = if key == "USER" then user else field_width(key)
+                room -= size + 1
             }
         }
 
@@ -51,7 +62,7 @@ fn layout(w: int, fields: List[str]) -> Layout {
         omitted[hide[n]] = true
     }
 
-    Layout { names: names, room: room, width: w }
+    Layout { names: names, room: room, width: w, user: user }
 }
 
 fn label_line(plan: Layout) -> str {
@@ -62,7 +73,7 @@ fn label_line(plan: Layout) -> str {
             line += " "
         }
 
-        let width = if key == "COMMAND" then plan.room else field_width(key)
+        let width = if key == "COMMAND" then plan.room else column(plan, key)
         line += fit(key, width, key == "USER" || key == "COMMAND")
     }
 

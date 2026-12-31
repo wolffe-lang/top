@@ -50,7 +50,7 @@ fn cell_text(plan: Layout, line: str, key: str) -> str ! {hidden} {
     var at = 0
 
     for name in plan.names {
-        let width = if name == "COMMAND" then plan.room else field_width(name)
+        let width = if name == "COMMAND" then plan.room else column(plan, name)
         if name == key {
             let end = if at + width > line.len then line.len else at + width
             if at >= end {

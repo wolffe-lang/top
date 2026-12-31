@@ -59,7 +59,7 @@ fn unbounded() -> int {
 
 // the last column is never padded, so a table wider than its longest row is that
 // row's width: no line costs more than what it holds
-fn table_room(wanted: int, fields: List[str], rows: List[Row]) -> int {
+fn table_room(wanted: int, fields: List[str], rows: List[Row], user: int) -> int {
     let last = fields.last() else ""
     if wanted != unbounded() && last != "COMMAND" {
         return wanted
@@ -71,9 +71,31 @@ fn table_room(wanted: int, fields: List[str], rows: List[Row]) -> int {
         }
     }
     for key in fields {
-        if key != "COMMAND" {
+        if key == "USER" {
+            needed += user + 1
+        } else if key != "COMMAND" {
             needed += field_width(key) + 1
         }
     }
     if wanted < needed then wanted else needed
+}
+
+// with -w a long name is printed whole, as far as the width asked for has room
+// for it beside every other column
+fn user_room(wanted: int, fields: List[str], rows: List[Row]) -> int {
+    var longest = field_width("USER")
+    for row in rows {
+        if row.user.len > longest {
+            longest = row.user.len
+        }
+    }
+    var others = 8
+    for key in fields {
+        if key != "COMMAND" && key != "USER" {
+            others += field_width(key) + 1
+        }
+    }
+    let free = wanted - others - 1
+    let most = if free < field_width("USER") then field_width("USER") else free
+    if longest < most then longest else most
 }

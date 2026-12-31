@@ -7,6 +7,8 @@ struct View {
     task_unit: int,
     summary_unit: int,
     fields: List[str],
+    wide: bool,
+    user_width: int,
 }
 
 fn initial_view() -> View {
@@ -19,6 +21,8 @@ fn initial_view() -> View {
         task_unit: 0,
         summary_unit: 1,
         fields: default_fields(),
+        wide: false,
+        user_width: 8,
     }
 }
 
@@ -47,7 +51,7 @@ fn draw_row(plan: Layout, row: Row, cpu: str, ram: Reading, power: int, blank: b
             line += " "
         }
         
-        let width = if key == "COMMAND" then plan.room else field_width(key)
+        let width = if key == "COMMAND" then plan.room else column(plan, key)
         let text = value(row, cpu, ram, key, power, blank)
         
         if key == "COMMAND" && line.len + width == plan.width {

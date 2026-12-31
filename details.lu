@@ -1,3 +1,7 @@
+fn user_note(user: str) -> str {
+    if user == "" then "" else "  user {user}"
+}
+
 fn ancestry(t: Task) -> str {
     ancestry_in("/proc", t)
 }
@@ -30,7 +34,7 @@ fn file_limit(dir: str) -> str {
     "Open limit unavailable"
 }
 
-fn details(t: Task, width: int, height: int) -> List[str] {
+fn details(t: Task, user: str, width: int, height: int) -> List[str] {
     let pid = t.pid
     let dir = "/proc/{pid}"
     let first = read_task(dir, pid) else |_| { return ["Process gone"] }
@@ -38,7 +42,7 @@ fn details(t: Task, width: int, height: int) -> List[str] {
         return ["Process changed"]
     }
     var lines = List[str]()
-    (mut lines).push("Process {pid} {first.name}")
+    (mut lines).push("Process {pid} {first.name}{user_note(user)}")
     (mut lines).push(ancestry(first))
     (mut lines).push("Args {arguments(pid, first.name)}")
     let cwd = bounded_link(dir, "cwd")
@@ -57,7 +61,7 @@ fn details(t: Task, width: int, height: int) -> List[str] {
 }
 
 // pages 1 and up of the detail panel: every value whole, one file a line
-fn full_details(t: Task, width: int, rows: int, page: int) -> (List[str], int) {
+fn full_details(t: Task, user: str, width: int, rows: int, page: int) -> (List[str], int) {
     let pid = t.pid
     let dir = "/proc/{pid}"
     let first = read_task(dir, pid) else |_| { return (["Process gone"], 1) }
@@ -65,7 +69,7 @@ fn full_details(t: Task, width: int, rows: int, page: int) -> (List[str], int) {
         return (["Process changed"], 1)
     }
     var p = start_page(width, rows, page)
-    feed(mut p, "Process {pid} {first.name}")
+    feed(mut p, "Process {pid} {first.name}{user_note(user)}")
     feed(mut p, ancestry(first))
     feed(mut p, "Args {arguments(pid, first.name)}")
     let cwd = bounded_link(dir, "cwd")
@@ -73,7 +77,7 @@ fn full_details(t: Task, width: int, rows: int, page: int) -> (List[str], int) {
     feed_files(mut p, dir)
     feed(mut p, file_limit(dir))
     if p.lines.len == 0 && page > 1 {
-        return full_details(t, width, rows, last_page(p))
+        return full_details(t, user, width, rows, last_page(p))
     }
     (copy p.lines, page)
 }
@@ -84,7 +88,7 @@ fn target_details(a: Action, width: int, height: int) -> List[str] {
     if t.born != a.born {
         return ["Process {pid} changed"]
     }
-    let panel = details(t, width, height)
+    let panel = details(t, "", width, height)
     if panel.len < 6 {
         return ["Process {pid} unavailable"]
     }

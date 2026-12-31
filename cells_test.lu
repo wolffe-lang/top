@@ -56,3 +56,36 @@ fn test_a_row_as_wide_as_its_command() {
     assert(page.lines[page.lines.len - 1].ends_with(name))
     assert(page.lines[page.heading].len < 100)
 }
+
+
+fn test_a_long_user_name_in_a_wide_table() {
+    let numbers = Numbers {
+        parent: 1,
+        priority: 20,
+        nice: 0,
+        threads: 1,
+        virt_kib: 4,
+        ticks: 0,
+    }
+    let name = "u".repeat(40)
+    let task = Task { pid: "7", born: 1, state: "S", name: "sleep", info: numbers }
+    let row = Row { task: task, extra: status(""), user: name, leader: "7" }
+    var v = initial_view()
+    v.width = 200
+    assert(user_room(v.width, v.fields, [copy row]) == 40)
+    assert(user_room(60, v.fields, [copy row]) == 8)
+    v.user_width = user_room(v.width, v.fields, [copy row])
+    let h = empty_history("UTC0")
+    let host = Facts {
+        memory: memory(""),
+        now: "",
+        up: "?",
+        avg: "",
+        users: Reading.Unknown,
+        coverage: "",
+    }
+    let order = [Rank { index: 0, pid: 7, weight: Reading.Unknown, cpu: "0.0", label: "" }]
+    let page = frame([row], order, h, [], v, host)
+    assert(page.lines[page.lines.len - 1].contains("{name}  20"))
+    assert(page.lines[page.heading].contains("USER" + " ".repeat(36) + "  PR"))
+}

@@ -31,7 +31,7 @@ fn frame(
     v: View,
     host: Facts,
 ) -> Frame {
-    let plan = layout(table_room(v.width, v.fields, rows), v.fields)
+    let plan = layout_for(table_room(v.width, v.fields, rows, v.user_width), v.fields, v.user_width)
     var lines = List[str]()
 
     for line in summary(rows, h, cpu, host, v) {

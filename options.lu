@@ -103,6 +103,7 @@ fn parse_options(words: List[str], pref: Preferences, mut at: int) -> Options ! 
         }
 
         if arg == "-w" {
+            view.wide = true
             let next = args.get(i) else ""
             if digits(next) {
                 view.width = columns(next)?

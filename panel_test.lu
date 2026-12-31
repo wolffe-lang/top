@@ -40,8 +40,13 @@ fn test_the_keys_turn_detail_pages() {
 fn test_the_detail_panel_has_the_whole_of_a_process() {
     let pid = "{env.pid()}"
     let me = read_task("/proc/{pid}", pid) else return
-    let (first, at) = full_details(me, 45, 4, 1)
+    let (first, at) = full_details(me, "a-very-long-user-name", 45, 4, 1)
     assert(at == 1 && first[0].starts_with("Process {pid} "))
-    let (end, last) = full_details(me, 45, 4, 100000)
+    var head = ""
+    for line in first {
+        head += line
+    }
+    assert(head.contains("user a-very-long-user-name"))
+    let (end, last) = full_details(me, "", 45, 4, 100000)
     assert(last > 1 && end.len >= 1)
 }

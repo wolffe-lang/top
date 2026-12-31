@@ -73,7 +73,7 @@ fn indent(line: str, plan: Layout, depth: int) -> str {
             return (head + part + suffix).trim_end()
         }
 
-        at += field_width(key) + 1
+        at += column(plan, key) + 1
     }
 
     line

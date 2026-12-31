@@ -64,11 +64,11 @@ fn present(
     }
     let i = order[nodes[ui.extra.position].row].index
     if ui.extra.page > 0 {
-        let (part, at) = full_details(data.rows[i].task, room, lines_high, ui.extra.page)
+        let (part, at) = full_details(data.rows[i].task, data.rows[i].user, room, lines_high, ui.extra.page)
         ui.extra.page = at
         return with_panel(main_page, part, width, height)
     }
-    let panel = details(data.rows[i].task, width, height)
+    let panel = details(data.rows[i].task, data.rows[i].user, width, height)
     with_panel(main_page, panel, width, height)
 }
 
