@@ -16,14 +16,14 @@ fn message(ui: Ui) -> str {
         let word = bytes.to_str(ui.draft) else ""
         let label = query_label(ui.query.mode)
 
-        return "{label}: {word}_  {ui.note}"       
-	}
-	
+        return "{label}: {word}_  {ui.note}"
+    }
+
     if ui.query.listing {
         let rules = bytes.to_str(ui.query.rules) else ""
         return "Filters: " + rules.replace("\n", " ")
     }
-    
+
     if ui.note == "Match" {
         return "Match at row {ui.query.last + 1}"
     }
@@ -52,7 +52,7 @@ fn help_page(ui: Ui, width: int) -> Frame {
     (mut lines).push(clip("u U: user   L: find   &: next", width))
     (mut lines).push(clip("V: forest   k: signal   W: save settings", width))
     (mut lines).push(clip("Ctrl-X: extended   *: tag   K: signals   !: stop/resume", width))
-    (mut lines).push(clip("Tab: panel   < > pages  : rule   + name   [ ] views", width))
+    (mut lines).push(clip("Tab: panel  < > {{ }} pages  : rule  + name  [ ] views", width))
     (mut lines).push(clip("Space: refresh   q: quit", width))
     (mut lines).push(clip("Press a key to return", width))
 
@@ -67,14 +67,14 @@ fn window(page: Frame, mut ui: Ui, width: int, height: int) -> Frame {
     if ui.help {
         return help_page(ui, width)
     }
-    
+
     let end = if height > 3 && page.heading > height - 2 then height - 2 else page.heading
     var lines = List[str]()
-    
+
     for i in 0..end - 1 {
         (mut lines).push(page.lines[i])
     }
-    
+
     let note = message(ui)
     // what is being typed stays in sight: a long line shows its end
     if ui.editing && width > 0 && note.len > width {
@@ -85,24 +85,24 @@ fn window(page: Frame, mut ui: Ui, width: int, height: int) -> Frame {
         (mut lines).push(clip(note, width))
     }
     (mut lines).push(page.lines[page.heading])
-    
+
     let room = if height > lines.len then height - lines.len else 1
     let count = page.lines.len - page.heading - 1
     let limit = if count > room then count - room else 0
-    
+
     if ui.offset > limit {
         ui.offset = limit
     }
-    
+
     for i in 0..room {
         let pos = page.heading + 1 + ui.offset + i
         if pos >= page.lines.len {
             break
         }
-        
+
         (mut lines).push(page.lines[pos])
     }
-    
+
     Frame { lines: lines, heading: end }
 }
 

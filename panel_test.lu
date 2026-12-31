@@ -87,3 +87,16 @@ fn test_find_a_block_without_reading_the_ones_before() -> !int {
     assert(walked == 40 && back == 400 && beyond == -1)
     0
 }
+
+fn test_one_key_goes_to_the_end() {
+    var ui = start_ui(500)
+    ui.extra.on = true
+    assert(typed_key(mut ui, 125) && ui.extra.page > 1000000 && ui.extra.sub == -1)
+    assert(typed_key(mut ui, 123) && ui.extra.page == 0 && ui.extra.sub == 0)
+    let pid = "{env.pid()}"
+    let me = read_task("/proc/{pid}", pid) else return
+    let (end, at, sub) = full_details(me, "", 45, 4, 1000000000, -1)
+    assert(at > 1 && sub >= 0 && end.len >= 1)
+    let (same, again, _) = full_details(me, "", 45, 4, at + 1, 0)
+    assert(again == at && same.len >= 1)
+}
