@@ -58,3 +58,14 @@ fn test_name_a_thousand_views() {
     assert(!remember_view(mut v, "v500"))
     assert((bytes.to_str(v.saved) else "").lines().len == 1000 && v.current == 999)
 }
+
+
+fn test_a_long_view_name() {
+    var v = no_views()
+    append_text(mut v.active, "RES>1\n")
+    let name = "n".repeat(1000)
+    assert(remember_view(mut v, name))
+    var other = no_views()
+    assert(restore_view((bytes.to_str(v.saved) else "").trim_end(), mut other))
+    assert((bytes.to_str(other.saved) else "").starts_with("view={name}:"))
+}
