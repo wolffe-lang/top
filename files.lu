@@ -112,7 +112,7 @@ fn find_block(
     var asked = 0
     while at >= 0 && at * per < table {
         let first = at * per
-        let end = if table - first > per then first + per else table
+        let end = first + per
         let numbers = numbers_in(dir, first, end)
         if numbers.len > 0 {
             return (at, numbers)
@@ -130,4 +130,16 @@ fn find_block(
         }
     }
     (-1, List[int]())
+}
+
+// The printed table size is where the pages start, not where they stop: this is
+// the size that reaches the highest descriptor there is. It takes one walk, so
+// it is asked for only at the end of the list.
+fn reach(path: str, size: int) -> int {
+    let top = nearest_number(path, 9223372036854775807, true)
+    if top >= size then top + 1 else size
+}
+
+fn block_count(table: int, per: int) -> int {
+    if table > per then (table + per - 1) / per else 1
 }

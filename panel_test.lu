@@ -100,3 +100,41 @@ fn test_one_key_goes_to_the_end() {
     let (same, again, _) = full_details(me, "", 45, 4, at + 1, 0)
     assert(again == at && same.len >= 1)
 }
+
+fn forward_from_the_start(dir: str) -> str {
+    var seen = ""
+    var block = 0
+    var sub = 0
+    while true {
+        let (part, found, under) = file_page(dir, block, sub, 8, 45, 9)
+        if found < block || found == block && under < sub {
+            break
+        }
+        for line in part {
+            seen += line + "\n"
+        }
+        block = found
+        sub = under + 1
+    }
+    seen
+}
+
+fn test_descriptors_above_the_printed_table_size() -> !int {
+    let dir = "{env.get("TMPDIR") else "/tmp"}/top-above-{env.pid()}"
+    fs.create_dir_all("{dir}/fd")?
+    fs.write_text("{dir}/status", "FDSize:\t64\n")?
+    // two just past the printed size, past the last block it gives
+    for n in [0, 1, 64, 65] {
+        fs.write_text("{dir}/fd/{n}", "")?
+    }
+    let seen = forward_from_the_start(dir)
+    let (end, block, _) = file_page(dir, 1000000000, -1, 8, 45, 9)
+    var last = ""
+    for line in end {
+        last += line + "\n"
+    }
+    fs.remove_dir_all(dir)?
+    assert(seen.contains("\n64:") && seen.contains("\n65:"))
+    assert(block == 8 && last.contains("\n65:"))
+    0
+}

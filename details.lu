@@ -121,11 +121,21 @@ fn file_page(dir: str, asked: int, sub: int, per: int, wide: int, high: int) -> 
         return ([why], 0, 0)
     }
     defer fs.close(take held) else |_| {}
-    let table = table_size(dir)
-    let blocks = if table > per then (table + per - 1) / per else 1
+    var table = table_size(dir)
+    var blocks = block_count(table, per)
     var block = asked
-    let count = fd_count(dir)
     var under = sub
+    // The printed size is trusted unless a lookup just past the blocks it gives
+    // succeeds; only then is the directory walked for where they end. A gap and
+    // then a higher descriptor above the printed size is not looked for: neither
+    // Linux nor PAX can have one, their tables hold every descriptor.
+    if holds(held, "{blocks * per}") {
+        table = reach(path, table)
+        blocks = block_count(table, per)
+    }
+    let known = fd_count(dir)
+    // where the count is not to be had, walk after one empty block
+    let count = if known < 0 then per else known
     if block >= blocks {
         block = blocks - 1
         under = -1
@@ -145,7 +155,7 @@ fn file_page(dir: str, asked: int, sub: int, per: int, wide: int, high: int) -> 
         }
         return (List[str](), -1, 0)
     }
-    let total = if count < 0 then "" else " {count}"
+    let total = if known < 0 then "" else " {known}"
     var lines = ["Files{total}: fd {numbers[0]}-{numbers[numbers.len - 1]}"]
     for n in numbers {
         let name = "{n}"
