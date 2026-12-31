@@ -1,0 +1,45 @@
+use std.env
+use std.fs
+
+// The trees the tests make. A call that fails says what was being done, to
+// what, what the host answered and how full the file system was; `discard`
+// takes the tree away whether the test got what it wanted or not.
+fn scratch(name: str) -> str {
+    "{env.get("TMPDIR") else "/tmp"}/top-{name}-{env.pid()}"
+}
+
+fn failed(what: str, path: str) {
+    let number = os_error()
+    print("{what} {path}: errno {number} {os_error_text(number)}")
+    // the file system the path is on
+    let tmp = env.get("TMPDIR") else "/tmp"
+    let at = if path.starts_with(".") then "." else tmp
+    let s = fs.statfs(at) else return
+    let files = "{s.free_files} of {s.files} files free"
+    print("{at}: {files}, {s.available} of {s.blocks} blocks of {s.fragment_size} free")
+}
+
+fn made(path: str) -> bool {
+    fs.create_dir_all(path) else |_| {
+        failed("mkdir", path)
+        return false
+    }
+    true
+}
+
+fn wrote(path: str, text: str) -> bool {
+    fs.write_text(path, text) else |_| {
+        failed("write", path)
+        return false
+    }
+    true
+}
+
+fn discard(path: str) {
+    let info = fs.lstat(path) else return
+    if info.kind == 1 {
+        fs.remove_dir_all(path) else |_| { failed("remove tree", path) }
+    } else {
+        fs.remove(path) else |_| { failed("remove", path) }
+    }
+}

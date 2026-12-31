@@ -1,34 +1,52 @@
 //! member: false
 
-use std.env
-use std.fs
-
-fn test_list_past_the_old_bounds() -> !int {
-    let dir = "{env.get("TMPDIR") else "/tmp"}/top-many-{env.pid()}"
-    fs.create_dir_all(dir)?
-    for i in 0..70000 {
-        fs.write_text("{dir}/{i}", "")?
+fn filled(dir: str, count: int) -> bool {
+    if !made(dir) {
+        return false
     }
-    let all = numeric_entries(dir)
-    fs.remove_dir_all(dir)?
-    assert((all?).names.len == 70000)
-    0
+    for i in 0..count {
+        if !wrote("{dir}/{i}", "") {
+            return false
+        }
+    }
+    true
 }
 
-
-fn test_hold_only_the_entries_asked_for() -> !int {
-    let dir = "{env.get("TMPDIR") else "/tmp"}/top-window-{env.pid()}"
-    fs.create_dir_all(dir)?
-    for i in 0..5000 {
-        fs.write_text("{dir}/{i}", "")?
+fn listed(dir: str) -> int {
+    let all = numeric_entries(dir) else |_| {
+        failed("list", dir)
+        return -1
     }
-    let head = entry_window(dir, 0, 10, -1)
-    let tail = entry_window(dir, 4995, 10, -1)
-    let told = entry_window(dir, 0, 10, 5000)
-    fs.remove_dir_all(dir)?
-    let (a, total) = head?
-    let (b, _) = tail?
-    let (c, known) = told?
-    assert(a.len == 10 && total == 5000 && b.len == 5 && c.len == 10 && known == 5000)
-    0
+    all.names.len
+}
+
+fn test_list_past_the_old_bounds() {
+    // the number is the point: more than the 65,536 the listing once stopped at
+    let dir = scratch("many")
+    let held = if filled(dir, 70000) then listed(dir) else -1
+    discard(dir)
+    assert(held == 70000)
+}
+
+fn windows_of_many(dir: str) -> bool {
+    let (a, total) = entry_window(dir, 0, 10, -1) else |_| {
+        failed("list the head of", dir)
+        return false
+    }
+    let (b, _) = entry_window(dir, 4995, 10, -1) else |_| {
+        failed("list the tail of", dir)
+        return false
+    }
+    let (c, known) = entry_window(dir, 0, 10, 5000) else |_| {
+        failed("list a counted", dir)
+        return false
+    }
+    a.len == 10 && total == 5000 && b.len == 5 && c.len == 10 && known == 5000
+}
+
+fn test_hold_only_the_entries_asked_for() {
+    let dir = scratch("window")
+    let held = filled(dir, 5000) && windows_of_many(dir)
+    discard(dir)
+    assert(held)
 }

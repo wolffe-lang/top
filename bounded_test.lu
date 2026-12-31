@@ -1,15 +1,10 @@
 //! member: false
 
-use std.env
-use std.fs
-
-fn test_read_a_file_past_the_old_bounds() -> !int {
-    let path = "{env.get("TMPDIR") else "/tmp"}/top-large-{env.pid()}"
+fn test_read_a_file_past_the_old_bounds() {
+    let path = scratch("large")
     let text = "cpu 1 2 3 4\n" + "x".repeat(5000000)
-    fs.write_text(path, text)?
-    let back = measured_text(path)
-    fs.remove(path)?
+    let back = if wrote(path, text) then measured_text(path) else ""
+    discard(path)
     assert(back.len == text.len)
     assert(measured_text("no-such-file") == "")
-    0
 }
