@@ -68,7 +68,7 @@ fn setting(mut pref: Preferences, n: int, line: str) -> bool {
     
     if n == 3 {
         let ms = word.to_int() else |_| { return false }
-        if !digits(word) || ms > 86400000 {
+        if !digits(word) || ms >= longest_delay() * 1000 {
             return false
         }
         pref.delay_ms = ms

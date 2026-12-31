@@ -24,6 +24,12 @@ fn digits(s: str) -> bool {
     s.len > 0
 }
 
+// seconds: half of what the nanosecond clock can count, so that a time plus a
+// delay still fits
+fn longest_delay() -> int {
+    9223372036854775807 / 2000000000
+}
+
 fn delay(s: str) -> int ! {usage} {
     let pieces = s.split(".")
     let whole = pieces[0]
@@ -41,7 +47,7 @@ fn delay(s: str) -> int ! {usage} {
     let padded = "{tail}000"
     let ms = padded[0..3].to_int() else |_| { return usage }
 
-    if sec > 86400 || sec == 86400 && ms > 0 {
+    if sec >= longest_delay() {
         return usage
     }
 

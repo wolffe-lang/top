@@ -15,7 +15,8 @@ fn test_delay_units() -> !int {
 }
 
 fn test_delay_limits() {
-    assert(refused(["-b", "-d", "86400.001"]))
+    assert(refused(["-b", "-d", "4611686018"]))
+    assert(refused(["-b", "-d", "99999999999999999999"]))
     assert(refused(["-b", "-d", "-1"]))
     assert(refused(["-b", "-d", "."]))
     assert(refused(["-b", "-d", "0.0001"]))
@@ -56,5 +57,16 @@ fn test_batch_is_explicit() -> !int {
 fn test_extended_needs_a_terminal() -> !int {
     assert(options(["--extended"])?.extended)
     assert(refused(["--extended", "-b"]))
+    0
+}
+
+
+fn test_a_delay_of_a_year() -> !int {
+    assert(delay("31536000")? == 31536000000)
+    var line = 1
+    var pref = defaults()
+    pref.delay_ms = 31536000000
+    let text = encode(pref.fields, pref.delay_ms)
+    assert(decode_settings(text, mut line)?.delay_ms == 31536000000)
     0
 }
