@@ -32,8 +32,10 @@ fn test_panel_keys() {
 fn test_pax_counters_where_the_files_are() {
     let cpu = machine("cpu 2 0 0 2 0 0 0 0\ncpu0 1 1 0 2 0 0 0 0")
     let pax = pulse(cpu, "fixtures/pax/proc", true)
-    assert(pax.cpus.len == 2 && pax.cpus[1].ticks == 16)
-    assert(show(pax.requests[0]) == "8" && show(pax.more) == "3")
+    assert(pax.cpus.len == 16 && pax.cpus[1].ticks == 360935 && pax.cpus[1].user == 37)
+    let asked = pax.requests
+    assert(show(asked[0]) == "801" && show(asked[1]) == "3387" && show(asked[2]) == "481")
+    assert(show(asked[3]) == "15" && show(asked[4]) == "1" && show(pax.more) == "?")
     let other = pulse(cpu, "fixtures/linux/proc", true)
     assert(other.cpus.len == 1 && other.cpus[0].ticks == 4)
     assert(other.requests.len == 0 && show(other.more) == "?")

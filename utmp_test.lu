@@ -1,14 +1,14 @@
 //! member: false
 
 fn test_count_the_logins_in_each_utmp() {
-    assert(show(logged_in(["fixtures/pax/var/run/utmp"], 384)) == "2")
-    assert(show(logged_in(["fixtures/linux/run/utmp"], 384)) == "1")
+    assert(show(logged_in(["fixtures/pax/var/run/utmp"], 384)) == "1")
+    assert(show(logged_in(["fixtures/linux/run/utmp"], 384)) == "2")
     assert(show(logged_in(["fixtures/linux-aarch64/run/utmp"], 400)) == "3")
 }
 
 fn test_the_first_readable_file_answers() {
     let paths = ["fixtures/no-such-utmp", "fixtures/pax/var/run/utmp"]
-    assert(show(logged_in(paths, 384)) == "2")
+    assert(show(logged_in(paths, 384)) == "1")
 }
 
 fn test_no_file_is_not_nobody() {

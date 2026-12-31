@@ -21,9 +21,9 @@ fn test_shared_memory() {
 }
 
 fn test_shared_memory_wherever_status_has_it() {
-    let pax = fs.read_text("fixtures/pax/proc/1/status") else ""
+    let pax = fs.read_text("fixtures/pax/proc/101/status") else ""
     let linux = fs.read_text("fixtures/linux/proc/1/status") else ""
-    assert(show(status(pax).shr) == "800")
+    assert(show(status(pax).shr) == "396" && show(status(pax).res) == "636")
     assert(show(status(linux).shr) == "9000")
 }
 

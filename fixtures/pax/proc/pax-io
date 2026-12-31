@@ -1,3 +1,17 @@
-active 2
-io under-klock 8 off-klock 3 under-klock-data 1 disk0-reads 5
-io-under journal 1
+io-reads meta 204 data 470 run 0 queue 2633 journal 1 other 102
+io-rsect meta 1626 data 3760 run 0 queue 35608 journal 8 other 16406
+io-size 512 6 1k 1 2k 0 4k 3096 8k 51 16k 35 32k 40 64k 117 128k 64 more 0
+io-lat 64us 848 128us 2281 256us 212 512us 59 1ms 2 2ms 2 4ms 6 8ms 0 16ms 0 more 0 sum-us 332205 late 52
+io-cache hits 260390 misses 5126 ready 3807 inflight 1185 taken 4625 admitted 5137
+io-evict clean-data 4435 clean-meta 190 written-data 0 written-meta 0 refused 0 dropped 1 failed 0 given 0 forget 1 raw 0 stray 0
+io-ahead issued 1942 used 666 unused 1133
+io-map on 0 frames 0 untracked 0
+io-kind meta-cold 0 meta-reread 0 meta-written 0 data-cold 0 data-reread 0 data-written 0 other-cold 0 other-reread 0 other-written 0
+io-kreq cold 0 reread 0 written 0 untracked 0
+io-reuse 2m 0 8m 0 32m 0 128m 0 512m 0 2g 0 more 0
+ext2-dir lookups 2262 find-blocks 2263 list-blocks 6223 hits 0 candidates 0 false 0 seeded 0 discards 0 drops 0 evictions 0 refused 0 eio 0 pages 0 peak-pages 0 moved 0
+io under-klock 801 under-klock-data 481 off-klock 3387 exec-hold-max 7 exec-hold-last 7 exec-copy-last 7 disk0-reads 15
+io-under data 481 meta-read 219 meta-write 1 journal 1 flush 2 raw 67 other 30 usb 0 lent 8 cow 0 lent-wait 0 lent-changed 0
+io-late seen 4135 over-16ms 0 over-64ms 0 over-256ms 0 over-1024ms 0 late 53 under-us 67109 longest-us 2214 budget-out 1 bo-call 0 bo-boundary 0 bo-end 0 bo-flusher 0 bo-fault 1 bo-exec 0 bo-nr 0 bo-aioq 1 bo-chain 0 bo-dirty 2 bo-p2-data 0 bo-p2-nondata 0 mixed-sent 0 mixed-under 0 behind-data 15
+io-given-up-total 0 0
+text-refused 0

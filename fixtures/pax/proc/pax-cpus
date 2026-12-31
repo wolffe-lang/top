@@ -1,3 +1,29 @@
-cpu 0 apic 0 boot current pid 8 ticks 18 user 5 resched 0
-cpu 2 apic 4 runs current idle ticks 16 user 2 wakes 18
-more 3
+available 16
+active 16
+source ACPI MADT
+online-capable 0
+disabled 4
+started 16
+idle 15
+heap-started 0
+signals set 59 merged 0 taken 8 slept-with-one-pending 0
+klock passovers 0 pass-cycles 200000
+klock wait-every 8
+fast answers 52427 wakes 0 revoked 0 refused pending 0 tracer 0 step 0 ended 0 call 0 trace 0 resched 0 veto 0 waiters 0
+reads answered 0 refused 13
+cpu 0 apic 0 boot current idle ticks 360935 user 8 resched 200 kthreads 996587 tlb 55 nmis 0
+cpu 1 apic 2 runs current idle ticks 360935 user 37 resched 29257 kthreads 0 tlb 161 wakes 390280 nmis 0
+cpu 2 apic 4 runs current idle ticks 360935 user 5 resched 29276 kthreads 0 tlb 161 wakes 390345 nmis 0
+cpu 3 apic 6 runs current idle ticks 360935 user 1 resched 12428 kthreads 0 tlb 182 wakes 373513 nmis 0
+cpu 4 apic 8 runs current idle ticks 360935 user 3 resched 12214 kthreads 0 tlb 183 wakes 373309 nmis 0
+cpu 5 apic 10 runs current idle ticks 360935 user 5 resched 366 kthreads 0 tlb 179 wakes 361466 nmis 0
+cpu 6 apic 12 runs current idle ticks 360935 user 0 resched 241 kthreads 0 tlb 182 wakes 361345 nmis 0
+cpu 7 apic 14 runs current idle ticks 360935 user 0 resched 229 kthreads 0 tlb 183 wakes 361339 nmis 0
+cpu 8 apic 1 runs current idle ticks 360935 user 0 resched 221 kthreads 0 tlb 180 wakes 361328 nmis 0
+cpu 9 apic 3 runs current idle ticks 360935 user 0 resched 199 kthreads 0 tlb 183 wakes 361309 nmis 0
+cpu 10 apic 5 runs current idle ticks 360935 user 0 resched 177 kthreads 0 tlb 183 wakes 361287 nmis 0
+cpu 11 apic 7 runs current idle ticks 360935 user 0 resched 136 kthreads 0 tlb 181 wakes 361245 nmis 0
+cpu 12 apic 9 runs current idle ticks 360935 user 0 resched 112 kthreads 0 tlb 183 wakes 361223 nmis 0
+cpu 13 apic 11 runs current pid 112 ticks 360935 user 2 resched 79 kthreads 0 tlb 183 wakes 361183 nmis 0
+cpu 14 apic 13 runs current idle ticks 360935 user 0 resched 65 kthreads 0 tlb 183 wakes 361177 nmis 0
+cpu 15 apic 15 runs current idle ticks 360935 user 2 resched 46 kthreads 0 tlb 183 wakes 361156 nmis 0
