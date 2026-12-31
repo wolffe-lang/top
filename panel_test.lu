@@ -1,6 +1,7 @@
 //! member: false
 
 use std.env
+use std.fs
 
 fn test_side_or_bottom() {
     let page = Frame { lines: ["Title"], heading: 0 }
@@ -10,7 +11,6 @@ fn test_side_or_bottom() {
     assert(wide.lines[0].ends_with(" | Details"))
     assert(table_width(false, 132) == 132 && table_width(true, 132) == 84)
 }
-
 
 fn test_pages_hold_every_byte() {
     let args = "Args " + "a".repeat(100000) + "z"
@@ -62,4 +62,28 @@ fn test_the_detail_panel_has_the_whole_of_a_process() {
     assert(seen.contains("Files ") && seen.contains("0:") && seen.contains("Open limit"))
     let (end, last, _) = full_details(me, "", 45, 4, 1000000000000, 0)
     assert(last > 1 && end.len >= 1)
+}
+
+fn test_find_a_block_without_reading_the_ones_before() -> !int {
+    let path = "{env.get("TMPDIR") else "/tmp"}/top-blocks-{env.pid()}"
+    fs.create_dir_all(path)?
+    for n in [0, 3, 400, 4000] {
+        fs.write_text("{path}/{n}", "")?
+    }
+    let dir = fs.open_dir(path)?
+    let low = numbers_in(dir, 0, 10)
+    let (next, over) = find_block(dir, path, 1, 10, 4096, false, -1)
+    let (last, end) = find_block(dir, path, 409, 10, 4096, true, -1)
+    let (none, _) = find_block(dir, path, 401, 10, 4000, false, -1)
+    // with no budget the walk finds the same blocks
+    let (walked, _) = find_block(dir, path, 1, 10, 4096, false, 0)
+    let (back, _) = find_block(dir, path, 409, 10, 4096, true, 0)
+    let (beyond, _) = find_block(dir, path, 401, 10, 4000, false, 0)
+    let highest = nearest_number(path, 1000000, true)
+    fs.close(take dir)?
+    fs.remove_dir_all(path)?
+    assert(low.len == 2 && low[1] == 3 && highest == 4000)
+    assert(next == 40 && over[0] == 400 && last == 400 && end[0] == 4000 && none == -1)
+    assert(walked == 40 && back == 400 && beyond == -1)
+    0
 }

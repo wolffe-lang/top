@@ -89,3 +89,12 @@ fn paged(lines: List[str], width: int, rows: int, page: int) -> (List[str], int)
     }
     (copy p.lines, page)
 }
+
+// how many rows these lines take once wrapped
+fn wrapped(lines: List[str], width: int) -> int {
+    var rows = 0
+    for line in lines {
+        rows += if line.len == 0 then 1 else (line.len + width - 1) / width
+    }
+    rows
+}

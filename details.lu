@@ -1,3 +1,5 @@
+use std.fs
+
 fn user_note(user: str) -> str {
     if user == "" then "" else "  user {user}"
 }
@@ -61,17 +63,15 @@ fn details(t: Task, user: str, width: int, height: int) -> List[str] {
 }
 
 // Pages 1 and up of the detail panel: every value whole. The pages of the head
-// come first, then a block of files a page, with as many sub-pages as the long
-// targets in that block need. A block is found by its number, so a page reads
-// only its own files. A `sub` below zero asks for the last one.
-fn full_details(
-    t: Task,
-    user: str,
-    width: int,
-    rows: int,
-    page: int,
-    sub: int,
-) -> (List[str], int, int) {
+// come first, then a page for each block of descriptor numbers, with as many
+// sub-pages as long targets need. A block is found by its numbers, so a page
+// reads no file but its own, and blocks holding none are passed over. A `sub`
+// below zero asks for the last one, which is also how one goes back.
+fn full_details(t: Task, user: str, width: int, rows: int, page: int, sub: int) -> (
+    List[str],
+    int,
+    int,
+) {
     let pid = t.pid
     let dir = "/proc/{pid}"
     let first = read_task(dir, pid) else |_| { return (["Process gone"], 1, 0) }
@@ -79,50 +79,70 @@ fn full_details(
         return (["Process changed"], 1, 0)
     }
     let high = if rows < 1 then 1 else rows
+    let wide = if width < 1 then 1 else width
     var head = List[str]()
     (mut head).push("Process {pid} {first.name}{user_note(user)}")
     (mut head).push(ancestry(first))
     (mut head).push("Args {arguments(pid, first.name)}")
     let cwd = bounded_link(dir, "cwd")
     (mut head).push("Cwd {cwd}")
-    var measure = start_page(width, high, 1)
-    var tall = 0
-    let wide = measure.width
-    for line in head {
-        tall += if line.len == 0 then 1 else (line.len + wide - 1) / wide
-    }
-    let heads = (tall + high - 1) / high
+    (mut head).push(file_limit(dir))
+    let heads = (wrapped(head, wide) + high - 1) / high
     if page <= heads {
         if sub > 0 {
             return full_details(t, user, width, rows, page + 1, 0)
         }
-        let (part, at) = paged(head, width, high, page)
+        let (part, at) = paged(head, wide, high, page)
         return (part, at, 0)
     }
+    let path = "{dir}/fd"
+    let held = fs.open_dir(path) else |e| {
+        let why = match e {
+            denied => "Files denied",
+            _ => "Files unavailable",
+        }
+        return ([why], heads + 1, 0)
+    }
+    defer fs.close(take held) else |_| {}
     let per = if high > 1 then high - 1 else 1
-    let block = page - heads - 1
-    // a number this far past the end would not fit the arithmetic of a skip
-    let skip = if block > 9223372036854775807 / per then 9223372036854775807 else block * per
-    let (files, total) = file_block(dir, skip, per)
-    let blocks = if total == 0 then 1 else (total + per - 1) / per
+    let table = table_size(dir)
+    let blocks = if table > per then (table + per - 1) / per else 1
+    var block = page - heads - 1
+    let count = fd_count(dir)
+    var under = sub
     if block >= blocks {
-        return full_details(t, user, width, rows, heads + blocks, -1)
+        block = blocks - 1
+        under = -1
     }
-    var lines = copy files
-    if block == blocks - 1 {
-        (mut lines).push(file_limit(dir))
+    var (found, numbers) = find_block(held, path, block, per, table, under < 0, count)
+    if found < 0 && under >= 0 {
+        // nothing further on: stay on the last there is
+        under = -1
+        let (last, rest) = find_block(held, path, blocks - 1, per, table, true, count)
+        found = last
+        numbers = rest
     }
-    var all = 0
-    for line in lines {
-        all += if line.len == 0 then 1 else (line.len + wide - 1) / wide
+    if found < 0 {
+        let (any, _) = find_block(held, path, 0, per, table, false, count)
+        if any < 0 {
+            return (["Files 0"], heads + 1, 0)
+        }
+        // nothing further back: the end of the head
+        return full_details(t, user, width, rows, heads, -1)
     }
-    let subs = (all + high - 1) / high
-    if sub >= subs && block < blocks - 1 {
-        return full_details(t, user, width, rows, page + 1, 0)
+    let total = if count < 0 then "" else " {count}"
+    var lines = ["Files{total}: fd {numbers[0]}-{numbers[numbers.len - 1]}"]
+    for n in numbers {
+        let name = "{n}"
+        (mut lines).push("{name}:{bounded_link(path, name)}")
     }
-    let chosen = if sub < 0 || sub >= subs then subs - 1 else sub
-    let (part, _) = paged(lines, width, high, chosen + 1)
-    (part, page, chosen)
+    let subs = (wrapped(lines, wide) + high - 1) / high
+    if under >= subs && found < blocks - 1 {
+        return full_details(t, user, width, rows, heads + found + 2, 0)
+    }
+    let chosen = if under < 0 || under >= subs then subs - 1 else under
+    let (part, _) = paged(lines, wide, high, chosen + 1)
+    (part, heads + found + 1, chosen)
 }
 
 fn target_details(a: Action, width: int, height: int) -> List[str] {

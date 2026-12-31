@@ -47,7 +47,13 @@ fn bounded_link(path: str, key: str) -> str {
     // ask again with twice the room until the target fits
     var room = 4096
     while true {
-        let raw = fs_read_link_component(dir.fd, key.bytes(), room, id.dev, id.ino) else |e| match e {
+        let raw = fs_read_link_component(
+            dir.fd,
+            key.bytes(),
+            room,
+            id.dev,
+            id.ino,
+        ) else |e| match e {
             denied => { return "denied" },
             changed => { return "changed" },
             budget => {
@@ -61,16 +67,30 @@ fn bounded_link(path: str, key: str) -> str {
     "unavailable"
 }
 
+// The number a cursor record names, -1 for a name that is not one.
+fn entry_number(record: List[byte]) -> int {
+    if record.len < 2 {
+        return -1
+    }
+    var number = 0
+    for i in 1..record.len {
+        let digit = record[i] as int - 48
+        if digit < 0 || digit > 9 {
+            return -1
+        }
+        number = number * 10 + digit
+    }
+    number
+}
+
 // Walk a numbered directory and hold only the numbers from `first` on, `most`
 // of them: what is not shown costs a step and no memory. A caller that knows how
 // many entries there are passes `known` and the walk stops with the last number
 // it wants; with -1 it goes to the end and counts.
-fn entry_window(
-    path: str,
-    first: int,
-    most: int,
-    known: int,
-) -> (List[int], int) ! {denied, unavailable} {
+fn entry_window(path: str, first: int, most: int, known: int) -> (List[int], int) ! {
+    denied,
+    unavailable,
+} {
     let dir = fs.open_dir(path) else |e| match e {
         denied => { return denied },
         _ => { return unavailable },
@@ -87,7 +107,6 @@ fn entry_window(
     var ended = false
     while !ended && (known < 0 || numbers.len < most) {
         region entry {
-            var number = -1
             let record = fs_dir_cursor_next(cur) else |e| match e {
                 eof => {
                     ended = true
@@ -96,17 +115,7 @@ fn entry_window(
                 budget => { return unavailable },
                 io => { return unavailable },
             }
-            if record.len > 1 {
-                number = 0
-                for i in 1..record.len {
-                    let digit = record[i] as int - 48
-                    if digit < 0 || digit > 9 {
-                        number = -1
-                        break
-                    }
-                    number = number * 10 + digit
-                }
-            }
+            let number = entry_number(record)
             if number >= 0 {
                 if at >= first && numbers.len < most {
                     (mut numbers).push(number)
@@ -117,4 +126,38 @@ fn entry_window(
     }
     let total = if known < 0 then at else known
     (numbers, total)
+}
+
+// The number nearest to `from` in a numbered directory, at or above it, or with
+// `back` below it; -1 when there is none. One walk, holding nothing.
+fn nearest_number(path: str, from: int, back: bool) -> int {
+    let dir = fs.open_dir(path) else |_| { return -1 }
+    defer fs.close(take dir) else |_| {}
+    let bound: int = 9223372036854775807 / 64
+    let cur = fs_dir_cursor_open(dir.fd, bound, bound * 32, 255, bound) else |_| { return -1 }
+    defer fs_dir_cursor_close(cur) else |_| {}
+    var near = -1
+    var ended = false
+    while !ended {
+        region entry {
+            let record = fs_dir_cursor_next(cur) else |e| match e {
+                eof => {
+                    ended = true
+                    List[byte]()
+                },
+                budget => { return -1 },
+                io => { return -1 },
+            }
+            let n = entry_number(record)
+            let nearer = if back {
+                n < from && n > near
+            } else {
+                n >= from && (near < 0 || n < near)
+            }
+            if n >= 0 && nearer {
+                near = n
+            }
+        }
+    }
+    near
 }

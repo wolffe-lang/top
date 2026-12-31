@@ -64,19 +64,70 @@ fn open_files(dir: str, width: int, rows: int) -> List[str] {
     fit_files(labels, total, width, rows)
 }
 
-// one block of the file pages: a heading and the files from `first` on, one each
-fn file_block(dir: str, first: int, per: int) -> (List[str], int) {
-    let path = "{dir}/fd"
-    let (numbers, total) = entry_window(path, first, per, fd_count(dir)) else |e| match e {
-        denied => { return (["Files denied"], 0) },
-        unavailable => { return (["Files unavailable"], 0) },
+// Every number a descriptor of this process can have is below this. status
+// says it; where it does not, the directory is walked once for its highest.
+fn table_size(dir: str) -> int {
+    let lines = measured_text("{dir}/status").lines()
+    match read_value(lines, "FDSize:", 1, false) {
+        Reading.Known(n) => n,
+        Reading.Unknown => nearest_number("{dir}/fd", 9223372036854775807, true) + 1,
     }
-    var lines = List[str]()
-    let last = first + numbers.len
-    (mut lines).push("Files {total}: {first + 1}-{last}")
-    for id in numbers {
-        let name = "{id}"
-        (mut lines).push("{name}:{bounded_link(path, name)}")
+}
+
+fn holds(dir: fs.File, name: str) -> bool {
+    let _ = fs.lstat_at(dir, name) else |_| { return false }
+    true
+}
+
+// The numbers in [first, end) that name a descriptor. Each is asked for by name,
+// so nothing before `first` is read.
+fn numbers_in(dir: fs.File, first: int, end: int) -> List[int] {
+    var numbers = List[int]()
+    for n in first..end {
+        region probe {
+            if holds(dir, "{n}") {
+                (mut numbers).push(n)
+            }
+        }
     }
-    (lines, total)
+    numbers
+}
+
+// The first block of `per` numbers from `block` on that holds a descriptor, going
+// up or down; -1 when there is none that way. A short gap is crossed by asking
+// name by name; once that has cost `budget` names, the number of entries, one
+// walk of the directory finds the next one instead. Either way the cost is the
+// smaller of the two. A budget below zero means the count is not known.
+fn find_block(
+    dir: fs.File,
+    path: str,
+    block: int,
+    per: int,
+    table: int,
+    back: bool,
+    budget: int,
+) -> (int, List[int]) {
+    let step = if back then -1 else 1
+    var at = block
+    var asked = 0
+    while at >= 0 && at * per < table {
+        let first = at * per
+        let end = if table - first > per then first + per else table
+        let numbers = numbers_in(dir, first, end)
+        if numbers.len > 0 {
+            return (at, numbers)
+        }
+        asked += end - first
+        at += step
+        if budget >= 0 && asked > budget {
+            let from = if back then (at + 1) * per else at * per
+            let near = nearest_number(path, from, back)
+            if near < 0 {
+                break
+            }
+            at = near / per
+            asked = 0
+        }
+    }
+    (-1, List[int]())
 }
