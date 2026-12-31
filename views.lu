@@ -5,10 +5,12 @@ struct Views {
     active: List[byte],
     saved: List[byte],
     current: int,
+    count: int,
+    names: Map[str, bool],
 }
 
 fn no_views() -> Views {
-    Views { active: [], saved: [], current: -1 }
+    Views { active: [], saved: [], current: -1, count: 0, names: Map[str, bool]() }
 }
 
 fn valid_name(name: str) -> bool {
@@ -36,16 +38,17 @@ fn remember_view(mut v: Views, name: str) -> bool {
     if !valid_name(name) || v.active.len == 0 {
         return false
     }
-    let saved = bytes.to_str(v.saved) else ""
-    let lines = saved.lines()
-    for line in lines {
-        if line.starts_with("view={name}:") {
-            return false
-        }
+    // ask the index, not the text: copying the list for every view it holds
+    // cost its square in memory
+    if v.names[name] else false {
+        return false
     }
     let encoded = hex.encode(v.active)
     append_text(mut v.saved, "view={name}:{encoded}\n")
-    v.current = lines.len
+    let key = "{name}"
+    v.names[copy key] = true
+    v.current = v.count
+    v.count += 1
     true
 }
 

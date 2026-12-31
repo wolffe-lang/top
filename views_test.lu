@@ -69,3 +69,13 @@ fn test_a_long_view_name() {
     assert(restore_view((bytes.to_str(v.saved) else "").trim_end(), mut other))
     assert((bytes.to_str(other.saved) else "").starts_with("view={name}:"))
 }
+
+
+fn test_load_four_thousand_views_in_little_memory() {
+    var v = no_views()
+    for i in 0..4000 {
+        assert(restore_view("view=v{i}:5245533e310a", mut v))
+    }
+    assert(v.current == 3999)
+    assert(!restore_view("view=v7:5245533e310a", mut v))
+}
