@@ -1,5 +1,15 @@
 fn query_key(mut ui: Ui, key: int) -> bool {
     if ui.query.listing {
+        if key == 62 {
+            ui.query.page += 1
+            return true
+        }
+        if key == 60 {
+            if ui.query.page > 0 {
+                ui.query.page -= 1
+            }
+            return true
+        }
         ui.query.listing = false
         return true
     }
@@ -17,6 +27,7 @@ fn query_key(mut ui: Ui, key: int) -> bool {
     
     if key == 15 {
         ui.query.listing = true
+        ui.query.page = 0
         return true
     }
     

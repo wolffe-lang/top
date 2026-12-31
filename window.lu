@@ -79,6 +79,8 @@ fn window(page: Frame, mut ui: Ui, width: int, height: int) -> Frame {
     // what is being typed stays in sight: a long line shows its end
     if ui.editing && width > 0 && note.len > width {
         (mut lines).push(note[note.len - width..])
+    } else if ui.query.listing && note.len > width {
+        (mut lines).push(filter_page(mut ui, note, width))
     } else {
         (mut lines).push(clip(note, width))
     }
@@ -102,4 +104,16 @@ fn window(page: Frame, mut ui: Ui, width: int, height: int) -> Frame {
     }
     
     Frame { lines: lines, heading: end }
+}
+
+// a filter list wider than the screen is read a page at a time
+fn filter_page(mut ui: Ui, list: str, width: int) -> str {
+    let room = if width > 24 then width - 24 else 1
+    let pages = (list.len + room - 1) / room
+    if ui.query.page >= pages {
+        ui.query.page = pages - 1
+    }
+    let first = ui.query.page * room
+    let end = if first + room > list.len then list.len else first + room
+    clip("{ui.query.page + 1}/{pages} < >  {list[first..end]}", width)
 }

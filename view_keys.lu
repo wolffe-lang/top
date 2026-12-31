@@ -14,7 +14,7 @@ fn typed_key(mut ui: Ui, key: int) -> bool {
         ui.offset = 0
         return true
     }
-    if ui.extra.panel <= 2 && (key == 60 || key == 62) {
+    if !ui.query.listing && ui.extra.panel <= 2 && (key == 60 || key == 62) {
         if key == 62 {
             ui.extra.page += 1
         } else if ui.extra.page > 0 {

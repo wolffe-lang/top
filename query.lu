@@ -12,6 +12,7 @@ struct Query {
     any_id: bool,
     replace: bool,
     listing: bool,
+    page: int,
 }
 
 fn no_query() -> Query {
@@ -26,6 +27,7 @@ fn no_query() -> Query {
         any_id: false,
         replace: false,
         listing: false,
+        page: 0,
     }
 }
 

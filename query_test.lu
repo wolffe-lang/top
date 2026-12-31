@@ -47,3 +47,31 @@ fn test_stack_a_thousand_filters() {
     }
     assert(ui.query.count == 1000 && read_rules(ui.query).len == 1000)
 }
+
+
+fn test_read_every_filter_listed() {
+    var ui = start_ui(500)
+    for i in 0..300 {
+        ui.query.mode = 111
+        submit_query(mut ui, "PID={i}")
+    }
+    assert(query_key(mut ui, 15))
+    let page = Frame { lines: ["title", "PID", "1"], heading: 1 }
+    let first = window(page, mut ui, 60, 8).lines[0]
+    assert(first.starts_with("1/") && first.contains("oPID=0 "))
+    var whole = ""
+    var at = 0
+    while true {
+        ui.query.page = at
+        let line = window(page, mut ui, 60, 8).lines[0]
+        if ui.query.page != at {
+            break
+        }
+        let mark = line.find("  ") else 0
+        whole += line[mark + 2..]
+        at += 1
+    }
+    assert(whole.contains("oPID=150 ") && whole.ends_with("oPID=299 "))
+    assert(query_key(mut ui, 60) && ui.query.listing)
+    assert(query_key(mut ui, 113) && !ui.query.listing)
+}
