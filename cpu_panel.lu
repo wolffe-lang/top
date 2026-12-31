@@ -1,0 +1,46 @@
+fn panel_rows(width: int, height: int) -> int {
+    if width < 120 {
+        return 5
+    }
+    if height < 2 then 1 else height - 1
+}
+
+fn activity_page(
+    old: List[Activity],
+    now: List[Activity],
+    more: Reading,
+    page: int,
+    rows: int,
+) -> List[str] {
+    if now.len == 0 {
+        return ["No per-CPU reading"]
+    }
+    let pages = (now.len + rows - 1) / rows
+    let part = page % pages
+    let suffix = match more {
+        Reading.Known(n) => "  missing {n}",
+        _ => "",
+    }
+    var lines = List[str]()
+    (mut lines).push("CPU activity {part + 1}/{pages}  < >{suffix}")
+    for i in part * rows..(part + 1) * rows {
+        if i >= now.len {
+            break
+        }
+        (mut lines).push(activity_line(old, now[i]))
+    }
+    lines
+}
+
+fn io_panel(old: List[Reading], now: List[Reading]) -> List[str] {
+    var lines = List[str]()
+    (mut lines).push("Lock timing unavailable")
+    let labels = ["Under lock", "Off lock", "Data under lock", "Disk 0 reads", "Journal under lock"]
+    for i in 0..labels.len {
+        let before = old.get(i) else Reading.Unknown
+        let after = now.get(i) else Reading.Unknown
+        let value = difference(after, before)
+        (mut lines).push("{labels[i]}: {show(value)} requests")
+    }
+    lines
+}

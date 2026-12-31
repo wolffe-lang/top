@@ -17,3 +17,24 @@ fn test_cpu_records_have_different_lengths() {
     assert(show(pax_field(tail, "more ", "more")) == "3")
     assert(show(io_counts(boot)[0]) == "?")
 }
+
+fn test_counts_are_not_seconds() {
+    let a = io_counts("io under-klock 10 off-klock 2\nio-under journal 1\n")
+    let b = io_counts("io under-klock 17 off-klock 5\nio-under journal 3\n")
+    let lines = io_panel(a, b)
+    assert(lines[0] == "Lock timing unavailable")
+    assert(lines[1] == "Under lock: 7 requests")
+    assert(lines[2] == "Off lock: 3 requests")
+    assert(lines[3] == "Data under lock: ? requests")
+    assert(lines[5] == "Journal under lock: 2 requests")
+}
+
+fn test_page_wraps() {
+    let a = Activity { id: 1, ticks: 40, user: 8 }
+    let b = Activity { id: 7, ticks: 55, user: 11 }
+    let rows = [a, b]
+    let second = activity_page([], rows, Reading.Known(3), 1, 1)
+    assert(second[0].contains("missing 3"))
+    assert(second[1].contains("  7"))
+    assert(activity_page([], rows, Reading.Unknown, 2, 1)[1].contains("  1"))
+}
