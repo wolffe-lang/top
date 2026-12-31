@@ -70,3 +70,11 @@ fn test_bytes_become_kib() -> !int {
     assert(rejected("7 (x) S 1 7 7 0 -1 0 0 0 0 0 3 2 0 0 20 0 1 0 93 -1"))
     0
 }
+
+fn test_an_ended_process_has_no_threads() -> !int {
+    let tail = "1 7 7 0 -1 0 0 0 0 0 3 2 0 0 20 0 0 0 93 0 0"
+    let t = parse_task("7", "7 (done) Z {tail}")?
+    assert(t.state == "Z" && t.info.threads == 0)
+    assert(rejected("7 (live) S {tail}"))
+    0
+}
