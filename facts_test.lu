@@ -1,0 +1,31 @@
+//! member: false
+
+fn top_of(root: str) -> List[str] {
+    var seen = complete()
+    let host = Facts {
+        memory: memory(""),
+        now: "12:00:00",
+        up: uptime(measured_text("{root}/uptime", 1024, mut seen)),
+        avg: load(measured_text("{root}/loadavg", 1024, mut seen)),
+        users: Reading.Known(1),
+        coverage: notice(seen),
+    }
+    let cpu = machine(measured_text("{root}/stat", 4194304, mut seen))
+    var h = empty_history("UTC0")
+    h.cpu = counters("cpu 10 0 0 90 0 0 0 0")
+    summary([], h, cpu, host, initial_view())
+}
+
+fn test_show_what_the_files_say() {
+    let lines = top_of("fixtures/linux/proc")
+    assert(lines[0] == "top - 12:00:00 up 4 days,  2:30,  1 user,  load average: 0.52, 0.58, 0.59")
+    assert(lines[2].contains("20.0 us,"))
+    assert(lines[2].contains("70.0 id"))
+}
+
+fn test_only_the_missing_fields_are_unknown() {
+    let lines = top_of("fixtures/pax/proc")
+    assert(lines[0] == "top - 12:00:00 up ?,  1 user,  load average: ?, ?, ?")
+    assert(lines[1].starts_with("Tasks: 0 total"))
+    assert(lines[2] == "%Cpu(s): ?")
+}
