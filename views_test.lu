@@ -1,0 +1,19 @@
+//! member: false
+
+use std.bytes
+
+fn test_named_views() {
+    var v = no_views()
+    append_text(mut v.active, "RES>1MiB\nCOMMAND=x:y\n")
+    assert(remember_view(mut v, "working"))
+    assert(!remember_view(mut v, "working"))
+    assert(!remember_view(mut v, "bad:name"))
+    let text = bytes.to_str(v.saved) else ""
+    var other = no_views()
+    assert(restore_view(text.trim_end(), mut other))
+    (mut other.active).reset()
+    assert(cycle(mut other, true))
+    let result = bytes.to_str(other.active) else ""
+    assert(result == "RES>1MiB\nCOMMAND=x:y\n")
+    assert(!restore_view("view=bad:ff", mut other))
+}

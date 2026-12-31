@@ -1,0 +1,91 @@
+use std.bytes
+use std.hex
+
+struct Views {
+    active: List[byte],
+    saved: List[byte],
+    current: int,
+}
+
+fn no_views() -> Views {
+    Views { active: [], saved: [], current: -1 }
+}
+
+fn valid_name(name: str) -> bool {
+    if name.len < 1 || name.len > 24 {
+        return false
+    }
+    for b in name.bytes() {
+        let n = b as int
+        if n < 33 || n > 126 || n == 58 {
+            return false
+        }
+    }
+    true
+}
+
+fn tests_for(text: str) -> List[Predicate] ! {invalid} {
+    var tests = List[Predicate]()
+    for line in text.lines() {
+        if line.len > 128 || tests.len >= 6 {
+            return invalid
+        }
+        (mut tests).push(predicate(line)?)
+    }
+    tests
+}
+
+fn remember_view(mut v: Views, name: str) -> bool {
+    if !valid_name(name) || v.active.len == 0 {
+        return false
+    }
+    let saved = bytes.to_str(v.saved) else ""
+    let lines = saved.lines()
+    if lines.len >= 8 {
+        return false
+    }
+    for line in lines {
+        if line.starts_with("view={name}:") {
+            return false
+        }
+    }
+    let encoded = hex.encode(v.active)
+    append_text(mut v.saved, "view={name}:{encoded}\n")
+    v.current = lines.len
+    true
+}
+
+fn restore_view(line: str, mut v: Views) -> bool {
+    let body = line.strip_prefix("view=") else |_| { return false }
+    let cut = body.find(":") else |_| { return false }
+    let name = body[..cut]
+    if line.len > 1600 || !valid_name(name) {
+        return false
+    }
+    let text = hex.decode_str(body[cut + 1..]) else |_| { return false }
+    for b in text.bytes() {
+        let n = b as int
+        if n != 10 && (n < 32 || n > 126) {
+            return false
+        }
+    }
+    let _ = tests_for(text) else |_| { return false }
+    (mut v.active).reset()
+    append_text(mut v.active, text)
+    remember_view(mut v, name)
+}
+
+fn cycle(mut v: Views, forward: bool) -> bool {
+    let lines = (bytes.to_str(v.saved) else "").lines()
+    if lines.len == 0 {
+        return false
+    }
+    let next = if forward then v.current + 1 else v.current - 1
+    v.current = if next < 0 then lines.len - 1 else next % lines.len
+    let line = lines[v.current]
+    let cut = line.find(":") else |_| { return false }
+    let text = hex.decode_str(line[cut + 1..]) else |_| { return false }
+    (mut v.active).reset()
+    append_text(mut v.active, text)
+    true
+}
