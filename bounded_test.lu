@@ -1,0 +1,14 @@
+//! member: false
+
+fn test_read_one_byte_beyond_the_limit() -> !int {
+    let full = limited("top.lu", 65536)?
+    assert(full.len > 1)
+    var seen = complete()
+    assert(measured_text("top.lu", full.len, mut seen).len == full.len)
+    assert(seen.capped == 0)
+    assert(measured_text("top.lu", full.len - 1, mut seen) == "")
+    assert(seen.capped == 1)
+    assert(measured_text("no-such-file", 100, mut seen) == "")
+    assert(seen.capped == 1)
+    0
+}
