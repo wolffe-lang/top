@@ -1,3 +1,4 @@
+use std.fs
 fn file_title(total: int, hidden: int) -> str {
     let rest = if hidden > 0 then " ({hidden} hidden)" else ""
     "Files {total}{rest}"
@@ -28,34 +29,49 @@ fn fit_files(labels: List[str], total: int, width: int, rows: int) -> List[str] 
     []
 }
 
+// How many files a process holds, where the machine says so without a walk:
+// Linux gives the number as the size of the fd directory. Believed only when it
+// fits the table status reports; anything else means count them.
+fn fd_count(dir: str) -> int {
+    let info = fs.lstat("{dir}/fd") else |_| { return -1 }
+    let lines = measured_text("{dir}/status").lines()
+    let table = match read_value(lines, "FDSize:", 1, false) {
+        Reading.Known(n) => n,
+        Reading.Unknown => -1,
+    }
+    if info.size > 0 && info.size <= table then info.size else -1
+}
+
 fn open_files(dir: str, width: int, rows: int) -> List[str] {
     let path = "{dir}/fd"
-    let files = numeric_entries(path) else |e| match e {
+    // no screen row holds more than a label every three columns
+    let most = rows * (width / 3 + 1)
+    let (numbers, total) = entry_window(path, 0, most, fd_count(dir)) else |e| match e {
         denied => { return ["Files denied"] },
         unavailable => { return ["Files unavailable"] },
     }
     var labels = List[str]()
-    for id in files.names {
-        let label = "{id}:{bounded_link(path, id)}"
+    for id in numbers {
+        let name = "{id}"
+        let label = "{name}:{bounded_link(path, name)}"
         (mut labels).push(clip(label, width))
-        if labels.len >= rows * (width / 3 + 1) {
-            break
-        }
     }
-    fit_files(labels, files.names.len, width, rows)
+    fit_files(labels, total, width, rows)
 }
 
-fn feed_files(mut p: Page, dir: str) {
+// one block of the file pages: a heading and the files from `first` on, one each
+fn file_block(dir: str, first: int, per: int) -> (List[str], int) {
     let path = "{dir}/fd"
-    let files = numeric_entries(path) else |e| match e {
-        denied => { feed(mut p, "Files denied"); return },
-        unavailable => { feed(mut p, "Files unavailable"); return },
+    let (numbers, total) = entry_window(path, first, per, fd_count(dir)) else |e| match e {
+        denied => { return (["Files denied"], 0) },
+        unavailable => { return (["Files unavailable"], 0) },
     }
-    feed(mut p, file_title(files.names.len, 0))
-    for id in files.names {
-        if full(p) {
-            break
-        }
-        feed(mut p, "{id}:{bounded_link(path, id)}")
+    var lines = List[str]()
+    let last = first + numbers.len
+    (mut lines).push("Files {total}: {first + 1}-{last}")
+    for id in numbers {
+        let name = "{id}"
+        (mut lines).push("{name}:{bounded_link(path, name)}")
     }
+    (lines, total)
 }

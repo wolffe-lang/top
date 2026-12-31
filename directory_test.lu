@@ -14,3 +14,21 @@ fn test_list_past_the_old_bounds() -> !int {
     assert((all?).names.len == 70000)
     0
 }
+
+
+fn test_hold_only_the_entries_asked_for() -> !int {
+    let dir = "{env.get("TMPDIR") else "/tmp"}/top-window-{env.pid()}"
+    fs.create_dir_all(dir)?
+    for i in 0..5000 {
+        fs.write_text("{dir}/{i}", "")?
+    }
+    let head = entry_window(dir, 0, 10, -1)
+    let tail = entry_window(dir, 4995, 10, -1)
+    let told = entry_window(dir, 0, 10, 5000)
+    fs.remove_dir_all(dir)?
+    let (a, total) = head?
+    let (b, _) = tail?
+    let (c, known) = told?
+    assert(a.len == 10 && total == 5000 && b.len == 5 && c.len == 10 && known == 5000)
+    0
+}

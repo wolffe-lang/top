@@ -14,6 +14,10 @@ fn typed_key(mut ui: Ui, key: int) -> bool {
         ui.offset = 0
         return true
     }
+    if !ui.query.listing && ui.extra.panel == 0 && (key == 60 || key == 62) {
+        detail_page(mut ui, key == 62)
+        return true
+    }
     if !ui.query.listing && ui.extra.panel <= 2 && (key == 60 || key == 62) {
         if key == 62 {
             ui.extra.page += 1
@@ -26,6 +30,7 @@ fn typed_key(mut ui: Ui, key: int) -> bool {
         let count = if ui.fields.requests then 4 else 3
         ui.extra.panel = (ui.extra.panel + 1) % count
         ui.extra.page = 0
+        ui.extra.sub = 0
         if ui.extra.panel >= 2 {
             ui.force = true
         }
@@ -71,4 +76,23 @@ fn view_panel(v: Views) -> List[str] {
         (mut out).push(line)
     }
     out
+}
+
+// < and > on the detail panel: sub-pages first, then pages; -1 means the last
+fn detail_page(mut ui: Ui, forward: bool) {
+    if forward {
+        if ui.extra.page == 0 {
+            ui.extra.page = 1
+            ui.extra.sub = 0
+        } else {
+            ui.extra.sub += 1
+        }
+    } else if ui.extra.page > 0 {
+        if ui.extra.sub > 0 {
+            ui.extra.sub -= 1
+        } else {
+            ui.extra.page -= 1
+            ui.extra.sub = if ui.extra.page > 0 then -1 else 0
+        }
+    }
 }

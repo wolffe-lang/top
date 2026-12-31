@@ -32,6 +32,7 @@ fn present(
     let active = focus(mut ui.extra, ids)
     if ui.extra.panel == 0 && ui.extra.focus.pid != was {
         ui.extra.page = 0
+        ui.extra.sub = 0
     }
     let high = panel_height(height, width)
     follow(mut ui, ids.len, high, found.heading)
@@ -64,8 +65,12 @@ fn present(
     }
     let i = order[nodes[ui.extra.position].row].index
     if ui.extra.page > 0 {
-        let (part, at) = full_details(data.rows[i].task, data.rows[i].user, room, lines_high, ui.extra.page)
+        let task = data.rows[i].task
+        let user = data.rows[i].user
+        let high = lines_high
+        let (part, at, under) = full_details(task, user, room, high, ui.extra.page, ui.extra.sub)
         ui.extra.page = at
+        ui.extra.sub = under
         return with_panel(main_page, part, width, height)
     }
     let panel = details(data.rows[i].task, data.rows[i].user, width, height)

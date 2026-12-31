@@ -40,13 +40,26 @@ fn test_the_keys_turn_detail_pages() {
 fn test_the_detail_panel_has_the_whole_of_a_process() {
     let pid = "{env.pid()}"
     let me = read_task("/proc/{pid}", pid) else return
-    let (first, at) = full_details(me, "a-very-long-user-name", 45, 4, 1)
-    assert(at == 1 && first[0].starts_with("Process {pid} "))
-    var head = ""
-    for line in first {
-        head += line
+    let user = "a-very-long-user-name"
+    var seen = ""
+    var page = 1
+    var sub = 0
+    while true {
+        let (part, at, under) = full_details(me, user, 45, 4, page, sub)
+        if at != page || under != sub {
+            if at < page || at == page && under < sub {
+                break
+            }
+            page = at
+            sub = under
+        }
+        for line in part {
+            seen += line
+        }
+        sub += 1
     }
-    assert(head.contains("user a-very-long-user-name"))
-    let (end, last) = full_details(me, "", 45, 4, 100000)
+    assert(seen.starts_with("Process {pid} ") && seen.contains("user {user}"))
+    assert(seen.contains("Files ") && seen.contains("0:") && seen.contains("Open limit"))
+    let (end, last, _) = full_details(me, "", 45, 4, 1000000000000, 0)
     assert(last > 1 && end.len >= 1)
 }

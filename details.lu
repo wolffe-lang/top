@@ -60,26 +60,69 @@ fn details(t: Task, user: str, width: int, height: int) -> List[str] {
     lines
 }
 
-// pages 1 and up of the detail panel: every value whole, one file a line
-fn full_details(t: Task, user: str, width: int, rows: int, page: int) -> (List[str], int) {
+// Pages 1 and up of the detail panel: every value whole. The pages of the head
+// come first, then a block of files a page, with as many sub-pages as the long
+// targets in that block need. A block is found by its number, so a page reads
+// only its own files. A `sub` below zero asks for the last one.
+fn full_details(
+    t: Task,
+    user: str,
+    width: int,
+    rows: int,
+    page: int,
+    sub: int,
+) -> (List[str], int, int) {
     let pid = t.pid
     let dir = "/proc/{pid}"
-    let first = read_task(dir, pid) else |_| { return (["Process gone"], 1) }
+    let first = read_task(dir, pid) else |_| { return (["Process gone"], 1, 0) }
     if !same_process(first, t) {
-        return (["Process changed"], 1)
+        return (["Process changed"], 1, 0)
     }
-    var p = start_page(width, rows, page)
-    feed(mut p, "Process {pid} {first.name}{user_note(user)}")
-    feed(mut p, ancestry(first))
-    feed(mut p, "Args {arguments(pid, first.name)}")
+    let high = if rows < 1 then 1 else rows
+    var head = List[str]()
+    (mut head).push("Process {pid} {first.name}{user_note(user)}")
+    (mut head).push(ancestry(first))
+    (mut head).push("Args {arguments(pid, first.name)}")
     let cwd = bounded_link(dir, "cwd")
-    feed(mut p, "Cwd {cwd}")
-    feed_files(mut p, dir)
-    feed(mut p, file_limit(dir))
-    if p.lines.len == 0 && page > 1 {
-        return full_details(t, user, width, rows, last_page(p))
+    (mut head).push("Cwd {cwd}")
+    var measure = start_page(width, high, 1)
+    var tall = 0
+    let wide = measure.width
+    for line in head {
+        tall += if line.len == 0 then 1 else (line.len + wide - 1) / wide
     }
-    (copy p.lines, page)
+    let heads = (tall + high - 1) / high
+    if page <= heads {
+        if sub > 0 {
+            return full_details(t, user, width, rows, page + 1, 0)
+        }
+        let (part, at) = paged(head, width, high, page)
+        return (part, at, 0)
+    }
+    let per = if high > 1 then high - 1 else 1
+    let block = page - heads - 1
+    // a number this far past the end would not fit the arithmetic of a skip
+    let skip = if block > 9223372036854775807 / per then 9223372036854775807 else block * per
+    let (files, total) = file_block(dir, skip, per)
+    let blocks = if total == 0 then 1 else (total + per - 1) / per
+    if block >= blocks {
+        return full_details(t, user, width, rows, heads + blocks, -1)
+    }
+    var lines = copy files
+    if block == blocks - 1 {
+        (mut lines).push(file_limit(dir))
+    }
+    var all = 0
+    for line in lines {
+        all += if line.len == 0 then 1 else (line.len + wide - 1) / wide
+    }
+    let subs = (all + high - 1) / high
+    if sub >= subs && block < blocks - 1 {
+        return full_details(t, user, width, rows, page + 1, 0)
+    }
+    let chosen = if sub < 0 || sub >= subs then subs - 1 else sub
+    let (part, _) = paged(lines, width, high, chosen + 1)
+    (part, page, chosen)
 }
 
 fn target_details(a: Action, width: int, height: int) -> List[str] {

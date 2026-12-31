@@ -11,6 +11,7 @@ struct Extra {
     tags: List[Identity],
     panel: int,
     page: int,
+    sub: int,
 }
 
 fn extra() -> Extra {
@@ -22,6 +23,7 @@ fn extra() -> Extra {
         tags: [],
         panel: 0,
         page: 0,
+        sub: 0,
     }
 }
 
