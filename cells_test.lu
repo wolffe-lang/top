@@ -3,7 +3,7 @@
 fn busy_row() -> Row ! {bad} {
     let text = "7 (count) R 1 7 7 0 -1 0 0 0 0 0 30 6 0 0 25 5 1 0 93 4096 1"
     let t = parse_task("7", text)?
-    Row { task: t, extra: status("", false), user: "lee", leader: "7" }
+    Row { task: t, extra: status(""), user: "lee", leader: "7" }
 }
 
 fn test_a_served_number_is_shown() -> !int {

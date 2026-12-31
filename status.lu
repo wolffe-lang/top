@@ -52,13 +52,13 @@ fn total(a: Reading, b: Reading) -> Reading {
     }
 }
 
-fn status(text: str, pax: bool) -> Status {
+fn status(text: str) -> Status {
 	let lines = text.lines()
 	let uid = read_value(lines, "Uid:", 2, false)
 	let res = read_value(lines, "VmRSS:", 1, true)
 	let file = read_value(lines, "RssFile:", 1, true)
 	let memory = read_value(lines, "RssShmem:", 1, true)
-	let shr = if pax then Reading.Unknown else total(file, memory)
+	let shr = total(file, memory)
     var ids = ""
 
     for line in lines {

@@ -1,5 +1,7 @@
 //! member: false
 
+use std.fs
+
 fn test_unknown_is_not_zero() {
     let lines = "VmRSS:\t0 kB\nUid:\t42 7 42 42\nOther: 9 MB\n".lines()
     assert(show(read_value(lines, "VmRSS:", 1, true)) == "0")
@@ -10,10 +12,17 @@ fn test_unknown_is_not_zero() {
 
 fn test_shared_memory() {
     let text = "VmRSS: 24 kB\nRssShmem: 8 kB\nRssFile: 4 kB\n"
-    let linux = status(text, false)
-    assert(show(linux.res) == "24" && show(linux.shr) == "12")
-    assert(show(status(text, true).shr) == "?")
-    assert(show(status("RssFile: 1 kB\n", false).shr) == "?")
+    let both = status(text)
+    assert(show(both.res) == "24" && show(both.shr) == "12")
+    assert(show(status("RssFile: 1 kB\n").shr) == "?")
+    assert(show(status("VmRSS: 24 kB\n").shr) == "?")
     let large = Reading.Known(9223372036854775807)
     assert(show(total(large, Reading.Known(1))) == "?")
+}
+
+fn test_shared_memory_wherever_status_has_it() {
+    let pax = fs.read_text("fixtures/pax/proc/1/status") else ""
+    let linux = fs.read_text("fixtures/linux/proc/1/status") else ""
+    assert(show(status(pax).shr) == "800")
+    assert(show(status(linux).shr) == "9000")
 }

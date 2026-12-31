@@ -11,7 +11,7 @@ fn test_pid_list() -> !int {
 }
 
 fn test_four_users() -> !int {
-    let s = status("Uid: 20 21 22 23\n", false)
+    let s = status("Uid: 20 21 22 23\n")
     var p = everyone()
     choose_user(mut p, "22", false)?
     assert(!matches_user(p, s))
@@ -19,6 +19,6 @@ fn test_four_users() -> !int {
     assert(matches_user(p, s))
     p.exclude = true
     assert(!matches_user(p, s))
-    assert(!matches_user(p, status("", false)))
+    assert(!matches_user(p, status("")))
     0
 }

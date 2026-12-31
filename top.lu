@@ -74,7 +74,7 @@ fn main() -> int {
         var seen = complete()
         let cpu = machine(measured_text("/proc/stat", 4194304, mut seen))
 
-        let first = scan(accounts, pax, opts.pick, mut seen) else |_| {
+        let first = scan(accounts, opts.pick, mut seen) else |_| {
             eprint("top: cannot list /proc")
             return 1
         }

@@ -27,9 +27,7 @@ fn identified(dir: str, pid: str, mut seen: Coverage) -> Task ! {bad} {
     }
 }
 
-fn scan(accounts: List[users.User], pax: bool, pick: Pick, mut seen: Coverage) -> List[Row] ! {
-    unavailable,
-} {
+fn scan(accounts: List[users.User], pick: Pick, mut seen: Coverage) -> List[Row] ! {unavailable} {
     let entries = numeric_entries("/proc", 65536) else |_| { return unavailable }
     if entries.capped {
         seen.capped += 1
@@ -44,7 +42,7 @@ fn scan(accounts: List[users.User], pax: bool, pick: Pick, mut seen: Coverage) -
         
         if !pick.threads {
             tried += 1
-            add_row(mut rows, pid, pid, "/proc/{pid}", accounts, pax, pick.command, mut seen)
+            add_row(mut rows, pid, pid, "/proc/{pid}", accounts, pick.command, mut seen)
             continue
         }
 
@@ -60,7 +58,7 @@ fn scan(accounts: List[users.User], pax: bool, pick: Pick, mut seen: Coverage) -
         for tid in members.names {
             if is_pid(tid) {
                 tried += 1
-                add_row(mut rows, tid, pid, "{dir}/{tid}", accounts, pax, pick.command, mut seen)
+                add_row(mut rows, tid, pid, "{dir}/{tid}", accounts, pick.command, mut seen)
             }
         }
     }
@@ -75,14 +73,13 @@ fn add_row(
     leader: str,
     dir: str,
     accounts: List[users.User],
-    pax: bool,
     command: bool,
     mut seen: Coverage,
 ) {
     let row = copy region item {
         var t = identified(dir, pid, mut seen) else |_| { return }
         let text = measured_text("{dir}/status", 65536, mut seen)
-        let s = status(text, pax)
+        let s = status(text)
 
         if command {
             t.name = counted_args(leader, t.name, mut seen)

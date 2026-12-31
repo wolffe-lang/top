@@ -19,7 +19,7 @@ fn sample_now(
     let at = time.monotonic_ns()
     var seen = complete()
     let cpu = machine(measured_text("/proc/stat", 4194304, mut seen))
-    let rows = scan(accounts, pax, opts.pick, mut seen)?
+    let rows = scan(accounts, opts.pick, mut seen)?
 
     let extra = pulse(cpu, pax, panel, mut seen)
     let host = facts(zone, mut seen)
