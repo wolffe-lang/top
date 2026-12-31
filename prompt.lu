@@ -6,6 +6,8 @@ fn query_key(mut ui: Ui, key: int) -> bool {
     
     if key == 61 {
         clear_query(mut ui.query)
+        (mut ui.views.active).reset()
+        ui.views.current = -1
         ui.fields.active = false
         ui.force = true
         ui.offset = 0
@@ -35,6 +37,8 @@ fn query_key(mut ui: Ui, key: int) -> bool {
 
 fn query_label(mode: int) -> str {
     match mode {
+        1010 => "Rule (blank clears)",
+        1011 => "Name this view",
         1002 => "TERM INT HUP STOP CONT KILL or number",
     	107 => "Signal PID",
     	1001 => "Signal (TERM; 0 cancels)",

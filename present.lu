@@ -32,6 +32,9 @@ fn present(
     if ui.action.phase == 3 {
         return with_panel(main_page, target_details(ui.action), width, height)
     }
+    if ui.extra.panel == 1 {
+        return with_panel(main_page, view_panel(ui.views), width, height)
+    }
     if !active {
         return with_panel(main_page, ["No selection"], width, height)
     }

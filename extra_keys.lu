@@ -7,11 +7,16 @@ fn extension_key(mut ui: Ui, key: int, height: int) -> bool {
         ui.extra.motion = 0
         ui.extra.panel = 0
         (mut ui.extra.tags).reset()
+        (mut ui.views.active).reset()
+        ui.views.current = -1
         ui.offset = 0
         return true
     }
     if !ui.extra.on {
         return false
+    }
+    if typed_key(mut ui, key) {
+        return true
     }
     if review_key(mut ui, key) {
         return true
