@@ -1,0 +1,7 @@
+//! member: false
+
+fn test_absolute_preference_paths() {
+    assert(preferences_dir("/settings", "/home") == "/settings/wolf-top")
+    assert(preferences_dir("relative", "/home") == "/home/.config/wolf-top")
+    assert(preferences_dir("relative", "") == "")
+}

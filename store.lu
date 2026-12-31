@@ -1,0 +1,66 @@
+use std.env
+use std.fs
+
+fn preferences_dir(xdg: str, home: str) -> str {
+    if xdg.starts_with("/") {
+        return "{xdg}/wolf-top"
+    }
+    if home.starts_with("/") {
+        return "{home}/.config/wolf-top"
+    }
+    ""
+}
+
+fn config_dir() -> str {
+    preferences_dir(env.get("XDG_CONFIG_HOME") else "", env.get("HOME") else "")
+}
+
+fn load_settings(dir: str, mut line: int) -> Preferences ! {missing, invalid} {
+    if dir == "" {
+        return missing
+    }
+    let path = "{dir}/toprc"
+    let info = fs.lstat(path) else |e| match e {
+        not_found => { return missing },
+        _ => { return invalid },
+    }
+    if info.kind != 0 || info.size > 16384 {
+        return invalid
+    }
+    let text = proc_text(path)
+    decode_settings(text, mut line)?
+}
+
+fn write_temp(path: str, text: str) -> bool {
+    var file = fs.create_private(path) else |_| { return false }
+    var good = true
+    fs.write(mut file, text) else |_| { good = false }
+    fs.sync(mut file) else |_| { good = false }
+    fs.close(take file) else |_| { good = false }
+    if !good {
+        fs.remove(path) else |_| {}
+    }
+    good
+}
+
+fn save(dir: str, text: str) -> str {
+    if dir == "" {
+        return "No absolute configuration path"
+    }
+    fs.create_dir_all(dir) else |_| { return "Cannot make the directory" }
+    var line = 1
+    let _ = load_settings(dir, mut line) else |e| match e {
+        missing => defaults(),
+        invalid => { return "Refusing to replace unreadable settings" },
+    }
+    let temp = "{dir}/.toprc.{env.pid()}"
+    if !write_temp(temp, text) {
+        return "Cannot write temporary file"
+    }
+    fs_rename(temp, "{dir}/toprc") else |_| {
+        fs.remove(temp) else |_| {}
+        return "Cannot replace settings"
+    }
+    fs.sync_dir(dir) else |_| { return "Written; directory sync failed" }
+    "Settings saved"
+}
