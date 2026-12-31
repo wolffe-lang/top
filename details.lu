@@ -65,6 +65,31 @@ fn details(t: Task, width: int, height: int) -> List[str] {
     lines
 }
 
+// pages 1 and up of the detail panel: every value whole, one file a line
+fn full_details(t: Task, width: int, rows: int, page: int) -> (List[str], int) {
+    let pid = t.pid
+    let dir = "/proc/{pid}"
+    let first = read_task(dir, pid) else |e| match e {
+        capped => { return (["Process {pid} capped"], 1) },
+        bad => { return (["Process gone"], 1) },
+    }
+    if !same_process(first, t) {
+        return (["Process changed"], 1)
+    }
+    var p = start_page(width, rows, page)
+    feed(mut p, "Process {pid} {first.name}")
+    feed(mut p, ancestry(first))
+    feed(mut p, "Args {arguments(pid, first.name)}")
+    let cwd = bounded_link(dir, "cwd")
+    feed(mut p, "Cwd {cwd}")
+    feed_files(mut p, dir)
+    feed(mut p, file_limit(dir))
+    if p.lines.len == 0 && page > 1 {
+        return full_details(t, width, rows, last_page(p))
+    }
+    (copy p.lines, page)
+}
+
 fn target_details(a: Action, width: int, height: int) -> List[str] {
     let pid = "{a.pid}"
     let t = read_task("/proc/{pid}", pid) else |e| match e {

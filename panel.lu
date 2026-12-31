@@ -39,3 +39,53 @@ fn follow(mut ui: Ui, count: int, height: int, heading: int) {
         ui.offset = 0
     }
 }
+
+// one page of a panel: what is too long for it is wrapped, never cut
+struct Page {
+    skip: int,
+    rows: int,
+    width: int,
+    count: int,
+    lines: List[str],
+}
+
+fn start_page(width: int, rows: int, page: int) -> Page {
+    let wide = if width < 1 then 1 else width
+    let high = if rows < 1 then 1 else rows
+    Page { skip: (page - 1) * high, rows: high, width: wide, count: 0, lines: List[str]() }
+}
+
+fn full(p: Page) -> bool {
+    p.lines.len >= p.rows
+}
+
+fn feed(mut p: Page, text: str) {
+    var at = 0
+    while !full(p) {
+        let end = if text.len - at > p.width then at + p.width else text.len
+        if p.count >= p.skip {
+            (mut p.lines).push(text[at..end])
+        }
+        p.count += 1
+        at = end
+        if at >= text.len {
+            break
+        }
+    }
+}
+
+// the last page there is, for a number that went past the end
+fn last_page(p: Page) -> int {
+    if p.count == 0 then 1 else (p.count + p.rows - 1) / p.rows
+}
+
+fn paged(lines: List[str], width: int, rows: int, page: int) -> (List[str], int) {
+    var p = start_page(width, rows, page)
+    for line in lines {
+        feed(mut p, line)
+    }
+    if p.lines.len == 0 && page > 1 {
+        return paged(lines, width, rows, last_page(p))
+    }
+    (copy p.lines, page)
+}

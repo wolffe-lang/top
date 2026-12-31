@@ -26,15 +26,27 @@ fn present(
         ui.extra.focus.pid = ids[ui.query.last].pid
         ui.extra.focus.born = ids[ui.query.last].born
     }
+    let was = ui.extra.focus.pid
     let active = focus(mut ui.extra, ids)
+    if ui.extra.panel == 0 && ui.extra.focus.pid != was {
+        ui.extra.page = 0
+    }
     let high = panel_height(height, width)
     follow(mut ui, ids.len, high, found.heading)
     let main_page = window(found, mut ui, view.width, high)
     if ui.action.phase == 3 {
         return with_panel(main_page, target_details(ui.action, width, height), width, height)
     }
+    let room = if width >= 120 then 45 else width
+    let lines_high = if width >= 120 then height else 6
     if ui.extra.panel == 1 {
-        return with_panel(main_page, view_panel(ui.views), width, height)
+        var rules = view_panel(ui.views)
+        if ui.extra.page > 0 {
+            let (part, at) = paged(rules, room, lines_high, ui.extra.page)
+            ui.extra.page = at
+            rules = part
+        }
+        return with_panel(main_page, rules, width, height)
     }
     if ui.extra.panel == 2 {
         let count = panel_rows(width, height)
@@ -49,6 +61,11 @@ fn present(
         return with_panel(main_page, ["No selection"], width, height)
     }
     let i = order[nodes[ui.extra.position].row].index
+    if ui.extra.page > 0 {
+        let (part, at) = full_details(data.rows[i].task, room, lines_high, ui.extra.page)
+        ui.extra.page = at
+        return with_panel(main_page, part, width, height)
+    }
     let panel = details(data.rows[i].task, width, height)
     with_panel(main_page, panel, width, height)
 }
