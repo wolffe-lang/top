@@ -1,0 +1,24 @@
+//! member: false
+
+fn test_the_cursor_follows_a_process() {
+    var e = extra()
+    let first = Identity { pid: 10, born: 1 }
+    let other = Identity { pid: 20, born: 2 }
+    assert(focus(mut e, [copy first, copy other]))
+    assert(focus(mut e, [copy other, copy first]))
+    assert(e.position == 1 && e.focus.pid == 10)
+    let later = Identity { pid: 10, born: 3 }
+    assert(focus(mut e, [copy other, later]))
+    assert(e.position == 0 && e.focus.pid == 20)
+    assert(!focus(mut e, []))
+}
+
+fn test_a_tag_has_a_birthday() {
+    var tags = List[Identity]()
+    assert(tag(mut tags, 8, 11))
+    assert(tag(mut tags, 8, 12))
+    assert(tags.len == 2)
+    assert(tag(mut tags, 8, 11))
+    assert(tags.len == 1 && tags[0].born == 12)
+    assert(!tag(mut tags, 1, 0))
+}

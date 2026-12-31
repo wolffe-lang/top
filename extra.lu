@@ -1,0 +1,71 @@
+struct Identity {
+    pid: int,
+    born: int,
+}
+
+struct Extra {
+    on: bool,
+    focus: Identity,
+    position: int,
+    motion: int,
+    tags: List[Identity],
+    panel: int,
+}
+
+fn extra() -> Extra {
+    Extra {
+        on: false,
+        focus: Identity { pid: 0, born: 0 },
+        position: 0,
+        motion: 0,
+        tags: [],
+        panel: 0,
+    }
+}
+
+fn position(ids: List[Identity], id: Identity) -> int ! {none} {
+    for i in 0..ids.len {
+        if ids[i].pid == id.pid && ids[i].born == id.born {
+            return i
+        }
+    }
+    return none
+}
+
+fn focus(mut e: Extra, ids: List[Identity]) -> bool {
+    if ids.len == 0 {
+        e.focus.pid = 0
+        e.position = 0
+        e.motion = 0
+        return false
+    }
+    let old = position(ids, e.focus) else 0
+    var next = old + e.motion
+    if next < 0 {
+        next = 0
+    }
+    if next >= ids.len {
+        next = ids.len - 1
+    }
+    e.position = next
+    e.motion = 0
+    e.focus.pid = ids[next].pid
+    e.focus.born = ids[next].born
+    true
+}
+
+fn tag(mut ids: List[Identity], pid: int, born: int) -> bool {
+    let id = Identity { pid: pid, born: born }
+    let found = position(ids, id) else |_| {
+        if ids.len >= 32 || pid <= 1 {
+            return false
+        }
+        (mut ids).push(Identity { pid: pid, born: born })
+        return true
+    }
+    for i in found..ids.len - 1 {
+        ids[i] = copy ids[i + 1]
+    }
+    let _ = (mut ids).pop() else id
+    true
+}
