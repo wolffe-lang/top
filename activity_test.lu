@@ -7,3 +7,13 @@ fn test_task_time_is_not_the_machine_total() {
     assert(task_share(old[0], old[0]) == "?")
     assert(task_share(new[0], old[0]) == "?")
 }
+
+fn test_cpu_records_have_different_lengths() {
+    let boot = "cpu 0 apic 0 boot current pid 8 ticks 18 user 5 resched 0\n"
+    let run = "cpu 2 apic 4 runs current idle ticks 16 user 2 wakes 18\n"
+    let tail = "cpu 3 apic 5 parked\ncpu 4 apic 6 idle current idle ticks 8\nmore 3\n"
+    let data = pax_activity(boot + run + tail)
+    assert(data.len == 2 && data[0].id == 0 && data[1].ticks == 16)
+    assert(show(pax_field(tail, "more ", "more")) == "3")
+    assert(show(io_counts(boot)[0]) == "?")
+}

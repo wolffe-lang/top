@@ -1,0 +1,49 @@
+fn labelled(line: List[str], key: str) -> int ! {missing} {
+    for i in 0..line.len {
+        if line[i] == key {
+            let word = line.get(i + 1) else |_| { return missing }
+            let value = word.to_int() else |_| { return missing }
+            if value >= 0 {
+                return value
+            }
+        }
+    }
+    return missing
+}
+
+fn pax_activity(text: str) -> List[Activity] {
+    var output = List[Activity]()
+    for line in text.lines() {
+        let fields = line.words()
+        if fields.len < 5 || fields[0] != "cpu" {
+            continue
+        }
+        if fields[4] != "boot" && fields[4] != "runs" {
+            continue
+        }
+        let id = labelled(fields, "cpu") else |_| { continue }
+        let ticks = labelled(fields, "ticks") else |_| { continue }
+        let user = labelled(fields, "user") else |_| { continue }
+        (mut output).push(Activity { id: id, ticks: ticks, user: user })
+    }
+    output
+}
+
+fn pax_field(text: str, prefix: str, label: str) -> Reading {
+    for line in text.lines() {
+        if line.starts_with(prefix) {
+            let n = labelled(line.words(), label) else |_| { return Reading.Unknown }
+            return Reading.Known(n)
+        }
+    }
+    Reading.Unknown
+}
+
+fn io_counts(text: str) -> List[Reading] {
+    var counts = List[Reading]()
+    for key in ["under-klock", "off-klock", "under-klock-data", "disk0-reads"] {
+        (mut counts).push(pax_field(text, "io ", key))
+    }
+    (mut counts).push(pax_field(text, "io-under ", "journal"))
+    counts
+}
