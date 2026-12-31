@@ -28,7 +28,7 @@ fn main() -> int {
     }
     var opts = configured(args, pref) else |_| {
 		eprint(
-            "usage: top [-b] [-s] [-n count] [-d seconds] [-i] [-H] [-c] [-1] [-w [width]] [-e unit] [-E unit] [-o field] [-p pids | -u user | -U user]",
+            "usage: top [-b | --extended] [-s] [-n count] [-d seconds] [-i] [-H] [-c] [-1] [-w [width]] [-e unit] [-E unit] [-o field] [-p pids | -u user | -U user]",
         )
 
         return 1

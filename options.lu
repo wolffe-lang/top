@@ -2,6 +2,7 @@ use std.env
 
 struct Options {
 	batch: bool,
+    extended: bool,
 	secure: bool,
 	delay_given: bool,
     count: int,
@@ -52,6 +53,7 @@ fn options(args: List[str]) -> Options ! {usage} {
 
 fn configured(args: List[str], pref: Preferences) -> Options ! {usage} {
     var n = 0, ms = pref.delay_ms, batch = false, i = 0
+    var extended = false
     var secure = false, given = false
     
     var pick = everyone()
@@ -69,6 +71,10 @@ fn configured(args: List[str], pref: Preferences) -> Options ! {usage} {
     while i < args.len {
         let arg = args[i]
         i += 1
+        if arg == "--extended" {
+            extended = true
+            continue
+        }
         
         if arg == "-b" {
             batch = true
@@ -138,9 +144,13 @@ fn configured(args: List[str], pref: Preferences) -> Options ! {usage} {
             return usage
         }
     }
+    if batch && extended {
+        return usage
+    }
 
     Options {
 		batch: batch,
+        extended: extended,
 		secure: secure,
 		delay_given: given,
 		count: n,

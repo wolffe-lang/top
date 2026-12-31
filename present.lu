@@ -1,0 +1,38 @@
+fn present(
+    page: Frame,
+    view: View,
+    data: Sample,
+    order: List[Rank],
+    mut ui: Ui,
+    width: int,
+    height: int,
+) -> Frame {
+    let plan = layout(view.width, view.fields)
+    if !ui.extra.on || ui.fields.open || ui.help {
+        let found = if ui.tree {
+            let tree = forest(page, plan, data.rows, order, ui.query)
+            selected(tree, view, mut ui)
+        } else {
+            selected(page, view, mut ui)
+        }
+        return window(found, mut ui, width, height)
+    }
+    let nodes = branches(page, plan, data.rows, order, ui.query, ui.tree)
+    let ids = selected_ids(nodes, data.rows, order)
+    let table = project(page, plan, nodes)
+    let found = selected(table, view, mut ui)
+    if ui.note == "Match" && ui.query.last >= 0 && ui.query.last < ids.len {
+        ui.extra.focus.pid = ids[ui.query.last].pid
+        ui.extra.focus.born = ids[ui.query.last].born
+    }
+    let active = focus(mut ui.extra, ids)
+    let high = panel_height(height, width)
+    follow(mut ui, ids.len, high, found.heading)
+    let main_page = window(found, mut ui, view.width, high)
+    if !active {
+        return with_panel(main_page, ["No selection"], width, height)
+    }
+    let i = order[nodes[ui.extra.position].row].index
+    let panel = details(data.rows[i].task)
+    with_panel(main_page, panel, width, height)
+}

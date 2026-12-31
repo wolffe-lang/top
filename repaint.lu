@@ -18,23 +18,22 @@ fn show_until(
             let order = rank(data.rows, old, data.at - h.at, pax, chosen)
             var view = copy chosen.view
 
-            view.width = width
+            view.width = table_width(ui.extra.on, width)
             
             let page = frame(data.rows, order, h, data.cpu, view, pax, data.facts)
 
             handle_action(mut ui, data, order, page, view)
           
-            let found = if ui.tree {
-                let plan = layout(width, view.fields)
-                let tree = forest(page, plan, data.rows, order, ui.query)
-                
-                selected(tree, view, mut ui)
-            } else {
-                selected(page, view, mut ui)
+            let visible = present(page, view, data, order, mut ui, width, height)
+            var next = image(visible, width, height)
+            if ui.extra.on && !ui.fields.open && !ui.help {
+                let mark = visible.heading + 1 + ui.extra.position - ui.offset
+                if mark > visible.heading && mark < height && ui.extra.focus.pid > 0 {
+                    for x in 0..view.width {
+                        next.cells[mark * width + x] += 256
+                    }
+                }
             }
-            
-            let visible = window(found, mut ui, width, height)
-            let next = image(visible, width, height)
             let _ = update(mut ui.shown, next)?
                      
             if last {

@@ -53,3 +53,9 @@ fn test_batch_is_explicit() -> !int {
     assert(!live.batch && plain.batch)
     0
 }
+
+fn test_extended_needs_a_terminal() -> !int {
+    assert(options(["--extended"])?.extended)
+    assert(refused(["--extended", "-b"]))
+    0
+}

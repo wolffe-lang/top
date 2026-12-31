@@ -25,3 +25,17 @@ fn with_panel(page: Frame, panel: List[str], w: int, h: int) -> Frame {
     }
     Frame { lines: lines, heading: page.heading }
 }
+
+fn follow(mut ui: Ui, count: int, height: int, heading: int) {
+    let pos = ui.extra.position
+    let room = if height > heading + 1 then height - heading - 1 else 1
+    if ui.offset > pos {
+        ui.offset = pos
+    }
+    if pos >= ui.offset + room {
+        ui.offset = pos - room + 1
+    }
+    if count == 0 {
+        ui.offset = 0
+    }
+}

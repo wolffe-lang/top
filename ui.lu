@@ -3,6 +3,7 @@ use std.bytes
 struct Ui {
 	shown: Grid,
 	fields: Fields,
+    extra: Extra,
 	action: Action,
 	query: Query,
     help: bool,
@@ -22,6 +23,7 @@ fn start_ui(ms: int) -> Ui {
     Ui {
     	shown: blank(),
     	fields: initial_fields(),
+        extra: extra(),
     	action: no_action(),
     	query: no_query(),
         help: false,
@@ -100,6 +102,9 @@ fn press(mut ui: Ui, key: int, height: int) -> bool {
     }
     
     if action_key(mut ui, key) {
+        return true
+    }
+    if extension_key(mut ui, key, height) {
         return true
     }
 

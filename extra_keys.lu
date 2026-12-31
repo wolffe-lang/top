@@ -1,0 +1,44 @@
+use std.env
+
+fn extension_key(mut ui: Ui, key: int, height: int) -> bool {
+    if key == 24 || key == 27 && ui.extra.on {
+        ui.extra.on = !ui.extra.on
+        ui.extra.focus.pid = 0
+        ui.extra.motion = 0
+        ui.extra.panel = 0
+        (mut ui.extra.tags).reset()
+        ui.offset = 0
+        return true
+    }
+    if !ui.extra.on {
+        return false
+    }
+    let step = if height > 13 then height - 13 else 1
+    match key {
+        321 => { ui.extra.motion -= 1 },
+        322 => { ui.extra.motion += 1 },
+        309 => { ui.extra.motion -= step },
+        310 => { ui.extra.motion += step },
+        328 => { ui.extra.motion = -10000000 },
+        326 => { ui.extra.motion = 10000000 },
+        42 => {
+            let pid = ui.extra.focus.pid
+            let tick = ui.extra.focus.born
+            if pid == env.pid() || !tag(mut ui.extra.tags, pid, tick) {
+                ui.note = "Cannot tag this row"
+            }
+        },
+        _ => { return false },
+    }
+    true
+}
+
+fn selected_ids(nodes: List[Branch], rows: List[Row], order: List[Rank]) -> List[Identity] {
+    var ids = List[Identity]()
+    for n in nodes {
+        let pid = order[n.row].pid
+        let born = rows[order[n.row].index].task.born
+        (mut ids).push(Identity { pid: pid, born: born })
+    }
+    ids
+}

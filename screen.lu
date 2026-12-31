@@ -9,6 +9,7 @@ fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) ->
     setup(mut ui.fields, opts, pax)
     ui.fields.blank = h.blank
     ui.secure = opts.secure
+    ui.extra.on = opts.extended
     
     var shown: int = 0
     enter_screen()?

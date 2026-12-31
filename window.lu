@@ -20,6 +20,11 @@ fn message(ui: Ui) -> str {
     if ui.note == "Match" {
         return "Match at row {ui.query.last + 1}"
     }
+    if ui.extra.on && ui.note == "" {
+        let tagged = position(ui.extra.tags, ui.extra.focus) else -1
+        let mark = if tagged >= 0 then "*" else ""
+        return "Extended  selected {ui.extra.focus.pid}{mark}  tags {ui.extra.tags.len}  Ctrl-X: back"
+    }
 
     ui.note
 }
@@ -37,6 +42,7 @@ fn help_page(ui: Ui, width: int) -> Frame {
     (mut lines).push(clip("o O: filters   Ctrl-O: list   =: reset", width))
     (mut lines).push(clip("u U: user   L: find   &: next", width))
     (mut lines).push(clip("V: forest   k: signal   W: save settings", width))
+    (mut lines).push(clip("Ctrl-X: extended   *: tag", width))
     (mut lines).push(clip("Space: refresh   q: quit", width))
     (mut lines).push(clip("Press a key to return", width))
 
