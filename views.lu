@@ -38,9 +38,6 @@ fn remember_view(mut v: Views, name: str) -> bool {
     }
     let saved = bytes.to_str(v.saved) else ""
     let lines = saved.lines()
-    if lines.len >= 8 {
-        return false
-    }
     for line in lines {
         if line.starts_with("view={name}:") {
             return false

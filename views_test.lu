@@ -47,3 +47,14 @@ fn test_reopen_without_applying() -> !int {
     assert(p.views.active.len == 0 && p.views.saved.len > 0)
     0
 }
+
+
+fn test_name_a_thousand_views() {
+    var v = no_views()
+    append_text(mut v.active, "RES>1\n")
+    for i in 0..1000 {
+        assert(remember_view(mut v, "v{i}"))
+    }
+    assert(!remember_view(mut v, "v500"))
+    assert((bytes.to_str(v.saved) else "").lines().len == 1000 && v.current == 999)
+}
