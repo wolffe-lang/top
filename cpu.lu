@@ -3,12 +3,14 @@ fn counters(text: str) -> List[int] {
     let fields = line.words()
     var ticks = List[int]()
     
-    if fields.len < 9 || fields[0] != "cpu" {
+    if fields.len < 5 || fields[0] != "cpu" {
         return ticks
     }
     
     for i in 1..9 {
-        let n = fields[i].to_int() else |_| { return List[int]() }
+        // a kernel with fewer than eight counters has none of the rest
+        let word = fields.get(i) else |_| { "0" }
+        let n = word.to_int() else |_| { return List[int]() }
         if n < 0 {
             return List[int]()
         }

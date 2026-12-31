@@ -9,3 +9,13 @@ fn test_guest_is_not_extra_time() {
     assert(cpu_line(b, a) == "%Cpu(s): ?")
     assert(cpu_line(a, counters("")) == "%Cpu(s): ?")
 }
+
+fn test_a_short_processor_line_has_zeros() {
+    let a = counters("cpu 0 0 0 0")
+    let b = counters("cpu 20 5 5 70")
+    assert(a.len == 8 && b[3] == 70 && b[7] == 0)
+    assert(cpu_line(a, b).contains("20.0 us,  5.0 sy,  5.0 ni, 70.0 id,  0.0 wa"))
+    assert(counters("cpu 1 2 3").len == 0)
+    assert(counters("cpu 1 2 3 x").len == 0)
+    assert(machine("cpu 4 0 0 4\ncpu0 1 1 0 2\n").len == 17)
+}
