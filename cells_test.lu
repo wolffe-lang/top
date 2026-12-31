@@ -21,7 +21,7 @@ fn test_the_counts_stand_alone() {
     let line = "Tasks: 0 total, 0 running, 0 sleep, 0 d-sleep, 0 stopped, 0 zombie"
     let h = empty_history("UTC0")
     let m = memory("")
-    let host = Facts { memory: m, now: "", up: "?", avg: "", coverage: "" }
+    let host = Facts { memory: m, now: "", up: "?", avg: "", users: Reading.Unknown, coverage: "" }
     let lines = summary([], h, [], host, initial_view())
     assert(lines[1] == line)
 }

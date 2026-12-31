@@ -1,0 +1,55 @@
+use std.fs
+use std.os
+
+fn utmp_paths() -> List[str] {
+    ["/var/run/utmp", "/run/utmp"]
+}
+
+fn utmp_record() -> int {
+    if os.arch() == "aarch64" then 400 else 384
+}
+
+fn logged_in(paths: List[str], size: int) -> Reading {
+    for path in paths {
+        let n = user_records(path, size) else |_| { continue }
+        return Reading.Known(n)
+    }
+    Reading.Unknown
+}
+
+fn user_records(path: str, size: int) -> int ! {unreadable} {
+    var file = fs.open(path) else |_| { return unreadable }
+    defer fs.close(take file) else |_| {}
+    var at = 0
+    var kind = 0
+    var count = 0
+    while true {
+        let chunk = fs.read_chunk(mut file, 4096) else |e| match e {
+            eof => { break },
+            io => { return unreadable },
+        }
+        if chunk.len == 0 {
+            return unreadable
+        }
+        for b in chunk {
+            let i = at % size
+            if i == 0 {
+                kind = b as int
+            } else if i == 1 {
+                kind += 256 * b as int
+            } else if i == size - 1 && kind == 7 {
+                count += 1
+            }
+            at += 1
+        }
+    }
+    count
+}
+
+fn user_count(users: Reading) -> str {
+    let word = match users {
+        Reading.Known(1) => "user",
+        _ => "users",
+    }
+    "{show(users)} {word}"
+}

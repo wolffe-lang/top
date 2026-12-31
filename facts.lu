@@ -5,6 +5,7 @@ struct Facts {
     now: str,
     up: str,
     avg: str,
+    users: Reading,
     coverage: str,
 }
 
@@ -14,5 +15,7 @@ fn facts(zone: str, mut seen: Coverage) -> Facts {
     let up = uptime(measured_text("/proc/uptime", 1024, mut seen))
     let avg = load(measured_text("/proc/loadavg", 1024, mut seen))
 
-    Facts { memory: m, now: now, up: up, avg: avg, coverage: notice(seen) }
+    let users = logged_in(utmp_paths(), utmp_record())
+
+    Facts { memory: m, now: now, up: up, avg: avg, users: users, coverage: notice(seen) }
 }

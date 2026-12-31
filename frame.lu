@@ -7,7 +7,7 @@ fn summary(rows: List[Row], h: History, current: List[int], host: Facts, v: View
 	var lines = List[str]()
     let cpus = cpu_lines(h.cpu, current, v.split)
     let (first, end, label) = cpu_range(cpus.len, v.cpu_room, v.cpu_page)
-    let title = "top - {host.now} up {host.up},  ? users,  load average: {host.avg}"
+    let title = "top - {host.now} up {host.up},  {user_count(host.users)},  load average: {host.avg}"
     (mut lines).push(label + title)
 
     (mut lines).push("{host.coverage}{task_counts(rows, h.threads)}")
