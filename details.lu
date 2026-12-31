@@ -1,6 +1,3 @@
-use std.bytes
-use std.fs
-
 fn ancestry(t: Task) -> str {
     var pid = t.info.parent
     var text = "Parent"
@@ -17,33 +14,6 @@ fn ancestry(t: Task) -> str {
         pid = p.info.parent
     }
     text
-}
-
-fn link_text(path: str) -> str {
-    let raw = fs.read_link(path) else |e| match e {
-        denied => { return "denied" },
-        _ => { return "unavailable" },
-    }
-    visible_record(raw) else "?"
-}
-
-fn open_files(dir: str) -> str {
-    let files = fs.entries("{dir}/fd") else |e| match e {
-        denied => { return "Files denied" },
-        _ => { return "Files unavailable" },
-    }
-    var sample = ""
-    for i in 0..files.len {
-        if i == 2 {
-            break
-        }
-        let id = bytes.to_str(files[i].name) else |_| { continue }
-        if digits(id) {
-            let path = "{dir}/fd/{id}"
-            sample += " {id}:{link_text(path)}"
-        }
-    }
-    "Files {files.len}{sample}"
 }
 
 fn file_limit(dir: str) -> str {
@@ -63,7 +33,7 @@ fn file_limit(dir: str) -> str {
     "Open limit unavailable"
 }
 
-fn details(t: Task) -> List[str] {
+fn details(t: Task, width: int, height: int) -> List[str] {
     let pid = t.pid
     let dir = "/proc/{pid}"
     let first = read_task(dir, pid) else |e| match e {
@@ -77,9 +47,13 @@ fn details(t: Task) -> List[str] {
     (mut lines).push("Process {pid} {first.name}")
     (mut lines).push(ancestry(first))
     (mut lines).push("Args {arguments(pid, first.name)}")
-    let cwd = link_text("{dir}/cwd")
+    let cwd = bounded_link(dir, "cwd")
     (mut lines).push("Cwd {cwd}")
-    (mut lines).push(open_files(dir))
+    let room = if width >= 120 then 45 else width
+    let count = if width >= 120 && height > 6 then height - 5 else 1
+    for line in open_files(dir, room, count) {
+        (mut lines).push(line)
+    }
     (mut lines).push(file_limit(dir))
     let last = read_task(dir, pid) else |e| match e {
         capped => { return ["Process {pid} capped"] },
@@ -91,7 +65,7 @@ fn details(t: Task) -> List[str] {
     lines
 }
 
-fn target_details(a: Action) -> List[str] {
+fn target_details(a: Action, width: int, height: int) -> List[str] {
     let pid = "{a.pid}"
     let t = read_task("/proc/{pid}", pid) else |e| match e {
         capped => { return ["Process {pid} capped"] },
@@ -100,8 +74,8 @@ fn target_details(a: Action) -> List[str] {
     if t.born != a.born {
         return ["Process {pid} changed"]
     }
-    let panel = details(t)
-    if panel.len != 6 {
+    let panel = details(t, width, height)
+    if panel.len < 6 {
         return ["Process {pid} unavailable"]
     }
     panel

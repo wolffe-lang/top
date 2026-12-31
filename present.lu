@@ -31,7 +31,7 @@ fn present(
     follow(mut ui, ids.len, high, found.heading)
     let main_page = window(found, mut ui, view.width, high)
     if ui.action.phase == 3 {
-        return with_panel(main_page, target_details(ui.action), width, height)
+        return with_panel(main_page, target_details(ui.action, width, height), width, height)
     }
     if ui.extra.panel == 1 {
         return with_panel(main_page, view_panel(ui.views), width, height)
@@ -49,6 +49,6 @@ fn present(
         return with_panel(main_page, ["No selection"], width, height)
     }
     let i = order[nodes[ui.extra.position].row].index
-    let panel = details(data.rows[i].task)
+    let panel = details(data.rows[i].task, width, height)
     with_panel(main_page, panel, width, height)
 }

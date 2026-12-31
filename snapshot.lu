@@ -1,5 +1,3 @@
-use std.bytes
-use std.fs
 use std.os.users
 
 struct Row {
@@ -32,12 +30,14 @@ fn identified(dir: str, pid: str, mut seen: Coverage) -> Task ! {bad} {
 fn scan(accounts: List[users.User], pax: bool, pick: Pick, mut seen: Coverage) -> List[Row] ! {
     unavailable,
 } {
-    let entries = fs.entries("/proc") else |_| { return unavailable }
+    let entries = numeric_entries("/proc", 65536) else |_| { return unavailable }
+    if entries.capped {
+        seen.capped += 1
+    }
     var rows = List[Row]()
     var tried = 0
 
-    for entry in entries {
-        let pid = bytes.to_str(entry.name) else |_| { continue }
+    for pid in entries.names {
         if !is_pid(pid) || !wanted(pick.pids, pid) {
             continue
         }
@@ -49,13 +49,15 @@ fn scan(accounts: List[users.User], pax: bool, pick: Pick, mut seen: Coverage) -
         }
 
         let dir = "/proc/{pid}/task"
-        let members = fs.entries(dir) else |_| {
+        let members = numeric_entries(dir, 65536) else |_| {
             seen.groups += 1
             continue
         }
 
-        for member in members {
-            let tid = bytes.to_str(member.name) else |_| { continue }
+        if members.capped {
+            seen.capped += 1
+        }
+        for tid in members.names {
             if is_pid(tid) {
                 tried += 1
                 add_row(mut rows, tid, pid, "{dir}/{tid}", accounts, pax, pick.command, mut seen)
