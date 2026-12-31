@@ -1,6 +1,5 @@
 use std.env
 use std.fs
-use std.os
 use std.time
 use std.os.users
 
@@ -42,7 +41,6 @@ fn main() -> int {
         return 1
     }
     
-    let pax = os.name() == "pax"
     var h = empty_history(env.get("TZ") else "/etc/localtime")
 
     h.blank = !counts_tasks("/proc")
@@ -86,8 +84,8 @@ fn main() -> int {
     }
         
     if opts.batch {
-        return batch(opts, accounts, pax, mut h)
+        return batch(opts, accounts, mut h)
     }
 
-    live(opts, accounts, pax, mut h) else 1
+    live(opts, accounts, mut h) else 1
 }

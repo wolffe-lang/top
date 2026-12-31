@@ -23,7 +23,7 @@ fn typed_key(mut ui: Ui, key: int) -> bool {
         return true
     }
     if key == 9 {
-        let count = if ui.fields.pax then 4 else 3
+        let count = if ui.fields.requests then 4 else 3
         ui.extra.panel = (ui.extra.panel + 1) % count
         ui.extra.page = 0
         if ui.extra.panel >= 2 {

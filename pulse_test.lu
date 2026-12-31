@@ -21,9 +21,12 @@ fn test_panel_keys() {
     assert(ui.extra.panel == 2 && ui.force)
     assert(typed_key(mut ui, 62) && ui.extra.page == 1)
     assert(typed_key(mut ui, 9) && ui.extra.panel == 0)
-    ui.fields.pax = true
+    ui.fields.requests = has_requests("fixtures/pax/proc")
     ui.extra.panel = 2
     assert(typed_key(mut ui, 9) && ui.extra.panel == 3)
+    ui.fields.requests = has_requests("fixtures/linux/proc")
+    ui.extra.panel = 2
+    assert(typed_key(mut ui, 9) && ui.extra.panel == 0)
 }
 
 fn test_pax_counters_where_the_files_are() {

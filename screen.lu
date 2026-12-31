@@ -1,14 +1,15 @@
 use std.os.users
 use std.time
 
-fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -> !int {
+fn live(opts: Options, accounts: List[users.User], mut h: History) -> !int {
     var ui = start_ui(opts.delay_ms)
 
     ui.fields = copy opts.saved
     ui.views = copy opts.views
     ui.directory = config_dir()
-    setup(mut ui.fields, opts, pax)
+    setup(mut ui.fields, opts)
     ui.fields.blank = h.blank
+    ui.fields.requests = has_requests("/proc")
     ui.secure = opts.secure
     ui.extra.on = opts.extended
     

@@ -12,7 +12,7 @@ struct Fields {
     command: bool,
     threads: bool,
     active: bool,
-    pax: bool,
+    requests: bool,
     blank: bool,
 }
 
@@ -40,7 +40,7 @@ fn initial_fields() -> Fields {
         command: false,
         threads: false,
         active: false,
-        pax: false,
+        requests: false,
         blank: false,
     }
 }

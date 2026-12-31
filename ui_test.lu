@@ -26,7 +26,6 @@ fn test_shortcuts_choose_fields() {
 
 fn test_threads_follow_the_reading() {
     var ui = start_ui(500)
-    ui.fields.pax = true
     assert(press(mut ui, 72, 24) && ui.fields.threads)
     assert(press(mut ui, 105, 24) && ui.fields.active)
     ui.fields.blank = true

@@ -25,7 +25,7 @@ fn field_page(f: Fields, width: int, height: int) -> Frame {
     Frame { lines: lines, heading: f.cursor - start + 2 }
 }
 
-fn setup(mut f: Fields, opts: Options, pax: bool) {
+fn setup(mut f: Fields, opts: Options) {
     f.key = field_number(opts.sort.field) else 8
     f.low = opts.sort.ascending
     f.task_unit = opts.view.task_unit
@@ -34,7 +34,6 @@ fn setup(mut f: Fields, opts: Options, pax: bool) {
     f.threads = opts.pick.threads
     f.active = opts.pick.active
     f.command = opts.pick.command
-    f.pax = pax
 }
 
 fn with_fields(opts: Options, f: Fields) -> Options {

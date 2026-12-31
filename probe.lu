@@ -11,3 +11,7 @@ fn has_file(path: str) -> bool {
     let _ = fs.lstat(path) else |_| { return false }
     true
 }
+
+fn has_requests(root: str) -> bool {
+    has_file("{root}/pax-io")
+}
