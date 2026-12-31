@@ -27,9 +27,7 @@ fn main() -> int {
         base
     }
     var opts = configured(args, pref) else |_| {
-		eprint(
-            "usage: top [-b | --extended] [-s] [-n count] [-d seconds] [-i] [-H] [-c] [-1] [-w [width]] [-e unit] [-E unit] [-o field] [-p pids | -u user | -U user]",
-        )
+        eprint("top: invalid option or argument; try top --help")
 
         return 1
     }

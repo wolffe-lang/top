@@ -23,3 +23,18 @@ fn test_a_bad_middle_letter() {
     assert(syntax_error(["--iterations="]))
     assert(syntax_error(["--wid=80"]))
 }
+
+fn invalid_options(words: List[str]) -> bool {
+    let _ = options(words) else |_| { return true }
+    false
+}
+
+fn test_clustered_values_reach_the_parser() -> !int {
+    let a = options(["-bHn1", "-p123", "--width=80", "-o", "-PID"])?
+    assert(a.count == 1 && a.batch && a.pick.threads)
+    assert(a.pick.pids[0] == "123" && a.view.width == 80)
+    assert(a.sort.ascending && a.sort.field == "PID")
+    assert(invalid_options(["-b@n1"]))
+    assert(invalid_options(["--batch", "--iterations=0"]))
+    0
+}

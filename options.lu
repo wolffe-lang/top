@@ -52,7 +52,8 @@ fn options(args: List[str]) -> Options ! {usage} {
     configured(args, defaults())?
 }
 
-fn configured(args: List[str], pref: Preferences) -> Options ! {usage} {
+fn configured(words: List[str], pref: Preferences) -> Options ! {usage} {
+    let args = normalize(words)?
     var n = 0, ms = pref.delay_ms, batch = false, i = 0
     var extended = false
     var secure = false, given = false
