@@ -14,7 +14,7 @@ fn brief(args: List[str]) -> bool {
             print("  -b --batch                 print tables without taking keys")
             print("  -n --iterations N          stop after N samples")
             print("  -d --delay SEC             refresh interval (default 3 seconds)")
-            print("  -p --pid LIST              watch up to 20 PIDs, 0 for self")
+            print("  -p --pid LIST              watch these PIDs, 0 for self")
             print("  -u --filter-only-euser ID  effective user; -U --filter-any-user ID for any")
             print("  -i --idle-toggle           hide idle rows or reverse the saved choice")
             print("  -H --threads-show          toggle individual threads")

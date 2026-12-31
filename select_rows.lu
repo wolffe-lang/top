@@ -27,7 +27,7 @@ fn add_pids(mut p: Pick, word: str) -> () ! {usage} {
     for part in word.split(",") {
         let n = part.to_int() else |_| { return usage }
         
-        if !digits(part) || n > 2147483647 || p.user != "" || p.pids.len >= 20 {
+        if !digits(part) || n > 2147483647 || p.user != "" {
             return usage
         }
         
@@ -36,14 +36,17 @@ fn add_pids(mut p: Pick, word: str) -> () ! {usage} {
     }
 }
 
-fn wanted(ids: List[str], pid: str) -> bool {
+fn pid_set(ids: List[str]) -> Map[str, bool] {
+    var set = Map[str, bool]()
     for id in ids {
-        if id == pid {
-            return true
-        }
+        set[id] = true
     }
-    
-    ids.len == 0
+    set
+}
+
+// an empty list asks for everyone
+fn wanted(ids: List[str], set: Map[str, bool], pid: str) -> bool {
+    ids.len == 0 || (set[pid] else false)
 }
 
 fn choose_user(mut p: Pick, word: str, any_id: bool) -> () ! {usage} {

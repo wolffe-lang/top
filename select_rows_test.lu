@@ -2,11 +2,12 @@
 
 fn test_pid_list() -> !int {
     var p = everyone()
-    assert(wanted(p.pids, "9"))
+    assert(wanted(p.pids, pid_set(p.pids), "9"))
     add_pids(mut p, "7,11")?
     add_pids(mut p, "13")?
-    assert(wanted(p.pids, "11") && !wanted(p.pids, "1"))
-    assert(!wanted(p.pids, "9"))
+    assert(wanted(p.pids, pid_set(p.pids), "11"))
+    assert(!wanted(p.pids, pid_set(p.pids), "1"))
+    assert(!wanted(p.pids, pid_set(p.pids), "9"))
     0
 }
 
@@ -20,5 +21,19 @@ fn test_four_users() -> !int {
     p.exclude = true
     assert(!matches_user(p, s))
     assert(!matches_user(p, status("")))
+    0
+}
+
+
+fn test_a_thousand_pids() -> !int {
+    var list = "100000"
+    for i in 1..1000 {
+        list += ",{100000 + i}"
+    }
+    var p = everyone()
+    add_pids(mut p, list)?
+    let set = pid_set(p.pids)
+    assert(p.pids.len == 1000)
+    assert(wanted(p.pids, set, "100999") && !wanted(p.pids, set, "101000"))
     0
 }

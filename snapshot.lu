@@ -34,9 +34,10 @@ fn scan(accounts: List[users.User], pick: Pick, mut seen: Coverage) -> List[Row]
     }
     var rows = List[Row]()
     var tried = 0
+    let chosen = pid_set(pick.pids)
 
     for pid in entries.names {
-        if !is_pid(pid) || !wanted(pick.pids, pid) {
+        if !is_pid(pid) || !wanted(pick.pids, chosen, pid) {
             continue
         }
         
