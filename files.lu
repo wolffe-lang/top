@@ -1,4 +1,5 @@
 use std.fs
+
 fn file_title(total: int, hidden: int) -> str {
     let rest = if hidden > 0 then " ({hidden} hidden)" else ""
     "Files {total}{rest}"
@@ -35,11 +36,15 @@ fn fit_files(labels: List[str], total: int, width: int, rows: int) -> List[str] 
 fn fd_count(dir: str) -> int {
     let info = fs.lstat("{dir}/fd") else |_| { return -1 }
     let lines = measured_text("{dir}/status").lines()
-    let table = match read_value(lines, "FDSize:", 1, false) {
+    believed(info.size, read_value(lines, "FDSize:", 1, false))
+}
+
+fn believed(size: int, table: Reading) -> int {
+    let most = match table {
         Reading.Known(n) => n,
         Reading.Unknown => -1,
     }
-    if info.size > 0 && info.size <= table then info.size else -1
+    if size > 0 && size <= most then size else -1
 }
 
 fn open_files(dir: str, width: int, rows: int) -> List[str] {

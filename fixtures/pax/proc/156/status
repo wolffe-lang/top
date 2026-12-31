@@ -1,0 +1,59 @@
+Name:	burrowd
+Umask:	0022
+State:	Z (zombie)
+Tgid:	156
+Ngid:	0
+Pid:	156
+PPid:	154
+TracerPid:	0
+Uid:	989	989	989	989
+Gid:	989	989	989	989
+FDSize:	1024
+Groups:	 
+NStgid:	156
+NSpid:	156
+NSpgid:	9
+NSsid:	1
+Kthread:	0
+VmPeak:	       0 kB
+VmSize:	       0 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	       0 kB
+VmRSS:	       0 kB
+RssAnon:	       0 kB
+RssFile:	       0 kB
+RssShmem:	       0 kB
+VmData:	       0 kB
+VmStk:	     132 kB
+VmExe:	       0 kB
+VmLib:	       0 kB
+VmPTE:	       0 kB
+VmSwap:	       0 kB
+HugetlbPages:	       0 kB
+CoreDumping:	0
+THP_enabled:	0
+untag_mask:	0xffffffffffffffff
+Threads:	1
+SigQ:	0/0
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000000000000
+SigIgn:	0000000000001000
+SigCgt:	0000000100010440
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	000001ffffffffff
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+Speculation_Store_Bypass:	unknown
+SpeculationIndirectBranch:	unknown
+Cpus_allowed:	ffff
+Cpus_allowed_list:	0-15
+Mems_allowed:	1
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	0
+nonvoluntary_ctxt_switches:	0

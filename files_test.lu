@@ -1,5 +1,7 @@
 //! member: false
 
+use std.fs
+
 fn test_only_count_descriptors_that_fit() {
     let labels = ["0:in", "1:out", "2:err", "3:db"]
     let small = fit_files(labels, 4, 28, 1)
@@ -9,4 +11,14 @@ fn test_only_count_descriptors_that_fit() {
     assert(wide[1] == "2:err 3:db")
     assert(fit_files(labels, 4, 30, 1)[0] == "Files 4 0:in 1:out 2:err 3:db")
     assert(file_title(200000, 199980) == "Files 200000 (199980 hidden)")
+}
+
+fn test_the_count_a_real_machine_gives() {
+    // PAX: the fd directory of a process with three files open has size 3
+    let status = fs.read_text("fixtures/pax/proc/101/status") else ""
+    let table = read_value(status.lines(), "FDSize:", 1, false)
+    assert(believed(3, table) == 3)
+    assert(believed(4096, table) == -1 && believed(0, table) == -1)
+    assert(believed(3, Reading.Unknown) == -1)
+    assert(file_limit("fixtures/pax/proc/101") == "Open limit 1024 / 1024")
 }

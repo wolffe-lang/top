@@ -37,3 +37,8 @@ fn test_no_resident_memory_is_zero() {
     let unread = status("")
     assert(show(unread.res) == "?" && show(unread.shr) == "?")
 }
+
+fn test_a_real_pax_zombie_holds_nothing() {
+    let zombie = status(fs.read_text("fixtures/pax/proc/156/status") else "")
+    assert(show(zombie.uid) == "989" && show(zombie.res) == "0" && show(zombie.shr) == "0")
+}
