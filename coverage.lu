@@ -1,0 +1,27 @@
+struct Coverage {
+    dropped: int,
+    partial: int,
+    groups: int,
+    capped: int,
+}
+
+fn complete() -> Coverage {
+    Coverage { dropped: 0, partial: 0, groups: 0, capped: 0 }
+}
+
+fn notice(c: Coverage) -> str {
+    var text = ""
+    if c.dropped > 0 {
+        text += "drop:{c.dropped} "
+    }
+    if c.partial > 0 {
+        text += "part:{c.partial} "
+    }
+    if c.capped > 0 {
+        text += "cap:{c.capped} "
+    }
+    if c.groups > 0 {
+        text += "groups?:{c.groups} "
+    }
+    text
+}

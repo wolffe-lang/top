@@ -23,9 +23,12 @@ fn proc_text(path: str) -> str {
     bytes.to_str(data) else ""
 }
 
-fn scan(accounts: List[users.User], pax: bool, pick: Pick) -> List[Row] ! {unavailable} {
+fn scan(accounts: List[users.User], pax: bool, pick: Pick, mut seen: Coverage) -> List[Row] ! {
+    unavailable,
+} {
     let entries = fs.entries("/proc") else |_| { return unavailable }
     var rows = List[Row]()
+    var tried = 0
 
     for entry in entries {
         let pid = bytes.to_str(entry.name) else |_| { continue }
@@ -34,20 +37,26 @@ fn scan(accounts: List[users.User], pax: bool, pick: Pick) -> List[Row] ! {unava
         }
         
         if !pick.threads {
-            add_row(mut rows, pid, pid, "/proc/{pid}", accounts, pax, pick.command)
+            tried += 1
+            add_row(mut rows, pid, pid, "/proc/{pid}", accounts, pax, pick.command, mut seen)
             continue
         }
 
         let dir = "/proc/{pid}/task"
-        let members = fs.entries(dir) else |_| { continue }
+        let members = fs.entries(dir) else |_| {
+            seen.groups += 1
+            continue
+        }
 
         for member in members {
             let tid = bytes.to_str(member.name) else |_| { continue }
             if is_pid(tid) {
-                add_row(mut rows, tid, pid, "{dir}/{tid}", accounts, pax, pick.command)
+                tried += 1
+                add_row(mut rows, tid, pid, "{dir}/{tid}", accounts, pax, pick.command, mut seen)
             }
         }
     }
+    seen.dropped = tried - rows.len
 
     rows
 }
@@ -60,6 +69,7 @@ fn add_row(
     accounts: List[users.User],
     pax: bool,
     command: bool,
+    mut seen: Coverage,
 ) {
     let row = copy region item {
         var t = read_task(dir, pid) else |_| { return }
@@ -78,6 +88,9 @@ fn add_row(
         
         let user = owner(s.uid, accounts)
         Row { task: t, extra: s, user: user, leader: leader }
+    }
+    if show(row.extra.uid) == "?" {
+        seen.partial += 1
     }
     
     (mut rows).push(row)

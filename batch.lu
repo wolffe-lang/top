@@ -13,8 +13,9 @@ fn batch(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -
         
         region sample {
             let at = time.monotonic_ns()
+            var seen = complete()
             let cpu = machine(proc_text("/proc/stat"))
-            let rows = scan(accounts, pax, opts.pick) else |_| {
+            let rows = scan(accounts, pax, opts.pick, mut seen) else |_| {
                 eprint("top: cannot list /proc")
                 return 1
             }
@@ -25,7 +26,7 @@ fn batch(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -
                 print("")
             }
             
-            let page = frame(rows, order, h, cpu, opts.view, h.blank, facts(h.zone))
+            let page = frame(rows, order, h, cpu, opts.view, h.blank, facts(h.zone, seen))
             for i in 0..page.lines.len {
                 if opts.view.limit > 0 && i >= opts.view.limit {
                     break

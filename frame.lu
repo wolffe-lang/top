@@ -18,7 +18,7 @@ fn summary(
     (mut lines).push(label + title)
 
     let note = if pax then " (partial)" else ""
-    (mut lines).push("{task_counts(rows, h.threads)}{note}")
+    (mut lines).push("{host.coverage}{task_counts(rows, h.threads)}{note}")
 
     for i in first..end {
         (mut lines).push(cpus[i])

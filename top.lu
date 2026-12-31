@@ -71,9 +71,10 @@ fn main() -> int {
 
     region warmup {
         let start = time.monotonic_ns()
+        var seen = complete()
         let cpu = machine(proc_text("/proc/stat"))
 
-        let first = scan(accounts, pax, opts.pick) else |_| {
+        let first = scan(accounts, pax, opts.pick, mut seen) else |_| {
             eprint("top: cannot list /proc")
             return 1
         }

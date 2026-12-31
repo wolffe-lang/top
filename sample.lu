@@ -17,9 +17,11 @@ fn sample_now(
     panel: bool,
 ) -> !Sample {
     let at = time.monotonic_ns()
+    var seen = complete()
     let cpu = machine(proc_text("/proc/stat"))
-    let rows = scan(accounts, pax, opts.pick)?
+    let rows = scan(accounts, pax, opts.pick, mut seen)?
 
     let extra = pulse(cpu, pax, panel)
-    Sample { rows: rows, cpu: cpu, at: at, facts: facts(zone), pulse: extra }
+    let host = facts(zone, seen)
+    Sample { rows: rows, cpu: cpu, at: at, facts: host, pulse: extra }
 }

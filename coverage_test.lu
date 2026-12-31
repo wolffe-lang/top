@@ -1,0 +1,10 @@
+//! member: false
+
+fn test_count_only_attempted_rows() {
+    var c = complete()
+    assert(notice(c) == "")
+    c.dropped = 2
+    c.partial = 1
+    c.groups = 1
+    assert(notice(c) == "drop:2 part:1 groups?:1 ")
+}

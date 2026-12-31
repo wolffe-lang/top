@@ -5,13 +5,14 @@ struct Facts {
     now: str,
     up: str,
     avg: str,
+    coverage: str,
 }
 
-fn facts(zone: str) -> Facts {
+fn facts(zone: str, seen: Coverage) -> Facts {
     let m = memory(proc_text("/proc/meminfo"))
     let now = wall(zone, time.unix_ms() / 1000)
     let up = uptime(proc_text("/proc/uptime"))
     let avg = load(proc_text("/proc/loadavg"))
 
-    Facts { memory: m, now: now, up: up, avg: avg }
+    Facts { memory: m, now: now, up: up, avg: avg, coverage: notice(seen) }
 }
