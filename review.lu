@@ -33,6 +33,7 @@ fn enqueue(mut r: Review, e: Extra, toggle: bool) {
 
 fn inspect_next(mut ui: Ui) {
     if ui.review.at >= ui.review.queue.len {
+        ui.action.phase = 0
         ui.review.pending = false
         ui.note = "Review done"
         return

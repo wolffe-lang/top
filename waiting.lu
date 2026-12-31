@@ -27,6 +27,9 @@ fn waiting(mut ui: Ui, due: int, height: int) -> !int {
             if key != 0 && !press(mut ui, key, height) {
                 return 0
             }
+            if ui.action.phase != 0 {
+                break
+            }
         }
     }
 

@@ -35,6 +35,7 @@ fn query_key(mut ui: Ui, key: int) -> bool {
 
 fn query_label(mode: int) -> str {
     match mode {
+        1002 => "TERM INT HUP STOP CONT KILL or number",
     	107 => "Signal PID",
     	1001 => "Signal (TERM; 0 cancels)",
         76 => "Find",

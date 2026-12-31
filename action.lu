@@ -15,6 +15,7 @@ fn no_action() -> Action {
 }
 
 fn cancel(mut ui: Ui) {
+    ui.review.pending = false
     ui.action.phase = 0
     ui.editing = false
     ui.note = "Cancelled"
@@ -24,6 +25,10 @@ fn action_key(mut ui: Ui, key: int) -> bool {
     if ui.action.phase == 3 {
         if key == 121 {
             ui.action.phase = 4
+        } else if ui.review.pending && key == 110 {
+            ui.review.skipped += 1
+            ui.review.at += 1
+            inspect_next(mut ui)
         } else {
             cancel(mut ui)
         }

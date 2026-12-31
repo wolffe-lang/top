@@ -18,9 +18,11 @@ fn find_target(data: Sample, order: List[Rank], page: Frame, view: View, ui: Ui)
 
 fn handle_action(mut ui: Ui, data: Sample, order: List[Rank], page: Frame, view: View) {
     let phase = ui.action.phase
-    if phase != 1 && phase != 4 {
+    if phase != 1 && phase != 4 && phase != 5 {
         return
     }
+    let reviewing = ui.review.pending
+    ui.review.pending = false
     
     ui.action.phase = 0
     if ui.secure {
@@ -58,7 +60,17 @@ fn handle_action(mut ui: Ui, data: Sample, order: List[Rank], page: Frame, view:
         ui.note = "Process replaced"
         return
     }
+    if phase == 5 {
+        ui.review.pending = true
+        propose(mut ui, check)
+        return
+    }
     
     ui.note = deliver(ui.action.pid, ui.action.number)
+    if reviewing && ui.note == "Signal sent" {
+        ui.review.sent += 1
+        ui.review.at += 1
+        inspect_next(mut ui)
+    }
     ui.force = true
 }

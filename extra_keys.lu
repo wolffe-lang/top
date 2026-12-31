@@ -13,6 +13,9 @@ fn extension_key(mut ui: Ui, key: int, height: int) -> bool {
     if !ui.extra.on {
         return false
     }
+    if review_key(mut ui, key) {
+        return true
+    }
     let step = if height > 13 then height - 13 else 1
     match key {
         321 => { ui.extra.motion -= 1 },

@@ -10,3 +10,17 @@ fn test_freeze_the_tag_list() {
     assert(review.queue.len == 2)
     assert(review.queue[0].pid == 11 && review.queue[1].born == 800)
 }
+
+fn test_review_skips_one_then_cancels_everything() {
+    var ui = start_ui(500)
+    assert(tag(mut ui.extra.tags, 7, 20))
+    assert(tag(mut ui.extra.tags, 8, 25))
+    enqueue(mut ui.review, ui.extra, false)
+    inspect_next(mut ui)
+    ui.action.phase = 3
+    assert(action_key(mut ui, 110))
+    assert(ui.action.pid == 8 && ui.action.phase == 5)
+    ui.action.phase = 3
+    assert(action_key(mut ui, 13))
+    assert(ui.action.phase == 0 && !ui.review.pending)
+}

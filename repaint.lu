@@ -23,6 +23,10 @@ fn show_until(
             let page = frame(data.rows, order, h, data.cpu, view, pax, data.facts)
 
             handle_action(mut ui, data, order, page, view)
+            if ui.action.phase == 3 && (view.width < confirmation(ui.action).len || height < 8) {
+                cancel(mut ui)
+                ui.note = "Window too small to confirm"
+            }
           
             let visible = present(page, view, data, order, mut ui, width, height)
             var next = image(visible, width, height)

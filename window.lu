@@ -4,6 +4,9 @@ fn message(ui: Ui) -> str {
     if ui.action.phase == 3 {
         return confirmation(ui.action)
     }
+    if ui.note == "Review done" {
+        return "Sent {ui.review.sent}, skipped {ui.review.skipped}"
+    }
 
     if ui.editing {
         let word = bytes.to_str(ui.draft) else ""
@@ -42,7 +45,7 @@ fn help_page(ui: Ui, width: int) -> Frame {
     (mut lines).push(clip("o O: filters   Ctrl-O: list   =: reset", width))
     (mut lines).push(clip("u U: user   L: find   &: next", width))
     (mut lines).push(clip("V: forest   k: signal   W: save settings", width))
-    (mut lines).push(clip("Ctrl-X: extended   *: tag", width))
+    (mut lines).push(clip("Ctrl-X: extended   *: tag   K: signals   !: stop/resume", width))
     (mut lines).push(clip("Space: refresh   q: quit", width))
     (mut lines).push(clip("Press a key to return", width))
 
