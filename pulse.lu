@@ -8,15 +8,15 @@ fn no_pulse() -> Pulse {
     Pulse { cpus: [], requests: [], more: Reading.Unknown }
 }
 
-fn pulse(cpu: List[int], root: str, visible: bool, mut seen: Coverage) -> Pulse {
+fn pulse(cpu: List[int], root: str, visible: bool) -> Pulse {
     if !visible {
         return no_pulse()
     }
     let cpus_path = "{root}/pax-cpus"
     let io_path = "{root}/pax-io"
     let per_cpu = has_file(cpus_path)
-    let text = measured_text(cpus_path, 65536, mut seen)
-    let io = measured_text(io_path, 65536, mut seen)
+    let text = measured_text(cpus_path)
+    let io = measured_text(io_path)
     Pulse {
         cpus: if per_cpu then pax_activity(text) else linux_activity(cpu),
         requests: if per_cpu || has_file(io_path) {

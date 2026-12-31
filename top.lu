@@ -70,14 +70,11 @@ fn main() -> int {
     region warmup {
         let start = time.monotonic_ns()
         var seen = complete()
-        let cpu = machine(measured_text("/proc/stat", 4194304, mut seen))
+        let cpu = machine(measured_text("/proc/stat"))
 
         let first = scan(accounts, opts.pick, mut seen) else |_| {
             eprint("top: cannot list /proc")
             return 1
-        }
-        if seen.capped > 0 {
-            eprint("top: capped {seen.capped} warmup reads")
         }
 
         keep(mut h, first, cpu, start)

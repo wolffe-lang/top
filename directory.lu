@@ -44,11 +44,19 @@ fn bounded_link(path: str, key: str) -> str {
         denied => { return "denied" },
         _ => { return "unavailable" },
     }
-    let raw = fs_read_link_component(dir.fd, key.bytes(), 4096, id.dev, id.ino) else |e| match e {
-        denied => { return "denied" },
-        changed => { return "changed" },
-        budget => { return "capped" },
-        _ => { return "unavailable" },
+    // ask again with twice the room until the target fits
+    var room = 4096
+    while true {
+        let raw = fs_read_link_component(dir.fd, key.bytes(), room, id.dev, id.ino) else |e| match e {
+            denied => { return "denied" },
+            changed => { return "changed" },
+            budget => {
+                room *= 2
+                continue
+            },
+            _ => { return "unavailable" },
+        }
+        return visible_record(raw) else "?"
     }
-    visible_record(raw) else "?"
+    "unavailable"
 }

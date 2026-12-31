@@ -1,16 +1,15 @@
 //! member: false
 
 fn top_of(root: str) -> List[str] {
-    var seen = complete()
     let host = Facts {
         memory: memory(""),
         now: "12:00:00",
-        up: uptime(measured_text("{root}/uptime", 1024, mut seen)),
-        avg: load(measured_text("{root}/loadavg", 1024, mut seen)),
+        up: uptime(measured_text("{root}/uptime")),
+        avg: load(measured_text("{root}/loadavg")),
         users: Reading.Known(1),
-        coverage: notice(seen),
+        coverage: notice(complete()),
     }
-    let cpu = machine(measured_text("{root}/stat", 4194304, mut seen))
+    let cpu = machine(measured_text("{root}/stat"))
     var h = empty_history("UTC0")
     h.cpu = counters("cpu 10 0 0 90 0 0 0 0")
     summary([], h, cpu, host, initial_view())

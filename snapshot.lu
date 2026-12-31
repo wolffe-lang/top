@@ -1,3 +1,4 @@
+use std.fs
 use std.os.users
 
 struct Row {
@@ -8,23 +9,10 @@ struct Row {
 }
 
 
-fn read_task(dir: str, pid: str) -> Task ! {bad, capped} {
-    let data = limited("{dir}/stat", 16384) else |e| match e {
-        capped => { return capped },
-        unreadable => { return bad },
-    }
+fn read_task(dir: str, pid: str) -> Task ! {bad} {
+    let data = fs.read_bytes("{dir}/stat") else |_| { return bad }
     let text = visible_record(data)?
     parse_task(pid, text)?
-}
-
-fn identified(dir: str, pid: str, mut seen: Coverage) -> Task ! {bad} {
-    read_task(dir, pid) else |e| match e {
-        capped => {
-            seen.capped += 1
-            return bad
-        },
-        bad => { return bad },
-    }
 }
 
 fn scan(accounts: List[users.User], pick: Pick, mut seen: Coverage) -> List[Row] ! {unavailable} {
@@ -72,15 +60,15 @@ fn add_row(
     mut seen: Coverage,
 ) {
     let row = copy region item {
-        var t = identified(dir, pid, mut seen) else |_| { return }
-        let text = measured_text("{dir}/status", 65536, mut seen)
+        var t = read_task(dir, pid) else |_| { return }
+        let text = measured_text("{dir}/status")
         let s = status(text)
 
         if command {
             t.name = arguments(leader, t.name)
         }
 
-        let check = identified(dir, pid, mut seen) else |_| { return }
+        let check = read_task(dir, pid) else |_| { return }
         
         if !same_process(t, check) {
             return
@@ -99,11 +87,7 @@ fn add_row(
 fn select_groups(mut pick: Pick) {
     for i in 0..pick.pids.len {
         let id = pick.pids[i]
-        var seen = complete()
-        let text = measured_text("/proc/{id}/status", 65536, mut seen)
-        if seen.capped > 0 {
-            eprint("top: capped status for {id}")
-        }
+        let text = measured_text("/proc/{id}/status")
         let leader = show(read_value(text.lines(), "Tgid:", 1, false))
 
         if is_pid(leader) {

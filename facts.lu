@@ -9,11 +9,11 @@ struct Facts {
     coverage: str,
 }
 
-fn facts(zone: str, mut seen: Coverage) -> Facts {
-    let m = memory(measured_text("/proc/meminfo", 65536, mut seen))
+fn facts(zone: str, seen: Coverage) -> Facts {
+    let m = memory(measured_text("/proc/meminfo"))
     let now = wall(zone, time.unix_ms() / 1000)
-    let up = uptime(measured_text("/proc/uptime", 1024, mut seen))
-    let avg = load(measured_text("/proc/loadavg", 1024, mut seen))
+    let up = uptime(measured_text("/proc/uptime"))
+    let avg = load(measured_text("/proc/loadavg"))
 
     let users = logged_in(utmp_paths(), utmp_record())
 

@@ -1,34 +1,8 @@
 use std.bytes
 use std.fs
 
-fn limited(path: str, limit: int) -> List[byte] ! {unreadable, capped} {
-    var file = fs.open(path) else |_| { return unreadable }
-    defer fs.close(take file) else |_| {}
-    var data = List[byte]()
-    while data.len <= limit {
-        let room = limit + 1 - data.len
-        let take_bytes = if room < 4096 then room else 4096
-        let chunk = fs.read_chunk(mut file, take_bytes) else |e| match e {
-            eof => { return data },
-            io => { return unreadable },
-        }
-        if chunk.len == 0 {
-            return unreadable
-        }
-        for b in chunk {
-            (mut data).push(b)
-        }
-    }
-    return capped
-}
-
-fn measured_text(path: str, limit: int, mut seen: Coverage) -> str {
-    let data = limited(path, limit) else |e| match e {
-        capped => {
-            seen.capped += 1
-            return ""
-        },
-        unreadable => { return "" },
-    }
+// the whole of a file, or nothing: the machine's memory is the only bound
+fn measured_text(path: str) -> str {
+    let data = fs.read_bytes(path) else |_| { return "" }
     bytes.to_str(data) else ""
 }

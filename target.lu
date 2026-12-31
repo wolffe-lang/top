@@ -34,9 +34,9 @@ fn handle_action(mut ui: Ui, data: Sample, order: List[Rank], page: Frame, view:
     }
     
     let pid = "{ui.action.pid}"
-    let check = read_task("/proc/{pid}", pid) else |e| match e {
-        capped => { outcome(mut ui, Receipt.Capped); return },
-        bad => { outcome(mut ui, Receipt.Gone); return },
+    let check = read_task("/proc/{pid}", pid) else |_| {
+        outcome(mut ui, Receipt.Gone)
+        return
     }
     
     if !same_process(check, data.rows[index].task) {

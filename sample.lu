@@ -12,10 +12,10 @@ struct Sample {
 fn sample_now(opts: Options, accounts: List[users.User], zone: str, panel: bool) -> !Sample {
     let at = time.monotonic_ns()
     var seen = complete()
-    let cpu = machine(measured_text("/proc/stat", 4194304, mut seen))
+    let cpu = machine(measured_text("/proc/stat"))
     let rows = scan(accounts, opts.pick, mut seen)?
 
-    let extra = pulse(cpu, "/proc", panel, mut seen)
-    let host = facts(zone, mut seen)
+    let extra = pulse(cpu, "/proc", panel)
+    let host = facts(zone, seen)
     Sample { rows: rows, cpu: cpu, at: at, facts: host, pulse: extra }
 }

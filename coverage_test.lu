@@ -8,9 +8,3 @@ fn test_count_only_attempted_rows() {
     c.groups = 1
     assert(notice(c) == "drop:2 part:1 groups?:1 ")
 }
-
-fn test_count_caps_apart_from_missing_tasks() {
-    var c = complete()
-    c.capped = 2
-    assert(notice(c) == "cap:2 ")
-}
