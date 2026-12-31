@@ -28,7 +28,6 @@ fn test_the_counts_stand_alone() {
     assert(lines[1] == line)
 }
 
-
 fn test_a_row_as_wide_as_its_command() {
     let task = read_task("/proc/{env.pid()}", "{env.pid()}") else return
     let name = "x".repeat(20000)
@@ -56,7 +55,6 @@ fn test_a_row_as_wide_as_its_command() {
     assert(page.lines[page.lines.len - 1].ends_with(name))
     assert(page.lines[page.heading].len < 100)
 }
-
 
 fn test_a_long_user_name_in_a_wide_table() {
     let numbers = Numbers {
@@ -88,4 +86,42 @@ fn test_a_long_user_name_in_a_wide_table() {
     let page = frame([row], order, h, [], v, host)
     assert(page.lines[page.lines.len - 1].contains("{name}  20"))
     assert(page.lines[page.heading].contains("USER" + " ".repeat(36) + "  PR"))
+}
+
+fn table_of(numbers: Numbers, cpu: str, fields: List[str], width: int) -> Frame {
+    let task = Task { pid: "7", born: 1, state: "S", name: "busy", info: numbers }
+    let row = Row { task: task, extra: status(""), user: "lee", leader: "7" }
+    var v = initial_view()
+    v.width = width
+    v.fields = fields
+    let h = empty_history("UTC0")
+    let host = Facts {
+        memory: memory(""),
+        now: "",
+        up: "?",
+        avg: "",
+        users: Reading.Unknown,
+        coverage: "",
+    }
+    let order = [Rank { index: 0, pid: 7, weight: Reading.Unknown, cpu: cpu, label: "" }]
+    frame([row], order, h, [], v, host)
+}
+
+fn test_a_number_wider_than_its_column_is_whole() {
+    // a thousand minutes of processor time, more than ten processors of work
+    // and ten thousand threads
+    let numbers = Numbers {
+        parent: 1,
+        priority: 20,
+        nice: 0,
+        threads: 123456,
+        virt_kib: 4,
+        ticks: 6000000,
+    }
+    let fields = ["PID", "%CPU", "TIME+", "nTH", "COMMAND"]
+    let page = table_of(numbers, "1234.5", copy fields, 80)
+    let row = page.lines[page.lines.len - 1]
+    assert(row == "      7 1234.5 1000:00.00 123456 busy")
+    let head = page.lines[page.heading]
+    assert(head == "    PID   %CPU      TIME+    nTH COMMAND")
 }

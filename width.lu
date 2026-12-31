@@ -12,14 +12,13 @@ fn columns(word: str) -> int ! {usage} {
     if !digits(word) || n < 20 {
         return usage
     }
-    
+
     n
 }
 
 fn from_environment() -> int {
     columns(env.get("COLUMNS") else "") else unbounded()
 }
-
 
 fn clip(text: str, width: int) -> str {
     if width < 1 {
@@ -59,7 +58,7 @@ fn unbounded() -> int {
 
 // the last column is never padded, so a table wider than its longest row is that
 // row's width: no line costs more than what it holds
-fn table_room(wanted: int, fields: List[str], rows: List[Row], user: int) -> int {
+fn table_room(wanted: int, fields: List[str], rows: List[Row], wide: List[int]) -> int {
     let last = fields.last() else ""
     if wanted != unbounded() && last != "COMMAND" {
         return wanted
@@ -70,11 +69,9 @@ fn table_room(wanted: int, fields: List[str], rows: List[Row], user: int) -> int
             needed = row.task.name.len
         }
     }
-    for key in fields {
-        if key == "USER" {
-            needed += user + 1
-        } else if key != "COMMAND" {
-            needed += field_width(key) + 1
+    for i in 0..fields.len {
+        if fields[i] != "COMMAND" {
+            needed += wide[i] + 1
         }
     }
     if wanted < needed then wanted else needed

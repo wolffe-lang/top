@@ -2,12 +2,17 @@ struct Layout {
     names: List[str],
     room: int,
     width: int,
-    user: int,
+    widths: List[int],
 }
 
-// USER is the one column that can be wider than its usual size
+// a column's width here: its usual one, or what its widest value needs
 fn column(plan: Layout, key: str) -> int {
-    if key == "USER" then plan.user else field_width(key)
+    for i in 0..plan.names.len {
+        if plan.names[i] == key {
+            return plan.widths[i]
+        }
+    }
+    field_width(key)
 }
 
 fn default_fields() -> List[str] {
@@ -30,28 +35,36 @@ fn field_width(key: str) -> int {
 }
 
 fn layout(w: int, fields: List[str]) -> Layout {
-    layout_for(w, fields, field_width("USER"))
+    var usual = List[int]()
+    for key in fields {
+        (mut usual).push(field_width(key))
+    }
+    layout_for(w, fields, usual)
 }
 
-fn layout_for(w: int, fields: List[str], user: int) -> Layout {
+// `wide` holds a width for each of `fields`
+fn layout_for(w: int, fields: List[str], wide: List[int]) -> Layout {
     let hide = "SHR VIRT PR NI USER %MEM TIME+ RES %CPU S PPID TGID UID nTH".words()
     var omitted = Map[str, bool]()
     var names = List[str]()
+    var widths = List[int]()
     var room = w
 
     for n in 0..=hide.len {
         (mut names).reset()
+        (mut widths).reset()
         room = w
 
-        for key in fields {
+        for i in 0..fields.len {
+            let key = fields[i]
             if omitted[key] else false {
                 continue
             }
 
             (mut names).push(key)
+            (mut widths).push(wide[i])
             if key != "COMMAND" {
-                let size = if key == "USER" then user else field_width(key)
-                room -= size + 1
+                room -= wide[i] + 1
             }
         }
 
@@ -62,7 +75,7 @@ fn layout_for(w: int, fields: List[str], user: int) -> Layout {
         omitted[hide[n]] = true
     }
 
-    Layout { names: names, room: room, width: w, user: user }
+    Layout { names: names, room: room, width: w, widths: widths }
 }
 
 fn label_line(plan: Layout) -> str {

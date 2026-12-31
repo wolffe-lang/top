@@ -1,8 +1,8 @@
 use std.time
 
 fn show_until(data: Sample, opts: Options, h: History, mut ui: Ui, due: int, last: bool) -> !int {
-	let old = baseline(h)
-    
+    let old = baseline(h)
+
     while true {
         region turn {
             let (width, height) = dimensions(opts.view.width)
@@ -20,12 +20,17 @@ fn show_until(data: Sample, opts: Options, h: History, mut ui: Ui, due: int, las
             let rows = if ui.extra.on then panel_height(height, width) else height
             view.cpu_room = if rows > 7 then rows - 7 else 1
             view.cpu_page = ui.cpu_page
-            
+
             let fields = copy view.fields
-            let shape = layout(table_room(view.width, fields, data.rows, view.user_width), fields)
             let ram = copy data.facts.memory.ram
             let power = view.task_unit
             let rules = read_rules(ui.query)
+            // only a filter or a find needs the columns before the frame does
+            let shape = if rules.len > 0 || ui.query.find {
+                table_layout(view, data.rows, viewed, h.blank)
+            } else {
+                layout(view.width, fields)
+            }
             let order = if rules.len > 0 {
                 keeps(viewed, data.rows, shape, ram, power, h.blank, rules)
             } else {
@@ -48,7 +53,7 @@ fn show_until(data: Sample, opts: Options, h: History, mut ui: Ui, due: int, las
                 cancel(mut ui)
                 ui.note = "Window too small to confirm"
             }
-          
+
             let visible = present(page, view, data, h.pulse, order, mut ui, texts, width, height)
             var next = image(visible, width, height)
             if ui.extra.on && !ui.fields.open && !ui.help {
@@ -60,21 +65,21 @@ fn show_until(data: Sample, opts: Options, h: History, mut ui: Ui, due: int, las
                 }
             }
             let _ = update(mut ui.shown, next)?
-                     
+
             if last {
                 return 0
             }
-            
+
             let code = waiting(mut ui, due, height)?
             if code != -1 {
                 return code
             }
-            
+
             if ui.force || time.monotonic_ns() >= due {
                 return -1
             }
         }
     }
-    
+
     1
 }

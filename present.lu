@@ -9,7 +9,7 @@ fn present(
     width: int,
     height: int,
 ) -> Frame {
-    let plan = layout(view.width, view.fields)
+    let plan = table_layout(view, data.rows, order, ui.fields.blank)
     if !ui.extra.on || ui.fields.open || ui.help {
         let found = if ui.tree {
             let nodes = branches(page, plan, data.rows, order, true)

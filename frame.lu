@@ -4,7 +4,7 @@ struct Frame {
 }
 
 fn summary(rows: List[Row], h: History, current: List[int], host: Facts, v: View) -> List[str] {
-	var lines = List[str]()
+    var lines = List[str]()
     let cpus = cpu_lines(h.cpu, current, v.split)
     let (first, end, label) = cpu_range(cpus.len, v.cpu_room, v.cpu_page)
     let title = "top - {host.now} up {host.up},  {user_count(host.users)},  load average: {host.avg}"
@@ -31,7 +31,7 @@ fn frame(
     v: View,
     host: Facts,
 ) -> Frame {
-    let plan = layout_for(table_room(v.width, v.fields, rows, v.user_width), v.fields, v.user_width)
+    let plan = table_layout(v, rows, order, h.blank)
     var lines = List[str]()
 
     for line in summary(rows, h, cpu, host, v) {
@@ -48,4 +48,46 @@ fn frame(
     }
 
     Frame { lines: lines, heading: heading }
+}
+
+// The columns of one table: a number too long for its column widens it, so that
+// none is cut. USER is as wide as the view says, and the sizes scale to fit.
+fn table_layout(v: View, rows: List[Row], order: List[Rank], blank: bool) -> Layout {
+    var wide = List[int]()
+    for key in v.fields {
+        var width = if key == "USER" then v.user_width else field_width(key)
+        for p in order {
+            let need = needed(rows[p.index], p.cpu, key, blank)
+            if need > width {
+                width = need
+            }
+        }
+        (mut wide).push(width)
+    }
+    layout_for(table_room(v.width, v.fields, rows, wide), v.fields, wide)
+}
+
+// How wide a number that can outgrow its column is here, 0 while it cannot
+// have. Nothing is formatted for it until it is that large, so an ordinary frame
+// pays only the comparisons. UID, PR, NI and %MEM cannot outgrow theirs.
+fn needed(row: Row, cpu: str, key: str, blank: bool) -> int {
+    match key {
+        "%CPU" => cpu.len,
+        "PID" => row.task.pid.len,
+        "TGID" => row.leader.len,
+        "PPID" => {
+            let n = row.task.info.parent
+            if n < 10000000 then 0 else "{n}".len
+        },
+        "TIME+" => {
+            // a thousand minutes is the first time that takes ten places
+            let ticks = row.task.info.ticks
+            if blank || ticks < 6000000 then 0 else elapsed_text(ticks).len
+        },
+        "nTH" => {
+            let n = row.task.info.threads
+            if n < 10000 then 0 else "{n}".len
+        },
+        _ => 0,
+    }
 }
