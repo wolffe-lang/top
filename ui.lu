@@ -3,6 +3,7 @@ use std.bytes
 struct Ui {
 	shown: Grid,
 	fields: Fields,
+    views: Views,
     extra: Extra,
 	action: Action,
     review: Review,
@@ -24,6 +25,7 @@ fn start_ui(ms: int) -> Ui {
     Ui {
     	shown: blank(),
     	fields: initial_fields(),
+        views: no_views(),
         extra: extra(),
     	action: no_action(),
         review: no_review(),

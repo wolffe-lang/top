@@ -1,0 +1,61 @@
+use std.bytes
+
+fn typed_key(mut ui: Ui, key: int) -> bool {
+    if key == 58 || key == 43 {
+        ui.query.mode = if key == 58 then 1010 else 1011
+        ui.editing = true
+        (mut ui.draft).reset()
+        return true
+    }
+    if key == 91 || key == 93 {
+        if !cycle(mut ui.views, key == 93) {
+            ui.note = "No saved views"
+        }
+        ui.offset = 0
+        return true
+    }
+    if key == 9 {
+        ui.extra.panel = (ui.extra.panel + 1) % 2
+        return true
+    }
+    false
+}
+
+fn typed_answer(mut ui: Ui, text: str) {
+    if ui.query.mode == 1011 {
+        if !remember_view(mut ui.views, text) {
+            ui.note = "Need rules and a new name"
+            return
+        }
+        ui.note = "Named; W saves"
+    } else if text == "" {
+        (mut ui.views.active).reset()
+        ui.views.current = -1
+    } else {
+        let prior = bytes.to_str(ui.views.active) else ""
+        let _ = tests_for("{prior}{text}\n") else |_| {
+            ui.note = "Bad value or six rules"
+            return
+        }
+        append_text(mut ui.views.active, text)
+        (mut ui.views.active).push(10 as byte)
+        ui.views.current = -1
+    }
+    ui.offset = 0
+    ui.editing = false
+}
+
+fn view_panel(v: Views) -> List[str] {
+    let data = bytes.to_str(v.saved) else ""
+    let lines = data.lines()
+    let chosen = lines.get(v.current) else "view=(unsaved):"
+    let name = chosen.split(":")[0]
+    var out = List[str]()
+    (mut out).push("{name}  [ ] cycle")
+    (mut out).push(": add or clear   + name   W save")
+    let text = bytes.to_str(v.active) else ""
+    for line in text.lines() {
+        (mut out).push(line)
+    }
+    out
+}
