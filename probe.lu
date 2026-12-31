@@ -12,6 +12,16 @@ fn has_file(path: str) -> bool {
     true
 }
 
+// the request counts are in pax-io, or, where there is none, in lines of
+// pax-cpus
 fn has_requests(root: str) -> bool {
-    has_file("{root}/pax-io")
+    if has_file("{root}/pax-io") {
+        return true
+    }
+    for line in measured_text("{root}/pax-cpus").lines() {
+        if line.starts_with("io ") || line.starts_with("io-under ") {
+            return true
+        }
+    }
+    false
 }

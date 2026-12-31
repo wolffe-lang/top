@@ -38,3 +38,10 @@ fn test_pax_counters_where_the_files_are() {
     assert(other.cpus.len == 1 && other.cpus[0].ticks == 4)
     assert(other.requests.len == 0 && show(other.more) == "?")
 }
+
+
+fn test_the_fourth_panel_where_the_counts_are() {
+    assert(has_requests("fixtures/pax/proc"))
+    assert(has_requests("fixtures/pax-old/proc"))
+    assert(!has_requests("fixtures/linux/proc"))
+}

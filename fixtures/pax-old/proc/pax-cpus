@@ -1,0 +1,4 @@
+active 2
+cpu 0 apic 0 boot current pid 8 ticks 18 user 5 resched 0
+io under-klock 8 off-klock 3 disk0-reads 5
+io-under journal 1
