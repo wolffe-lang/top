@@ -35,7 +35,7 @@ fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) ->
             }
             
             let panel = ui.extra.on && ui.extra.panel >= 2
-            let data = sample_now(current, accounts, pax, h.zone, panel)?
+            let data = sample_now(current, accounts, h.zone, panel)?
             shown += 1
             
             if ui.force {
