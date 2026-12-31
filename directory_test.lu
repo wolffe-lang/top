@@ -1,0 +1,8 @@
+//! member: false
+
+fn test_cursor_is_not_an_unbounded_listing() -> !int {
+    let few = numeric_entries(".", 1)?
+    let all = numeric_entries(".", 1024)?
+    assert(few.capped && !all.capped)
+    0
+}

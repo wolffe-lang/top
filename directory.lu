@@ -1,0 +1,52 @@
+use std.bytes
+use std.fs
+
+struct Listing {
+    names: List[str],
+    capped: bool,
+}
+
+fn numeric_entries(path: str, max: int) -> Listing ! {denied, unavailable} {
+    let dir = fs.open_dir(path) else |e| match e {
+        denied => { return denied },
+        _ => { return unavailable },
+    }
+    defer fs.close(take dir) else |_| {}
+    let cur = fs_dir_cursor_open(dir.fd, max, max * 32, 255, max + 2) else |e| match e {
+        denied => { return denied },
+        _ => { return unavailable },
+    }
+    defer fs_dir_cursor_close(cur) else |_| {}
+    var names = List[str]()
+    while true {
+        let record = fs_dir_cursor_next(cur) else |e| match e {
+            budget => { return Listing { names: names, capped: true } },
+            eof => { return Listing { names: names, capped: false } },
+            io => { return unavailable },
+        }
+        let name = bytes.to_str(record[1..]) else |_| { continue }
+        if digits(name) {
+            (mut names).push(name)
+        }
+    }
+    return unavailable
+}
+
+fn bounded_link(path: str, key: str) -> str {
+    let dir = fs.open_dir(path) else |e| match e {
+        denied => { return "denied" },
+        _ => { return "unavailable" },
+    }
+    defer fs.close(take dir) else |_| {}
+    let id = fs.lstat_at(dir, key) else |e| match e {
+        denied => { return "denied" },
+        _ => { return "unavailable" },
+    }
+    let raw = fs_read_link_component(dir.fd, key.bytes(), 4096, id.dev, id.ino) else |e| match e {
+        denied => { return "denied" },
+        changed => { return "changed" },
+        budget => { return "capped" },
+        _ => { return "unavailable" },
+    }
+    visible_record(raw) else "?"
+}
