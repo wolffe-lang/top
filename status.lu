@@ -52,13 +52,22 @@ fn total(a: Reading, b: Reading) -> Reading {
     }
 }
 
+fn has_memory_lines(lines: List[str]) -> bool {
+    for line in lines {
+        if line.starts_with("Vm") {
+            return true
+        }
+    }
+    false
+}
+
 fn status(text: str) -> Status {
 	let lines = text.lines()
 	let uid = read_value(lines, "Uid:", 2, false)
-	let res = read_value(lines, "VmRSS:", 1, true)
+	var res = read_value(lines, "VmRSS:", 1, true)
 	let file = read_value(lines, "RssFile:", 1, true)
 	let memory = read_value(lines, "RssShmem:", 1, true)
-	let shr = total(file, memory)
+	var shr = total(file, memory)
     var ids = ""
 
     for line in lines {
@@ -66,6 +75,15 @@ fn status(text: str) -> Status {
             ids = line
             break
         }
+    }
+
+    // a zombie or a kernel thread has no memory lines: it holds none
+    if show(uid) != "?" && !has_memory_lines(lines) {
+        res = Reading.Known(0)
+    }
+    // nothing resident means nothing shared, whether or not the file says so
+    if show(res) == "0" {
+        shr = Reading.Known(0)
     }
 
 	Status { uid: uid, ids: ids, res: res, shr: shr }		   

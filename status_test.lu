@@ -26,3 +26,14 @@ fn test_shared_memory_wherever_status_has_it() {
     assert(show(status(pax).shr) == "800")
     assert(show(status(linux).shr) == "9000")
 }
+
+fn test_no_resident_memory_is_zero() {
+    let linux = status("Name:\tkworker\nState:\tZ (zombie)\nUid:\t0\t0\t0\t0\n")
+    assert(show(linux.res) == "0" && show(linux.shr) == "0")
+    let pax = status("Name:\tburrowd\nUid:\t9 9 9 9\nVmSize:\t0 kB\nVmRSS:\t0 kB\n")
+    assert(show(pax.res) == "0" && show(pax.shr) == "0")
+    let living = status("Uid:\t9 9 9 9\nVmRSS:\t24 kB\n")
+    assert(show(living.res) == "24" && show(living.shr) == "?")
+    let unread = status("")
+    assert(show(unread.res) == "?" && show(unread.shr) == "?")
+}
