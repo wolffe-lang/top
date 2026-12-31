@@ -83,7 +83,7 @@ fn edit_prompt(mut ui: Ui, key: int) {
         ui.editing = false
         ui.note = "Delay changed"
         ui.force = true
-    } else if key >= 32 && key <= 126 && ui.draft.len < 128 {
+    } else if key >= 32 && key <= 126 {
         (mut ui.draft).push(key as byte)
     }
 }

@@ -75,7 +75,13 @@ fn window(page: Frame, mut ui: Ui, width: int, height: int) -> Frame {
         (mut lines).push(page.lines[i])
     }
     
-    (mut lines).push(clip(message(ui), width))
+    let note = message(ui)
+    // what is being typed stays in sight: a long line shows its end
+    if ui.editing && width > 0 && note.len > width {
+        (mut lines).push(note[note.len - width..])
+    } else {
+        (mut lines).push(clip(note, width))
+    }
     (mut lines).push(page.lines[page.heading])
     
     let room = if height > lines.len then height - lines.len else 1

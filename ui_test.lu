@@ -32,3 +32,18 @@ fn test_threads_follow_the_reading() {
     assert(press(mut ui, 72, 24) && ui.fields.threads)
     assert(ui.note == "No task counters on this system")
 }
+
+
+fn test_type_a_long_line() {
+    var ui = start_ui(500)
+    assert(press(mut ui, 76, 24))
+    for i in 0..1000 {
+        assert(press(mut ui, 97, 24))
+    }
+    assert(press(mut ui, 122, 24))
+    assert(ui.draft.len == 1001)
+    let page = Frame { lines: ["title", "PID", "1"], heading: 1 }
+    let seen = window(page, mut ui, 40, 8)
+    assert(seen.lines[0].len == 40 && seen.lines[0].ends_with("az_  "))
+    assert(press(mut ui, 13, 24) && ui.query.needle.len == 1001)
+}
