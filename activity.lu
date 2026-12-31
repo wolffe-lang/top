@@ -1,0 +1,47 @@
+struct Activity {
+    id: int,
+    ticks: int,
+    user: int,
+}
+
+fn task_share(old: Activity, now: Activity) -> str {
+    if old.id != now.id || old.ticks >= now.ticks || old.user > now.user {
+        return "?"
+    }
+    let span = now.ticks - old.ticks
+    let work = now.user - old.user
+    if work > span {
+        return "?"
+    }
+    percent(Reading.Known(work), Reading.Known(span))
+}
+
+fn activity_line(old: List[Activity], now: Activity) -> str {
+    var share = "?"
+    for p in old {
+        if p.id == now.id {
+            share = task_share(p, now)
+            break
+        }
+    }
+    "CPU {now.id:>3}  {share:>5}% user"
+}
+
+fn linux_activity(data: List[int]) -> List[Activity] {
+    var output = List[Activity]()
+    var i = 8
+    while i + 9 <= data.len {
+        let id = data[i]
+        var ticks: int = 0
+        for j in 1..9 {
+            if data[i + j] < 0 || data[i + j] > 9223372036854775807 - ticks {
+                return output
+            }
+            ticks += data[i + j]
+        }
+        let user = data[i + 1] + data[i + 2]
+        (mut output).push(Activity { id: id, ticks: ticks, user: user })
+        i += 9
+    }
+    output
+}
