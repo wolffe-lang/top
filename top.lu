@@ -45,7 +45,7 @@ fn main() -> int {
     let pax = os.name() == "pax"
     var h = empty_history(env.get("TZ") else "/etc/localtime")
 
-    h.blank = pax && !counts_tasks("/proc")
+    h.blank = !counts_tasks("/proc")
     if h.blank && (opts.pick.threads || opts.pick.active) {
         eprint("top: task counters unavailable on this system")
         return 1
