@@ -66,11 +66,67 @@ fn cell_text(plan: Layout, line: str, key: str) -> str ! {hidden} {
     return hidden
 }
 
-fn passes(plan: Layout, line: str, clauses: List[Clause]) -> bool {
+// every cell whole and set out as its column sets it: what a filter or a find
+// reads does not depend on how wide the screen is
+fn whole_cells(
+    plan: Layout,
+    row: Row,
+    cpu: str,
+    ram: Reading,
+    power: int,
+    blank: bool,
+) -> List[str] {
+    var cells = List[str]()
+    for key in plan.names {
+        let text = value(row, cpu, ram, key, power, blank)
+        if key == "COMMAND" {
+            (mut cells).push(text)
+        } else {
+            let width = field_width(key)
+            let room = if text.len > width then text.len else width
+            (mut cells).push(fit(text, room, key == "USER"))
+        }
+    }
+    cells
+}
+
+fn whole_line(cells: List[str]) -> str {
+    var line = ""
+    for cell in cells {
+        if line.len > 0 {
+            line += " "
+        }
+        line += cell
+    }
+    line.trim_end()
+}
+
+fn keeps(
+    order: List[Rank],
+    rows: List[Row],
+    plan: Layout,
+    ram: Reading,
+    power: int,
+    blank: bool,
+    clauses: List[Clause],
+) -> List[Rank] {
+    var kept = List[Rank]()
+    for candidate in order {
+        let cells = whole_cells(plan, rows[candidate.index], candidate.cpu, ram, power, blank)
+        if passes(plan, cells, clauses) {
+            (mut kept).push(copy candidate)
+        }
+    }
+    kept
+}
+
+fn passes(plan: Layout, cells: List[str], clauses: List[Clause]) -> bool {
     for c in clauses {
-        let part = cell_text(plan, line, c.field) else |_| { continue }
-        if !allows(c, part) {
-            return false
+        // a filter on a column that is not shown waits for it
+        for i in 0..plan.names.len {
+            if plan.names[i] == c.field && !allows(c, cells[i]) {
+                return false
+            }
         }
     }
 

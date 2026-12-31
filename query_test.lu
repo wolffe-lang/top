@@ -5,9 +5,9 @@ fn test_filter_stack() {
     append_text(mut q.rules, "oS=S\nO!COMMAND=sh\n")
     let rules = read_rules(q)
     let plan = layout(40, ["S", "COMMAND"])
-    assert(passes(plan, "S sleep", rules))
-    assert(!passes(plan, "S sh", rules))
-    assert(!passes(plan, "R sleep", rules))
+    assert(passes(plan, ["S", "sleep"], rules))
+    assert(!passes(plan, ["S", "sh"], rules))
+    assert(!passes(plan, ["R", "sleep"], rules))
     clear_query(mut q)
     assert(read_rules(q).len == 0)
 }
@@ -31,10 +31,11 @@ fn test_find_keeps_other_rows() {
     v.width = 40
     v.fields = ["S", "COMMAND"]
     let page = Frame { lines: ["heading", "R top", "S sleep"], heading: 0 }
-    let found = selected(page, v, mut ui)
+    let texts = ["R top", "S sleep"]
+    let found = selected(page, v, mut ui, texts)
     assert(found.lines.len == 3 && ui.query.last == 1)
     assert(query_key(mut ui, 38))
-    let _ = selected(page, v, mut ui)
+    let _ = selected(page, v, mut ui, texts)
     assert(ui.note == "No further match")
 }
 

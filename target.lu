@@ -1,6 +1,4 @@
-fn find_target(data: Sample, order: List[Rank], page: Frame, view: View, ui: Ui) -> int ! {gone} {
-    let tab = layout(view.width, view.fields)
-    let checks = read_rules(ui.query)
+fn find_target(data: Sample, order: List[Rank], ui: Ui) -> int ! {gone} {
     for i in 0..order.len {
         let rank_row = order[i].index
         if order[i].pid != ui.action.pid {
@@ -9,9 +7,7 @@ fn find_target(data: Sample, order: List[Rank], page: Frame, view: View, ui: Ui)
         if data.rows[rank_row].leader != data.rows[rank_row].task.pid {
             return gone
         }
-        if passes(tab, page.lines[page.heading + 1 + i], checks) {
-            return rank_row
-        }
+        return rank_row
     }
     return gone
 }
@@ -28,7 +24,7 @@ fn handle_action(mut ui: Ui, data: Sample, order: List[Rank], page: Frame, view:
         return
     }
     
-    let index = find_target(data, order, page, view, ui) else |_| {
+    let index = find_target(data, order, ui) else |_| {
         outcome(mut ui, Receipt.Missing)
         return
     }

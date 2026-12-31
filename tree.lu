@@ -84,18 +84,14 @@ fn branches(
     plan: Layout,
     rows: List[Row],
     order: List[Rank],
-    q: Query,
     tree: bool,
 ) -> List[Branch] {
-    let rules = read_rules(q)
     var visible = List[int]()
     var index = Map[str, int]()
 
     for i in 0..order.len {
-        if passes(plan, page.lines[page.heading + 1 + i], rules) {
-            index[rows[order[i].index].task.pid] = visible.len
-            (mut visible).push(i)
-        }
+        index[rows[order[i].index].task.pid] = visible.len
+        (mut visible).push(i)
     }
     var nodes = List[Branch]()
     if !tree {
@@ -131,8 +127,4 @@ fn project(page: Frame, plan: Layout, nodes: List[Branch]) -> Frame {
     }
 
     Frame { lines: lines, heading: page.heading }
-}
-
-fn forest(page: Frame, plan: Layout, rows: List[Row], order: List[Rank], q: Query) -> Frame {
-    project(page, plan, branches(page, plan, rows, order, q, true))
 }

@@ -1,8 +1,7 @@
 use std.bytes
 
-fn selected(page: Frame, view: View, mut ui: Ui) -> Frame {
-    let plan = layout(view.width, view.fields)
-    let checks = if ui.tree || ui.extra.on then List[Clause]() else read_rules(ui.query)
+// `texts` holds each row whole, in the page's order, while something is sought
+fn selected(page: Frame, view: View, mut ui: Ui, texts: List[str]) -> Frame {
     let word = bytes.to_str(ui.query.needle) else ""
     var lines = List[str]()
     var pos = 0
@@ -11,11 +10,8 @@ fn selected(page: Frame, view: View, mut ui: Ui) -> Frame {
         let line = page.lines[i]
         
         if i > page.heading {
-            if !passes(plan, line, checks) {
-                continue
-            }
-            
-            if ui.query.find && pos > ui.query.last && line.contains(word) {
+            let whole = texts.get(i - page.heading - 1) else line
+            if ui.query.find && pos > ui.query.last && whole.contains(word) {
                 ui.query.last = pos
                 ui.offset = pos
                 ui.query.find = false

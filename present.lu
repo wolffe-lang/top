@@ -5,23 +5,25 @@ fn present(
     old: Pulse,
     order: List[Rank],
     mut ui: Ui,
+    texts: List[str],
     width: int,
     height: int,
 ) -> Frame {
     let plan = layout(view.width, view.fields)
     if !ui.extra.on || ui.fields.open || ui.help {
         let found = if ui.tree {
-            let tree = forest(page, plan, data.rows, order, ui.query)
-            selected(tree, view, mut ui)
+            let nodes = branches(page, plan, data.rows, order, true)
+            let tree = project(page, plan, nodes)
+            selected(tree, view, mut ui, in_tree_order(texts, nodes))
         } else {
-            selected(page, view, mut ui)
+            selected(page, view, mut ui, texts)
         }
         return window(found, mut ui, width, height)
     }
-    let nodes = branches(page, plan, data.rows, order, ui.query, ui.tree)
+    let nodes = branches(page, plan, data.rows, order, ui.tree)
     let ids = selected_ids(nodes, data.rows, order)
     let table = project(page, plan, nodes)
-    let found = selected(table, view, mut ui)
+    let found = selected(table, view, mut ui, in_tree_order(texts, nodes))
     if ui.note == "Match" && ui.query.last >= 0 && ui.query.last < ids.len {
         ui.extra.focus.pid = ids[ui.query.last].pid
         ui.extra.focus.born = ids[ui.query.last].born
@@ -68,4 +70,14 @@ fn present(
     }
     let panel = details(data.rows[i].task, width, height)
     with_panel(main_page, panel, width, height)
+}
+
+fn in_tree_order(texts: List[str], nodes: List[Branch]) -> List[str] {
+    var moved = List[str]()
+    if texts.len > 0 {
+        for node in nodes {
+            (mut moved).push(texts[node.row])
+        }
+    }
+    moved
 }

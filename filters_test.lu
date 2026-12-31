@@ -11,8 +11,32 @@ fn test_partial_and_exact_case() -> !int {
 
 fn test_a_hidden_filter_waits() -> !int {
     let checks = [clause("S=R", false)?]
-    assert(passes(layout(20, ["COMMAND"]), "sleep", checks))
-    assert(!passes(layout(20, ["S", "COMMAND"]), "S sleep", checks))
-    assert(passes(layout(20, ["S", "COMMAND"]), "R sleep", checks))
+    assert(passes(layout(20, ["COMMAND"]), ["sleep"], checks))
+    assert(!passes(layout(20, ["S", "COMMAND"]), ["S", "sleep"], checks))
+    assert(passes(layout(20, ["S", "COMMAND"]), ["R", "sleep"], checks))
     0
+}
+
+
+fn test_read_past_the_edge_of_the_screen() {
+    let name = "x".repeat(500) + "needle"
+    let numbers = Numbers {
+        parent: 1,
+        priority: 20,
+        nice: 0,
+        threads: 1,
+        virt_kib: 4,
+        ticks: 0,
+    }
+    let task = Task { pid: "7", born: 1, state: "S", name: name, info: numbers }
+    let row = Row { task: task, extra: status(""), user: "a-very-long-user", leader: "7" }
+    let order = [Rank { index: 0, pid: 7, weight: Reading.Unknown, cpu: "0.0", label: "" }]
+    let plan = layout(40, ["PID", "USER", "COMMAND"])
+    let none = Reading.Unknown
+    let wanted = [clause("COMMAND=needle", false) else return]
+    assert(keeps(order, [copy row], plan, none, 0, false, wanted).len == 1)
+    let user = [clause("USER=long-user", false) else return]
+    assert(keeps(order, [copy row], plan, none, 0, false, user).len == 1)
+    let without = [clause("!COMMAND=needle", false) else return]
+    assert(keeps(order, [row], plan, none, 0, false, without).len == 0)
 }

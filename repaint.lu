@@ -9,7 +9,7 @@ fn show_until(data: Sample, opts: Options, h: History, mut ui: Ui, due: int, las
             let chosen = with_fields(opts, ui.fields)
             let span = data.at - h.at
             let ranked = rank(data.rows, old, span, h.blank, chosen)
-            let order = if ui.extra.on && ui.views.active.len > 0 {
+            let viewed = if ui.extra.on && ui.views.active.len > 0 {
                 chosen_rows(ranked, data, old, span, h.blank, ui.views)
             } else {
                 ranked
@@ -21,6 +21,24 @@ fn show_until(data: Sample, opts: Options, h: History, mut ui: Ui, due: int, las
             view.cpu_room = if rows > 7 then rows - 7 else 1
             view.cpu_page = ui.cpu_page
             
+            let fields = copy view.fields
+            let shape = layout(table_room(view.width, fields, data.rows), fields)
+            let ram = copy data.facts.memory.ram
+            let power = view.task_unit
+            let rules = read_rules(ui.query)
+            let order = if rules.len > 0 {
+                keeps(viewed, data.rows, shape, ram, power, h.blank, rules)
+            } else {
+                viewed
+            }
+            var texts = List[str]()
+            if ui.query.find {
+                for r in order {
+                    let at = r.index
+                    let cells = whole_cells(shape, data.rows[at], r.cpu, ram, power, h.blank)
+                    (mut texts).push(whole_line(cells))
+                }
+            }
             let page = frame(data.rows, order, h, data.cpu, view, data.facts)
 
             handle_action(mut ui, data, order, page, view)
@@ -31,7 +49,7 @@ fn show_until(data: Sample, opts: Options, h: History, mut ui: Ui, due: int, las
                 ui.note = "Window too small to confirm"
             }
           
-            let visible = present(page, view, data, h.pulse, order, mut ui, width, height)
+            let visible = present(page, view, data, h.pulse, order, mut ui, texts, width, height)
             var next = image(visible, width, height)
             if ui.extra.on && !ui.fields.open && !ui.help {
                 let mark = visible.heading + 1 + ui.extra.position - ui.offset
