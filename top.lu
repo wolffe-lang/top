@@ -15,7 +15,18 @@ fn main() -> int {
         return 0
     }
 
-    var opts = options(args) else |_| {
+    let dir = config_dir()
+    var line = 1
+    let pref = load_settings(dir, mut line) else |e| {
+        match e {
+            invalid => { eprint("top: invalid preferences at {dir}/toprc:{line}; using defaults") },
+            missing => {},
+        }
+        var base = defaults()
+        base.fields.key = -1
+        base
+    }
+    var opts = configured(args, pref) else |_| {
 		eprint(
             "usage: top [-b] [-s] [-n count] [-d seconds] [-i] [-H] [-c] [-1] [-w [width]] [-e unit] [-E unit] [-o field] [-p pids | -u user | -U user]",
         )

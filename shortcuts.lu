@@ -3,6 +3,10 @@ fn shortcut(mut ui: Ui, key: int) -> bool {
         ui.note = "No task counters on this system"
         return true
     }
+    if key == 87 {
+        ui.note = save(ui.directory, encode(ui.fields, ui.delay_ms))
+        return true
+    }
     
     match key {
         86 => { ui.tree = !ui.tree },

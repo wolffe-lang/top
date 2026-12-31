@@ -25,3 +25,12 @@ fn test_reject_a_bad_settings_line() -> !int {
     }
     1
 }
+
+fn test_flags_override_the_file() -> !int {
+    var pref = defaults()
+    pref.delay_ms = 500
+    pref.fields.command = true
+    let o = configured(["-b", "-d", "1", "-c"], pref)?
+    assert(o.delay_ms == 1000 && !o.pick.command)
+    0
+}

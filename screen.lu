@@ -4,6 +4,8 @@ use std.time
 fn live(opts: Options, accounts: List[users.User], pax: bool, mut h: History) -> !int {
     var ui = start_ui(opts.delay_ms)
 
+    ui.fields = copy opts.saved
+    ui.directory = config_dir()
     setup(mut ui.fields, opts, pax)
     ui.fields.blank = h.blank
     ui.secure = opts.secure

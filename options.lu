@@ -9,6 +9,7 @@ struct Options {
     pick: Pick,
     sort: Sort,
     view: View,
+    saved: Fields,
 }
 
 fn digits(s: str) -> bool {
@@ -46,12 +47,24 @@ fn delay(s: str) -> int ! {usage} {
 }
 
 fn options(args: List[str]) -> Options ! {usage} {
-    var n = 0, ms = 3000, batch = false, i = 0
+    configured(args, defaults())?
+}
+
+fn configured(args: List[str], pref: Preferences) -> Options ! {usage} {
+    var n = 0, ms = pref.delay_ms, batch = false, i = 0
     var secure = false, given = false
     
     var pick = everyone()
+    pick.active = pref.fields.active
+    pick.threads = pref.fields.threads
+    pick.command = pref.fields.command
     var view = initial_view()
-    var order = Sort { field: "", ascending: false }
+    view.task_unit = pref.fields.task_unit
+    view.summary_unit = pref.fields.summary_unit
+    view.split = pref.fields.split
+    view.fields = field_list(pref.fields)
+    let key = field_names().get(pref.fields.key) else ""
+    var order = Sort { field: key, ascending: pref.fields.low }
     
     while i < args.len {
         let arg = args[i]
@@ -91,12 +104,12 @@ fn options(args: List[str]) -> Options ! {usage} {
         }
 
         if arg == "-H" {
-            pick.threads = true
+            pick.threads = !pick.threads
             continue
         }
 
         if arg == "-i" {
-            pick.active = true
+            pick.active = !pick.active
             continue
         }
         
@@ -134,6 +147,7 @@ fn options(args: List[str]) -> Options ! {usage} {
 		delay_ms: ms,
 		pick: pick,
 		sort: order,
-		view: view
+		view: view,
+        saved: copy pref.fields,
 	}
 }
