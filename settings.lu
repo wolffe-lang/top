@@ -107,7 +107,7 @@ fn decode_settings(text: str, mut line: int) -> Preferences ! {invalid} {
     for i in 0..6 {
         line = i + 1
         let s = lines.get(i) else |_| { return invalid }
-        if s.len > 512 || !setting(mut p, i, s) {
+        if !setting(mut p, i, s) {
             return invalid
         }
     }

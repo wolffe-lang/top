@@ -1,5 +1,9 @@
 //! member: false
 
+use std.bytes
+use std.env
+use std.fs
+
 fn test_round_trip_the_order() {
     var f = initial_fields()
     field_key(mut f, 323, 24)
@@ -32,5 +36,25 @@ fn test_flags_override_the_file() -> !int {
     pref.fields.command = true
     let o = configured(["-b", "-d", "1", "-c"], pref)?
     assert(o.delay_ms == 1000 && !o.pick.command)
+    0
+}
+
+
+fn test_read_a_large_preferences_file() -> !int {
+    let dir = "{env.get("TMPDIR") else "/tmp"}/top-prefs-{env.pid()}"
+    var v = no_views()
+    append_text(mut v.active, "COMMAND=" + "x".repeat(2000) + "\n")
+    for i in 0..20 {
+        assert(remember_view(mut v, "v{i}"))
+    }
+    let text = encode(initial_fields(), 500) + (bytes.to_str(v.saved) else "")
+    fs.create_dir_all(dir)?
+    fs.write_text("{dir}/toprc", text)?
+    var line = 1
+    let pref = load_settings(dir, mut line)?
+    let said = save(dir, text)
+    fs.remove_dir_all(dir)?
+    assert(text.len > 80000 && (bytes.to_str(pref.views.saved) else "").len > 80000)
+    assert(said == "Settings saved")
     0
 }

@@ -24,7 +24,7 @@ fn load_settings(dir: str, mut line: int) -> Preferences ! {missing, invalid} {
         not_found => { return missing },
         _ => { return invalid },
     }
-    if info.kind != 0 || info.size > 16384 {
+    if info.kind != 0 {
         return invalid
     }
     let text = fs.read_text(path) else |_| { return invalid }
