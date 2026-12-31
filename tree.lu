@@ -77,7 +77,14 @@ fn indent(line: str, plan: Layout, depth: int) -> str {
     line
 }
 
-fn forest(page: Frame, plan: Layout, rows: List[Row], order: List[Rank], q: Query) -> Frame {
+fn branches(
+    page: Frame,
+    plan: Layout,
+    rows: List[Row],
+    order: List[Rank],
+    q: Query,
+    tree: bool,
+) -> List[Branch] {
     let rules = read_rules(q)
     var visible = List[int]()
     var index = Map[str, int]()
@@ -88,6 +95,13 @@ fn forest(page: Frame, plan: Layout, rows: List[Row], order: List[Rank], q: Quer
             (mut visible).push(i)
         }
     }
+    var nodes = List[Branch]()
+    if !tree {
+        for i in visible {
+            (mut nodes).push(Branch { row: i, parent: -1, depth: 0 })
+        }
+        return nodes
+    }
 
     var parent = List[int]()
 
@@ -95,6 +109,13 @@ fn forest(page: Frame, plan: Layout, rows: List[Row], order: List[Rank], q: Quer
         let pid = parent_id(rows[order[i].index])
         (mut parent).push(index[pid] else -1)
     }
+    for n in walk(parent) {
+        (mut nodes).push(Branch { row: visible[n.row], parent: n.parent, depth: n.depth })
+    }
+    nodes
+}
+
+fn project(page: Frame, plan: Layout, nodes: List[Branch]) -> Frame {
 
     var lines = List[str]()
 
@@ -102,10 +123,14 @@ fn forest(page: Frame, plan: Layout, rows: List[Row], order: List[Rank], q: Quer
         (mut lines).push(page.lines[i])
     }
 
-    for node in walk(parent) {
-        let line = page.lines[page.heading + 1 + visible[node.row]]
+    for node in nodes {
+        let line = page.lines[page.heading + 1 + node.row]
         (mut lines).push(indent(line, plan, node.depth))
     }
 
     Frame { lines: lines, heading: page.heading }
+}
+
+fn forest(page: Frame, plan: Layout, rows: List[Row], order: List[Rank], q: Query) -> Frame {
+    project(page, plan, branches(page, plan, rows, order, q, true))
 }
