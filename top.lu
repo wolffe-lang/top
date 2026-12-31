@@ -52,7 +52,7 @@ fn main() -> int {
     }
 
     if opts.sort.field == "" {
-        opts.sort.field = if pax then "RES" else "%CPU"
+        opts.sort.field = if h.blank then "RES" else "%CPU"
     }
 
     if !opts.batch && !usable_console() {
