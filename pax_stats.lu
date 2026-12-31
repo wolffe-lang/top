@@ -45,6 +45,12 @@ fn io_counts(text: str) -> List[Reading] {
         (mut counts).push(pax_field(text, "io ", key))
     }
     (mut counts).push(pax_field(text, "io-under ", "journal"))
+    // microseconds processors waited for the disk holding the lock, and the
+    // longest request one of them saw end, both since boot; then the most image
+    // pieces one exec copied without letting go: a count, not a time
+    (mut counts).push(pax_field(text, "io-late ", "under-us"))
+    (mut counts).push(pax_field(text, "io-late ", "longest-us"))
+    (mut counts).push(pax_field(text, "io ", "exec-hold-max"))
     counts
 }
 

@@ -34,7 +34,22 @@ fn activity_page(
 
 fn io_panel(old: List[Reading], now: List[Reading]) -> List[str] {
     var lines = List[str]()
-    (mut lines).push("Lock timing unavailable")
+    let waited = now.get(5) else Reading.Unknown
+    let longest = now.get(6) else Reading.Unknown
+    let pieces = now.get(7) else Reading.Unknown
+    if show(waited) != "?" {
+        let spent = difference(waited, old.get(5) else Reading.Unknown)
+        (mut lines).push("Waiting for disk, locked: {show(spent)} us")
+    }
+    if show(longest) != "?" {
+        (mut lines).push("Longest timed disk request since boot: {show(longest)} us")
+    }
+    if show(pieces) != "?" {
+        (mut lines).push("Most pieces one exec copied locked: {show(pieces)}")
+    }
+    if lines.len == 0 {
+        (mut lines).push("Lock timing unavailable")
+    }
     let labels = ["Under lock", "Off lock", "Data under lock", "Disk 0 reads", "Journal under lock"]
     for i in 0..labels.len {
         let before = old.get(i) else Reading.Unknown

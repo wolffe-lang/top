@@ -1,5 +1,7 @@
 //! member: false
 
+use std.fs
+
 fn test_task_time_is_not_the_machine_total() {
     let old = linux_activity(machine("cpu 1 0 1 4 0 0 0 0\ncpu2 1 0 1 4 0 0 0 0"))
     let new = linux_activity(machine("cpu 2 1 3 8 0 0 0 0\ncpu2 2 1 3 8 0 0 0 0"))
@@ -46,4 +48,21 @@ fn test_requests_from_either_file() {
     let next = request_counts("io-reads meta 90\nio under-klock 9 off-klock 4\n", "active 2\n")
     assert(show(next[0]) == "9" && show(next[1]) == "4")
     assert(show(next[3]) == "?")
+}
+
+fn test_time_under_the_lock_from_a_real_machine() {
+    let text = fs.read_text("fixtures/pax/proc/pax-io") else ""
+    let old = io_counts(text.replace("under-us 67109", "under-us 67000"))
+    let lines = io_panel(old, io_counts(text))
+    assert(lines[0] == "Waiting for disk, locked: 109 us")
+    assert(lines[1] == "Longest timed disk request since boot: 2214 us")
+    assert(lines[2] == "Most pieces one exec copied locked: 7")
+    assert(lines[3] == "Under lock: 0 requests")
+    assert(lines.len == 8)
+    let help = help_page(start_ui(500), 80).lines
+    var said = ""
+    for line in help {
+        said += line
+    }
+    assert(said.contains("in us") && said.contains("exec pieces are a count"))
 }

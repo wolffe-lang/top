@@ -57,7 +57,12 @@ fn present(
         return with_panel(main_page, rows, width, height)
     }
     if ui.extra.panel == 3 {
-        let lines = io_panel(old.requests, data.pulse.requests)
+        var lines = io_panel(old.requests, data.pulse.requests)
+        if ui.extra.page > 0 {
+            let (part, at) = paged(lines, room, lines_high, ui.extra.page)
+            ui.extra.page = at
+            lines = part
+        }
         return with_panel(main_page, lines, width, height)
     }
     if !active {
