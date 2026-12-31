@@ -8,14 +8,14 @@ fn no_pulse() -> Pulse {
     Pulse { cpus: [], requests: [], more: Reading.Unknown }
 }
 
-fn pulse(cpu: List[int], pax: bool, visible: bool) -> Pulse {
+fn pulse(cpu: List[int], pax: bool, visible: bool, mut seen: Coverage) -> Pulse {
     if !visible {
         return no_pulse()
     }
     if !pax {
         return Pulse { cpus: linux_activity(cpu), requests: [], more: Reading.Unknown }
     }
-    let text = proc_text("/proc/pax-cpus")
+    let text = measured_text("/proc/pax-cpus", 65536, mut seen)
     Pulse {
         cpus: pax_activity(text),
         requests: io_counts(text),

@@ -9,7 +9,10 @@ fn ancestry(t: Task) -> str {
             break
         }
         let name = "{pid}"
-        let p = read_task("/proc/{pid}", name) else |_| { return "{text} {pid} ?" }
+        let p = read_task("/proc/{pid}", name) else |e| match e {
+            capped => { return "{text} {pid} capped" },
+            bad => { return "{text} {pid} ?" },
+        }
         text += " {pid} {p.name}"
         pid = p.info.parent
     }
@@ -44,7 +47,11 @@ fn open_files(dir: str) -> str {
 }
 
 fn file_limit(dir: str) -> str {
-    let raw = proc_text("{dir}/limits")
+    var seen = complete()
+    let raw = measured_text("{dir}/limits", 65536, mut seen)
+    if seen.capped > 0 {
+        return "Open limit capped"
+    }
     for line in raw.lines() {
         if line.starts_with("Max open files") {
             let fields = line.words()
@@ -59,7 +66,10 @@ fn file_limit(dir: str) -> str {
 fn details(t: Task) -> List[str] {
     let pid = t.pid
     let dir = "/proc/{pid}"
-    let first = read_task(dir, pid) else |_| { return ["Process gone"] }
+    let first = read_task(dir, pid) else |e| match e {
+        capped => { return ["Process {pid} capped"] },
+        bad => { return ["Process gone"] },
+    }
     if !same_process(first, t) {
         return ["Process changed"]
     }
@@ -71,7 +81,10 @@ fn details(t: Task) -> List[str] {
     (mut lines).push("Cwd {cwd}")
     (mut lines).push(open_files(dir))
     (mut lines).push(file_limit(dir))
-    let last = read_task(dir, pid) else |_| { return ["Process gone"] }
+    let last = read_task(dir, pid) else |e| match e {
+        capped => { return ["Process {pid} capped"] },
+        bad => { return ["Process gone"] },
+    }
     if !same_process(last, first) {
         return ["Process changed"]
     }
@@ -80,7 +93,10 @@ fn details(t: Task) -> List[str] {
 
 fn target_details(a: Action) -> List[str] {
     let pid = "{a.pid}"
-    let t = read_task("/proc/{pid}", pid) else |_| { return ["Process {pid} gone"] }
+    let t = read_task("/proc/{pid}", pid) else |e| match e {
+        capped => { return ["Process {pid} capped"] },
+        bad => { return ["Process {pid} gone"] },
+    }
     if t.born != a.born {
         return ["Process {pid} changed"]
     }

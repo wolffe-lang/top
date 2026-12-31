@@ -27,7 +27,7 @@ fn load_settings(dir: str, mut line: int) -> Preferences ! {missing, invalid} {
     if info.kind != 0 || info.size > 16384 {
         return invalid
     }
-    let text = proc_text(path)
+    let text = fs.read_text(path) else |_| { return invalid }
     decode_settings(text, mut line)?
 }
 

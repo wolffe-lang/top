@@ -36,9 +36,9 @@ fn handle_action(mut ui: Ui, data: Sample, order: List[Rank], page: Frame, view:
     }
     
     let pid = "{ui.action.pid}"
-    let check = read_task("/proc/{pid}", pid) else |_| {
-        ui.note = "Process gone"
-        return
+    let check = read_task("/proc/{pid}", pid) else |e| match e {
+        capped => { ui.note = "Process stat capped"; return },
+        bad => { ui.note = "Process gone"; return },
     }
     
     if !same_process(check, data.rows[index].task) {
