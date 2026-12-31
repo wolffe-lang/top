@@ -7,10 +7,7 @@ use std.os.users
 
 fn main() -> int {
     let args = env.args()
-    if args.len == 1 && (args[0] == "-O" || args[0] == "--list-fields") {
-        for key in field_names() {
-            print(key)
-        }
+    if brief(args) {
 
         return 0
     }

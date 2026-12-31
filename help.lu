@@ -1,0 +1,33 @@
+fn brief(args: List[str]) -> bool {
+    if args.len != 1 {
+        return false
+    }
+    match args[0] {
+        "-O" | "--list-fields" => {
+            for key in field_names() {
+                print(key)
+            }
+        },
+        "-V" | "--version" => { print("top in wolf, guide edition 1") },
+        "-h" | "--help" => {
+            print("Usage: top [-b | --extended] [options]")
+            print("  -b --batch                 print tables without taking keys")
+            print("  -n --iterations N          stop after N samples")
+            print("  -d --delay SEC             refresh interval (default 3 seconds)")
+            print("  -p --pid LIST              watch up to 20 PIDs, 0 for self")
+            print("  -u --filter-only-euser ID  effective user; -U --filter-any-user ID for any")
+            print("  -i --idle-toggle           hide idle rows or reverse the saved choice")
+            print("  -H --threads-show          toggle individual threads")
+            print("  -c --cmdline-toggle        toggle command lines")
+            print("  -1 --single-cpu-toggle     toggle per-CPU summaries")
+            print("  -w --width [N]             width in columns, 20 to 512")
+            print("  -e --scale-task-mem UNIT   k m g t p; -E --scale-summary-mem also takes e")
+            print("  -o --sort-override KEY     + for descending or - for ascending")
+            print("  -s --secure-mode           disable actions and delay changes")
+            print("  -O --list-fields   -h --help   -V --version")
+            print("Press h for keys, q to quit, Ctrl-X for extended mode.")
+        },
+        _ => { return false },
+    }
+    true
+}
